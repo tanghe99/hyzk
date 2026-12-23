@@ -1,93 +1,176 @@
 import Foundation
 import Combine
 
-/// 应用全局状态（对应前端 Vuex store + window.ICSAPP.setUserData/getUserData 持久化）
+/// 应用全局状态（对应 window.ICSAPP.getUserData / setUserData 持久化）
 final class AppState: ObservableObject {
     static let shared = AppState()
 
-    // 连接状态
-    @Published var isConnected = false
-    @Published var connectionState: ConnectionState = .disconnected
-    @Published var currentVenue: Venue?
+    // MARK: 资源数据（左列表 + 行卡片，对照原版 6 类）
 
-    // 场地列表（对应「场地管理」）
-    @Published var venues: [Venue] = []
-    @Published var myVenues: [Venue] = []
-    @Published var sharedVenues: [Venue] = []
+    @Published var scenes:      [ResourceItem] = []
+    @Published var devices:     [ResourceItem] = []
+    @Published var lights:      [ResourceItem] = []
+    @Published var lightShows:  [ResourceItem] = []
+    @Published var musics:      [ResourceItem] = []
+    @Published var videos:      [ResourceItem] = []
 
-    // 智能场景
-    @Published var scenes: [SmartScene] = []
+    // MARK: 节目 / 定时 / 场地 / 设置
 
-    // 播放列表
-    @Published var playlists: [PlayItem] = []
+    @Published var programs: [Program] = []
+    @Published var tasks:    [TaskItem] = []
+    @Published var venues:   [VenueInfo] = []
+    @Published var settings: SettingsState = SettingsState()
 
-    // 定时任务
-    @Published var scheduledTasks: [ScheduledTask] = []
+    /// 节目时间轴页当前节目
+    @Published var currentProgramName: String = "节目 1"
 
-    // 设备库（77 种设备）
+    // MARK: 设备库（77 种，电器控制页发十六进制指令）
+
     @Published var deviceLibrary: DeviceLibrary = DeviceLibrary()
 
-    // 语言
-    @Published var languageIndex = 0   // 0=简中 1=繁中 2=英文
-
-    enum ConnectionState: String {
-        case connecting, connected, disconnected, error
-    }
+    /// 当前场地
+    @Published var activeVenue: VenueInfo?
 
     private let store = UserDataStore()
 
     init() {
-        load()
-    }
-
-    // MARK: - 持久化（对应 window.ICSAPP.getUserData / setUserData）
-
-    func saveVenues() {
-        store.set(venues, forKey: "venues")
-        store.set(myVenues, forKey: "myVenues")
-        store.set(sharedVenues, forKey: "sharedVenues")
-    }
-
-    func saveScenes() { store.set(scenes, forKey: "scenes") }
-    func savePlaylists() { store.set(playlists, forKey: "playlists") }
-    func saveTasks() { store.set(scheduledTasks, forKey: "scheduledTasks") }
-
-    private func load() {
-        venues = store.get("venues", as: [Venue].self) ?? []
-        myVenues = store.get("myVenues", as: [Venue].self) ?? []
-        sharedVenues = store.get("sharedVenues", as: [Venue].self) ?? []
-        scenes = store.get("scenes", as: [SmartScene].self) ?? []
-        playlists = store.get("playlists", as: [PlayItem].self) ?? []
-        scheduledTasks = store.get("scheduledTasks", as: [ScheduledTask].self) ?? []
+        loadDefaults()
         deviceLibrary = DeviceLibraryLoader.load()
     }
 
-    // MARK: - 连接管理
+    // MARK: 默认数据（取自原版截图）
 
-    func connect(to venue: Venue) {
-        connectionState = .connecting
-        isConnected = false
-        currentVenue = venue
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            // 对应 window.MIDI.connect(IP, password)
-            if MIDIBridge.shared.connect(ip: venue.ip, password: venue.code) {
-                self.connectionState = .connected
-                self.isConnected = true
-            } else {
-                self.connectionState = .error
-            }
+    private func loadDefaults() {
+        scenes = [
+            ResourceItem(kind: .scene, name: "婚庆1", ip: "192.168.1.88",
+                         orderIndex: 1, playTime: 0, duration: 9),
+            ResourceItem(kind: .scene, name: "婚庆2", ip: "192.168.1.88",
+                         orderIndex: 2, playTime: 0, duration: 9),
+        ]
+        devices = [
+            ResourceItem(kind: .device, name: "电箱 1", ip: "192.168.1.88", online: false),
+        ]
+        lights = [
+            ResourceItem(kind: .light, name: "灯 1", ip: "192.168.1.88", online: false),
+            ResourceItem(kind: .light, name: "灯 2", ip: "192.168.1.88", online: false),
+        ]
+        lightShows = [
+            ResourceItem(kind: .lightShow, name: "灯光秀 1", ip: "192.168.1.88", online: false),
+            ResourceItem(kind: .lightShow, name: "灯光秀 2", ip: "192.168.1.88", online: false),
+            ResourceItem(kind: .lightShow, name: "灯光秀 3", ip: "192.168.1.88", online: false),
+        ]
+        musics = [
+            ResourceItem(kind: .music, name: "音乐 00", ip: "192.168.1.88", online: false),
+        ]
+        videos = [
+            ResourceItem(kind: .video, name: "视频 1", ip: "192.168.1.88", online: false),
+            ResourceItem(kind: .video, name: "视频 2", ip: "192.168.1.88", online: false),
+            ResourceItem(kind: .video, name: "视频 3", ip: "192.168.1.88", online: false),
+        ]
+
+        venues = [
+            VenueInfo(name: "Patio露台", ip: "192.168.1.88", inUse: true, online: false),
+            VenueInfo(name: "未知", ip: "192.168.11.88", inUse: false, online: false),
+        ]
+
+        programs = [
+            Program(
+                name: "节目 1",
+                duration: 120,
+                scenes: ["节目1", "节目2", "节目3"],
+                actions: [
+                    TimelineAction(track: .music,     targetName: "音乐 00",  startTime: 0,  duration: 30),
+                    TimelineAction(track: .lightShow, targetName: "灯光秀 1", startTime: 10, duration: 22),
+                    TimelineAction(track: .video,     targetName: "视频 1",   startTime: 10, duration: 22),
+                ]
+            )
+        ]
+
+        tasks = [
+            TaskItem(name: "任务 1", startTime: "00:00", playTime: 0,
+                     duration: 9, programName: "节目 1", enabled: true)
+        ]
+
+        activeVenue = venues.first { $0.inUse }
+    }
+
+    // MARK: 按类型取/存列表
+
+    func items(for kind: ResourceKind) -> [ResourceItem] {
+        switch kind {
+        case .scene:     return scenes
+        case .device:    return devices
+        case .light:     return lights
+        case .lightShow: return lightShows
+        case .music:     return musics
+        case .video:     return videos
         }
     }
 
-    func disconnect() {
-        MIDIBridge.shared.disconnect()
-        connectionState = .disconnected
-        isConnected = false
-        currentVenue = nil
+    func setItems(_ list: [ResourceItem], for kind: ResourceKind) {
+        switch kind {
+        case .scene:     scenes = list
+        case .device:    devices = list
+        case .light:     lights = list
+        case .lightShow: lightShows = list
+        case .music:     musics = list
+        case .video:     videos = list
+        }
+    }
+
+    /// 新增一项（命名规则对照原版）
+    func addItem(kind: ResourceKind) {
+        var list = items(for: kind)
+        let idx = list.count + 1
+        let name: String
+        switch kind {
+        case .scene:     name = "婚庆\(idx)"
+        case .device:    name = "电箱 \(idx)"
+        case .light:     name = "灯 \(idx)"
+        case .lightShow: name = "灯光秀 \(idx)"
+        case .music:     name = "音乐 \(String(format: "%02d", idx))"
+        case .video:     name = "视频 \(idx)"
+        }
+        list.append(ResourceItem(kind: kind, name: name, ip: "192.168.1.88",
+                                 online: false, orderIndex: idx))
+        setItems(list, for: kind)
+    }
+
+    func removeItem(kind: ResourceKind, name: String) {
+        var list = items(for: kind)
+        list.removeAll { $0.name == name }
+        setItems(list, for: kind)
+    }
+
+    // MARK: 局域网下发（回放控制台编好的场景程序）
+
+    /// 「发送智控」/「发送控台」
+    @discardableResult
+    func send(item: ResourceItem, toConsole: Bool) -> Bool {
+        let host = item.ip.isEmpty ? (activeVenue?.ip ?? "192.168.1.88") : item.ip
+        let cmd = toConsole
+            ? "console \(item.kind.rawValue) \(item.name)"
+            : "smart \(item.kind.rawValue) \(item.name)"
+        return UDPService.shared.send(cmd, to: host, port: item.port)
+    }
+
+    /// 电器控制：向设备库发十六进制指令
+    @discardableResult
+    func sendSwitch(_ sw: ControlSwitch, on: Bool, host: String) -> Bool {
+        UDPService.shared.sendHex(sw.arg.hex(forOn: on), to: host, port: sw.arg.port)
+    }
+
+    /// 节目时间轴「开始播放」：按起始时间下发全部动作
+    func playProgram(_ program: Program) {
+        let host = activeVenue?.ip ?? "192.168.1.88"
+        for act in program.actions.sorted(by: { $0.startTime < $1.startTime }) {
+            let cmd = "play \(act.track.rawValue) \(act.targetName) \(Int(act.startTime))"
+            UDPService.shared.send(cmd, to: host, port: 8889)
+        }
     }
 }
 
-/// 简单 UserDefaults 封装（对应 Android SharedPreferences 的 getUserData/setUserData）
+/// UserDefaults 封装（对应 Android SharedPreferences）
 final class UserDataStore {
     private let defaults = UserDefaults.standard
 

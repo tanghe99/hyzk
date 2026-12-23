@@ -119,7 +119,7 @@ struct ElectricalControlView: View {
 
     private func send(_ sw: ControlSwitch, on: Bool, device: Device) {
         let hex = sw.arg.hex(forOn: on)
-        let host = state.currentVenue?.ip ?? "192.168.1.100"
+        let host = state.activeVenue?.ip ?? "192.168.1.88"
         UDPService.shared.sendHex(hex, to: host, port: sw.arg.port)
     }
 }

@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "T10000000000000000000001"
+               BlueprintIdentifier = "E358EFA489F58062F10DD731"
                BuildableName = "HuayongICS.app"
                BlueprintName = "HuayongICS"
                ReferencedContainer = "container:HuayongICS.xcodeproj">
@@ -44,7 +44,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "T10000000000000000000001"
+            BlueprintIdentifier = "E358EFA489F58062F10DD731"
             BuildableName = "HuayongICS.app"
             BlueprintName = "HuayongICS"
             ReferencedContainer = "container:HuayongICS.xcodeproj">
@@ -61,7 +61,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "T10000000000000000000001"
+            BlueprintIdentifier = "E358EFA489F58062F10DD731"
             BuildableName = "HuayongICS.app"
             BlueprintName = "HuayongICS"
             ReferencedContainer = "container:HuayongICS.xcodeproj">

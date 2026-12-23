@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 底部工具栏功能入口（对照截图底部 6 个功能项）
+/// 底部工具栏 10 个功能（对照原版 APK 底栏）
 enum BottomTab: Int, CaseIterable, Identifiable {
     case scene      = 0   // 智能场景
     case electrical = 1   // 电器控制
@@ -8,6 +8,10 @@ enum BottomTab: Int, CaseIterable, Identifiable {
     case lightShow  = 3   // 灯光秀
     case music      = 4   // 音乐播放
     case video      = 5   // 视频播放
+    case settings   = 6   // 设置
+    case scheduled  = 7   // 定时任务
+    case programs   = 8   // 节目管理
+    case timeline   = 9   // 节目时间轴
 
     var id: Int { rawValue }
 
@@ -19,47 +23,40 @@ enum BottomTab: Int, CaseIterable, Identifiable {
         case .lightShow:  return "灯光秀"
         case .music:      return "音乐播放"
         case .video:      return "视频播放"
+        case .settings:   return "设置"
+        case .scheduled:  return "定时任务"
+        case .programs:   return "节目管理"
+        case .timeline:   return "节目时间轴"
         }
     }
 
-    /// 图标（贴近原版线框图标）
     var icon: String {
         switch self {
-        case .scene:      return "doc.on.doc"
+        case .scene:      return "sun.max"
         case .electrical: return "bolt.fill"
         case .lights:     return "figure.arms.open"
         case .lightShow:  return "waveform.path"
         case .music:      return "music.note"
         case .video:      return "film"
+        case .settings:   return "gearshape.fill"
+        case .scheduled:  return "list.bullet.rectangle"
+        case .programs:   return "folder.fill"
+        case .timeline:   return "rectangle.split.3x1"
         }
     }
-}
 
-/// 左侧面板菜单项（图1 的 12 项）
-struct LeftMenuItem: Identifiable, Equatable {
-    let id = UUID()
-    let title: String
-    let action: MenuAction
-
-    static let all: [LeftMenuItem] = [
-        LeftMenuItem(title: "刷新",      action: .refresh),
-        LeftMenuItem(title: "演出另存",   action: .saveAs),
-        LeftMenuItem(title: "修改工程名", action: .renameProject),
-        LeftMenuItem(title: "场地管理",   action: .venue),
-        LeftMenuItem(title: "调试模式",   action: .debugMode),
-        LeftMenuItem(title: "检查更新",   action: .checkUpdate),
-        LeftMenuItem(title: "重启智控",   action: .reboot),
-        LeftMenuItem(title: "关闭智控",   action: .shutdown),
-        LeftMenuItem(title: "智控列表",   action: .consoleList),
-        LeftMenuItem(title: "切换演出",   action: .switchShow),
-        LeftMenuItem(title: "软件更新",   action: .appUpdate),
-        LeftMenuItem(title: "固件更新",   action: .fwUpdate),
-    ]
-}
-
-enum MenuAction: Equatable {
-    case refresh, saveAs, renameProject, venue, debugMode, checkUpdate
-    case reboot, shutdown, consoleList, switchShow, appUpdate, fwUpdate
+    /// 该 tab 是否使用「列表 + 行卡片」的通用资源页
+    var resourceKind: ResourceKind? {
+        switch self {
+        case .scene:      return .scene
+        case .electrical: return .device
+        case .lights:     return .light
+        case .lightShow:  return .lightShow
+        case .music:      return .music
+        case .video:      return .video
+        default:          return nil
+        }
+    }
 }
 
 /// 全局导航状态
@@ -68,9 +65,21 @@ final class AppRouter: ObservableObject {
 
     @Published var tab: BottomTab = .lights
     @Published var brightness: Double = 0
-    @Published var controlMode: String = "智控模式"
-    /// true = 图1 功能菜单；false = 图2 深色筛选面板
-    @Published var showMenu: Bool = true
+    @Published var controlMode: ControlMode = .smart
+    @Published var modeMenuOpen = false
 
-    func select(_ t: BottomTab) { tab = t }
+    /// 左侧面板：true = 展开的 12 项菜单（点「全部」后）；false = 场地列表
+    @Published var sideMenuExpanded = false
+
+    /// 左列表选中项名称（如「婚庆1」），右侧行卡片据此高亮
+    @Published var selectedItemName: String?
+
+    /// 场地管理页是否全屏显示
+    @Published var showVenuePage = false
+
+    func select(_ t: BottomTab) {
+        tab = t
+        sideMenuExpanded = false
+        selectedItemName = nil
+    }
 }

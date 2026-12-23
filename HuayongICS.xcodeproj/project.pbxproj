@@ -7,57 +7,45 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B10000000000000000000001 /* HuayongICSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* HuayongICSApp.swift */; };
-		B10000000000000000000002 /* UDPService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* UDPService.swift */; };
-		B10000000000000000000003 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* Models.swift */; };
-		B10000000000000000000004 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* AppRouter.swift */; };
-		B10000000000000000000005 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* AppState.swift */; };
-		B10000000000000000000006 /* MIDIBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000006 /* MIDIBridge.swift */; };
-		B10000000000000000000007 /* DeviceLibraryLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000007 /* DeviceLibraryLoader.swift */; };
-		B10000000000000000000008 /* LocaleManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000008 /* LocaleManager.swift */; };
-		B10000000000000000000009 /* VenueAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000009 /* VenueAPI.swift */; };
-		B10000000000000000000011 /* SceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* SceneView.swift */; };
-		B10000000000000000000012 /* ElectricalControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* ElectricalControlView.swift */; };
-		B10000000000000000000014 /* LightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000014 /* LightsView.swift */; };
-		B10000000000000000000015 /* MusicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000015 /* MusicView.swift */; };
-		B10000000000000000000016 /* MediaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000016 /* MediaViews.swift */; };
-		B10000000000000000000020 /* DeviceLibrary.json in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000020 /* DeviceLibrary.json */; };
-		B10000000000000000000021 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000021 /* Assets.xcassets */; };
-		B10000000000000000000022 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000024 /* SharedComponents.swift */; };
-		B10000000000000000000031 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000031 /* Theme.swift */; };
-		B10000000000000000000032 /* ShellViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000032 /* ShellViews.swift */; };
-		B10000000000000000000033 /* TabContentArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000033 /* TabContentArea.swift */; };
-		B10000000000000000000034 /* LightShowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000034 /* LightShowView.swift */; };
+		A06D7F5A6ADDCFFBA1E573CF /* HuayongICSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7947C55811DEDC4D3A97C301 /* HuayongICSApp.swift */; };
+		C9563D15D5BC37274EDF76D7 /* ShellViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30C82F4D397ABE339BAEE497 /* ShellViews.swift */; };
+		FBAF4B32C99A1DD55A3C9303 /* TabContentArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ACB5C22186B69B04F56BB8C /* TabContentArea.swift */; };
+		D670478ECBE4B636DF5E28B1 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 961212DD63F745DEC7BDF0C4 /* Theme.swift */; };
+		C450868DE1E00FE5BE1AF9FA /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DD01A7ED32EDADA5412A299 /* AppRouter.swift */; };
+		0241D3CF9CA99E11D1941EF4 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AF6A890E13D9C00C5629E82 /* AppState.swift */; };
+		4D40A5CFB37CC46A690A35A2 /* DeviceLibraryLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 249547E94702AE370B916995 /* DeviceLibraryLoader.swift */; };
+		C50B26CC85CD2EA3F2AB8652 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424261C09CCA99AA5F797887 /* Models.swift */; };
+		B16962E2B44727FD0A99C5E1 /* UDPService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E25707C98169730FBC360B4A /* UDPService.swift */; };
+		F13691DEDEB0145D4C80E276 /* ElectricalControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99805E0691A5766242204C6E /* ElectricalControlView.swift */; };
+		00862407F33320D936B15CCE /* ResourceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7829AA123B9EF893118503A /* ResourceListView.swift */; };
+		30307BA84F0EB615C6EB4213 /* OtherPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD2B3DE5623D11E22D53EDA /* OtherPages.swift */; };
+		A5FFA1E3FCF65D49596B7B0C /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 634CE3C214CB01AB16DF00AA /* TimelineView.swift */; };
+		DA4B381DD24C0DAAB1FA3E60 /* DeviceLibrary.json in Resources */ = {isa = PBXBuildFile; fileRef = A6B87FB8260804220B028053 /* DeviceLibrary.json */; };
+		2E2643DD317AC44BFC47D7A0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 377E6231352350A81C148235 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		F10000000000000000000001 /* HuayongICSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuayongICSApp.swift; sourceTree = "<group>"; };
-		F10000000000000000000002 /* UDPService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UDPService.swift; sourceTree = "<group>"; };
-		F10000000000000000000003 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		F10000000000000000000004 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
-		F10000000000000000000005 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
-		F10000000000000000000006 /* MIDIBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIBridge.swift; sourceTree = "<group>"; };
-		F10000000000000000000007 /* DeviceLibraryLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceLibraryLoader.swift; sourceTree = "<group>"; };
-		F10000000000000000000008 /* LocaleManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocaleManager.swift; sourceTree = "<group>"; };
-		F10000000000000000000009 /* VenueAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VenueAPI.swift; sourceTree = "<group>"; };
-		F10000000000000000000011 /* SceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneView.swift; sourceTree = "<group>"; };
-		F10000000000000000000012 /* ElectricalControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElectricalControlView.swift; sourceTree = "<group>"; };
-		F10000000000000000000014 /* LightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightsView.swift; sourceTree = "<group>"; };
-		F10000000000000000000015 /* MusicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicView.swift; sourceTree = "<group>"; };
-		F10000000000000000000016 /* MediaViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaViews.swift; sourceTree = "<group>"; };
-		F10000000000000000000020 /* DeviceLibrary.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = DeviceLibrary.json; sourceTree = "<group>"; };
-		F10000000000000000000021 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		F10000000000000000000022 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		F10000000000000000000024 /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
-		F10000000000000000000023 /* HuayongICS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HuayongICS.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		F10000000000000000000031 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		F10000000000000000000032 /* ShellViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellViews.swift; sourceTree = "<group>"; };
-		F10000000000000000000033 /* TabContentArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabContentArea.swift; sourceTree = "<group>"; };
-		F10000000000000000000034 /* LightShowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightShowView.swift; sourceTree = "<group>"; };
+		7947C55811DEDC4D3A97C301 /* HuayongICSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuayongICSApp.swift; sourceTree = "<group>"; };
+		30C82F4D397ABE339BAEE497 /* ShellViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellViews.swift; sourceTree = "<group>"; };
+		1ACB5C22186B69B04F56BB8C /* TabContentArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabContentArea.swift; sourceTree = "<group>"; };
+		961212DD63F745DEC7BDF0C4 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		2DD01A7ED32EDADA5412A299 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
+		5AF6A890E13D9C00C5629E82 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		249547E94702AE370B916995 /* DeviceLibraryLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceLibraryLoader.swift; sourceTree = "<group>"; };
+		424261C09CCA99AA5F797887 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		E25707C98169730FBC360B4A /* UDPService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UDPService.swift; sourceTree = "<group>"; };
+		99805E0691A5766242204C6E /* ElectricalControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElectricalControlView.swift; sourceTree = "<group>"; };
+		A7829AA123B9EF893118503A /* ResourceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceListView.swift; sourceTree = "<group>"; };
+		4BD2B3DE5623D11E22D53EDA /* OtherPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherPages.swift; sourceTree = "<group>"; };
+		634CE3C214CB01AB16DF00AA /* TimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineView.swift; sourceTree = "<group>"; };
+		A6B87FB8260804220B028053 /* DeviceLibrary.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = DeviceLibrary.json; sourceTree = "<group>"; };
+		377E6231352350A81C148235 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D5625BF67A80203125720276 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D2A57DC1D883FD21FB995169 /* HuayongICS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HuayongICS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		P10000000000000000000001 /* Frameworks */ = {
+		0666F0ACDEED38D4CD9084AD /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -67,165 +55,111 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		G10000000000000000000001 = {
+		60FF96C2CA478FF38267CF7C /* App */ = {
 			isa = PBXGroup;
 			children = (
-				G10000000000000000000002 /* HuayongICS */,
-				G10000000000000000000003 /* Products */,
-			);
-			sourceTree = "<group>";
-		};
-		G10000000000000000000002 /* HuayongICS */ = {
-			isa = PBXGroup;
-			children = (
-				G10000000000000000000004 /* App */,
-				G10000000000000000000005 /* Core */,
-				G10000000000000000000006 /* Features */,
-				G10000000000000000000007 /* Resources */,
-			);
-			path = HuayongICS;
-			sourceTree = "<group>";
-		};
-		G10000000000000000000003 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				F10000000000000000000023 /* HuayongICS.app */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		G10000000000000000000004 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				F10000000000000000000001 /* HuayongICSApp.swift */,
-				F10000000000000000000031 /* Theme.swift */,
-				F10000000000000000000032 /* ShellViews.swift */,
-				F10000000000000000000033 /* TabContentArea.swift */,
+				7947C55811DEDC4D3A97C301 /* HuayongICSApp.swift */,
+				30C82F4D397ABE339BAEE497 /* ShellViews.swift */,
+				1ACB5C22186B69B04F56BB8C /* TabContentArea.swift */,
+				961212DD63F745DEC7BDF0C4 /* Theme.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
 		};
-		G10000000000000000000005 /* Core */ = {
+		AC67004548927C339B9856D6 /* Core */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000002 /* UDPService.swift */,
-				F10000000000000000000003 /* Models.swift */,
-				F10000000000000000000004 /* AppRouter.swift */,
-				F10000000000000000000005 /* AppState.swift */,
-				F10000000000000000000006 /* MIDIBridge.swift */,
-				F10000000000000000000007 /* DeviceLibraryLoader.swift */,
-				F10000000000000000000008 /* LocaleManager.swift */,
-				F10000000000000000000009 /* VenueAPI.swift */,
-				F10000000000000000000024 /* SharedComponents.swift */,
+				2DD01A7ED32EDADA5412A299 /* AppRouter.swift */,
+				5AF6A890E13D9C00C5629E82 /* AppState.swift */,
+				249547E94702AE370B916995 /* DeviceLibraryLoader.swift */,
+				424261C09CCA99AA5F797887 /* Models.swift */,
+				E25707C98169730FBC360B4A /* UDPService.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
 		};
-		G10000000000000000000006 /* Features */ = {
+		4133204D0141C5CB6DA192D1 /* Electrical */ = {
 			isa = PBXGroup;
 			children = (
-				G10000000000000000000008 /* Console */,
-				G10000000000000000000009 /* Scene */,
-				G10000000000000000000010 /* Electrical */,
-				G10000000000000000000011 /* Mixer */,
-				G10000000000000000000012 /* Lights */,
-				G10000000000000000000013 /* Music */,
-				G10000000000000000000014 /* CentralControl */,
-				G10000000000000000000015 /* Venue */,
-				G10000000000000000000016 /* LightShow */,
-				F10000000000000000000016 /* MediaViews.swift */,
-			);
-			path = Features;
-			sourceTree = "<group>";
-		};
-		G10000000000000000000007 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				F10000000000000000000020 /* DeviceLibrary.json */,
-				F10000000000000000000021 /* Assets.xcassets */,
-				F10000000000000000000022 /* Info.plist */,
-			);
-			path = Resources;
-			sourceTree = "<group>";
-		};
-		G10000000000000000000008 /* Console */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Console;
-			sourceTree = "<group>";
-		};
-		G10000000000000000000009 /* Scene */ = {
-			isa = PBXGroup;
-			children = (
-				F10000000000000000000011 /* SceneView.swift */,
-			);
-			path = Scene;
-			sourceTree = "<group>";
-		};
-		G10000000000000000000010 /* Electrical */ = {
-			isa = PBXGroup;
-			children = (
-				F10000000000000000000012 /* ElectricalControlView.swift */,
+				99805E0691A5766242204C6E /* ElectricalControlView.swift */,
 			);
 			path = Electrical;
 			sourceTree = "<group>";
 		};
-		G10000000000000000000011 /* Mixer */ = {
+		CA58F90907C7F84BF00F642B /* Resource */ = {
 			isa = PBXGroup;
 			children = (
+				A7829AA123B9EF893118503A /* ResourceListView.swift */,
 			);
-			path = Mixer;
+			path = Resource;
 			sourceTree = "<group>";
 		};
-		G10000000000000000000012 /* Lights */ = {
+		3F7528004F5E480104EA9347 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000014 /* LightsView.swift */,
+				4BD2B3DE5623D11E22D53EDA /* OtherPages.swift */,
 			);
-			path = Lights;
+			path = Settings;
 			sourceTree = "<group>";
 		};
-		G10000000000000000000013 /* Music */ = {
+		2933E2766DE9B33B91EAD43D /* Timeline */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000015 /* MusicView.swift */,
+				634CE3C214CB01AB16DF00AA /* TimelineView.swift */,
 			);
-			path = Music;
+			path = Timeline;
 			sourceTree = "<group>";
 		};
-		G10000000000000000000014 /* CentralControl */ = {
+		15DE2FD3337D2508945BB7E2 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				4133204D0141C5CB6DA192D1 /* Electrical */,
+				CA58F90907C7F84BF00F642B /* Resource */,
+				3F7528004F5E480104EA9347 /* Settings */,
+				2933E2766DE9B33B91EAD43D /* Timeline */,
 			);
-			path = CentralControl;
+			path = Features;
 			sourceTree = "<group>";
 		};
-		G10000000000000000000015 /* Venue */ = {
+		B71C5685DC12726086B35D72 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				A6B87FB8260804220B028053 /* DeviceLibrary.json */,
+				377E6231352350A81C148235 /* Assets.xcassets */,
+				D5625BF67A80203125720276 /* Info.plist */,
 			);
-			path = Venue;
+			path = Resources;
 			sourceTree = "<group>";
 		};
-		G10000000000000000000016 /* LightShow */ = {
+		4BF515FE17C78D72D91CC50E /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000034 /* LightShowView.swift */,
+				D2A57DC1D883FD21FB995169 /* HuayongICS.app */,
 			);
-			path = LightShow;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		196C0C93C9CCC830319C36DD = {
+			isa = PBXGroup;
+			children = (
+				60FF96C2CA478FF38267CF7C /* App */,
+				AC67004548927C339B9856D6 /* Core */,
+				15DE2FD3337D2508945BB7E2 /* Features */,
+				B71C5685DC12726086B35D72 /* Resources */,
+				4BF515FE17C78D72D91CC50E /* Products */,
+			);
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		T10000000000000000000001 /* HuayongICS */ = {
+		E358EFA489F58062F10DD731 /* HuayongICS */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C10000000000000000000002 /* Build configuration list for PBXNativeTarget "HuayongICS" */;
+			buildConfigurationList = 42E7EF3662A4459C9C98F897;
 			buildPhases = (
-				P10000000000000000000002 /* Sources */,
-				P10000000000000000000001 /* Frameworks */,
-				P10000000000000000000003 /* Resources */,
+				1952A01898073D1E561B9B4F /* Sources */,
+				0666F0ACDEED38D4CD9084AD /* Frameworks */,
+				00639C71BA1DBDE84DB84B3E /* Resources */,
 			);
 			buildRules = (
 			);
@@ -233,25 +167,25 @@
 			);
 			name = HuayongICS;
 			productName = HuayongICS;
-			productReference = F10000000000000000000023 /* HuayongICS.app */;
+			productReference = D2A57DC1D883FD21FB995169 /* HuayongICS.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		P10000000000000000000004 /* Project object */ = {
+		83878C91171338902E0FE0FB /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
-					T10000000000000000000001 = {
+					E358EFA489F58062F10DD731 = {
 						CreatedOnToolsVersion = 15.0;
 					};
 				};
 			};
-			buildConfigurationList = C10000000000000000000001 /* Build configuration list for PBXProject "HuayongICS" */;
+			buildConfigurationList = 1746C6E2409525C3FFBB01D7;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = zh-Hans;
 			hasScannedForEncodings = 0;
@@ -259,156 +193,108 @@
 				zh-Hans,
 				zh-Hant,
 				en,
-				ja,
 				Base,
 			);
-			mainGroup = G10000000000000000000001;
-			productRefGroup = G10000000000000000000003 /* Products */;
+			mainGroup = 196C0C93C9CCC830319C36DD;
+			productRefGroup = 4BF515FE17C78D72D91CC50E /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				T10000000000000000000001 /* HuayongICS */,
+				E358EFA489F58062F10DD731 /* HuayongICS */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		P10000000000000000000003 /* Resources */ = {
+		00639C71BA1DBDE84DB84B3E /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B10000000000000000000020 /* DeviceLibrary.json in Resources */,
-				B10000000000000000000021 /* Assets.xcassets in Resources */,
+				DA4B381DD24C0DAAB1FA3E60 /* DeviceLibrary.json in Resources */,
+				2E2643DD317AC44BFC47D7A0 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		P10000000000000000000002 /* Sources */ = {
+		1952A01898073D1E561B9B4F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B10000000000000000000001 /* HuayongICSApp.swift in Sources */,
-				B10000000000000000000002 /* UDPService.swift in Sources */,
-				B10000000000000000000003 /* Models.swift in Sources */,
-				B10000000000000000000004 /* AppRouter.swift in Sources */,
-				B10000000000000000000005 /* AppState.swift in Sources */,
-				B10000000000000000000006 /* MIDIBridge.swift in Sources */,
-				B10000000000000000000007 /* DeviceLibraryLoader.swift in Sources */,
-				B10000000000000000000008 /* LocaleManager.swift in Sources */,
-				B10000000000000000000009 /* VenueAPI.swift in Sources */,
-				B10000000000000000000011 /* SceneView.swift in Sources */,
-				B10000000000000000000012 /* ElectricalControlView.swift in Sources */,
-				B10000000000000000000014 /* LightsView.swift in Sources */,
-				B10000000000000000000015 /* MusicView.swift in Sources */,
-				B10000000000000000000016 /* MediaViews.swift in Sources */,
-				B10000000000000000000022 /* SharedComponents.swift in Sources */,
-				B10000000000000000000031 /* Theme.swift in Sources */,
-				B10000000000000000000032 /* ShellViews.swift in Sources */,
-				B10000000000000000000033 /* TabContentArea.swift in Sources */,
-				B10000000000000000000034 /* LightShowView.swift in Sources */,
+				A06D7F5A6ADDCFFBA1E573CF /* HuayongICSApp.swift in Sources */,
+				C9563D15D5BC37274EDF76D7 /* ShellViews.swift in Sources */,
+				FBAF4B32C99A1DD55A3C9303 /* TabContentArea.swift in Sources */,
+				D670478ECBE4B636DF5E28B1 /* Theme.swift in Sources */,
+				C450868DE1E00FE5BE1AF9FA /* AppRouter.swift in Sources */,
+				0241D3CF9CA99E11D1941EF4 /* AppState.swift in Sources */,
+				4D40A5CFB37CC46A690A35A2 /* DeviceLibraryLoader.swift in Sources */,
+				C50B26CC85CD2EA3F2AB8652 /* Models.swift in Sources */,
+				B16962E2B44727FD0A99C5E1 /* UDPService.swift in Sources */,
+				F13691DEDEB0145D4C80E276 /* ElectricalControlView.swift in Sources */,
+				00862407F33320D936B15CCE /* ResourceListView.swift in Sources */,
+				30307BA84F0EB615C6EB4213 /* OtherPages.swift in Sources */,
+				A5FFA1E3FCF65D49596B7B0C /* TimelineView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		X10000000000000000000001 /* Debug */ = {
+		4ED3C4B22349DD5A28B27128 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
 				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_EMPTY_BODY = YES;
 				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
 		};
-		X10000000000000000000002 /* Release */ = {
+		293A5B816A2FADE15A3C7B02 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
 				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_EMPTY_BODY = YES;
 				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -419,23 +305,23 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MTL_ENABLE_DEBUG_INFO = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
-		X10000000000000000000003 /* Debug */ = {
+		981A7673EDCC40225DDFC7BF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -453,14 +339,13 @@
 			};
 			name = Debug;
 		};
-		X10000000000000000000004 /* Release */ = {
+		30F33F93A3C7974A1B5FCB33 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -481,25 +366,25 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		C10000000000000000000001 /* Build configuration list for PBXProject "HuayongICS" */ = {
+		1746C6E2409525C3FFBB01D7 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				X10000000000000000000001 /* Debug */,
-				X10000000000000000000002 /* Release */,
+				4ED3C4B22349DD5A28B27128 /* Debug */,
+				293A5B816A2FADE15A3C7B02 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		C10000000000000000000002 /* Build configuration list for PBXNativeTarget "HuayongICS" */ = {
+		42E7EF3662A4459C9C98F897 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				X10000000000000000000003 /* Debug */,
-				X10000000000000000000004 /* Release */,
+				981A7673EDCC40225DDFC7BF /* Debug */,
+				30F33F93A3C7974A1B5FCB33 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = P10000000000000000000004 /* Project object */;
+	rootObject = 83878C91171338902E0FE0FB /* Project object */;
 }

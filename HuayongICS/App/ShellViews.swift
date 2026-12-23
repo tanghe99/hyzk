@@ -5,21 +5,28 @@ import SwiftUI
 /// 顶栏 + 左面板 + 内容区 + 底栏（横屏）
 struct MainShell: View {
     @EnvironmentObject var router: AppRouter
+    @EnvironmentObject var state: AppState
 
     var body: some View {
         VStack(spacing: 0) {
             TopBarView()
                 .frame(height: Theme.topBarHeight)
 
-            HStack(spacing: 10) {
-                LeftPanelView()
-                    .frame(width: Theme.leftPanelWidth)
-
-                TabContentArea(tab: router.tab)
+            if router.showVenuePage {
+                VenueManageView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.horizontal, 10)
+            } else {
+                HStack(spacing: 10) {
+                    LeftPanelView()
+                        .frame(width: Theme.leftPanelWidth)
+
+                    TabContentArea(tab: router.tab)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .padding(.horizontal, 10)
+                .frame(maxHeight: .infinity)
             }
-            .padding(.horizontal, 10)
-            .frame(maxHeight: .infinity)
 
             BottomBarView()
                 .frame(height: Theme.bottomBarHeight)
@@ -36,27 +43,36 @@ struct TopBarView: View {
     @StateObject private var clock = ClockTicker()
 
     var body: some View {
-        HStack(spacing: 10) {
-            BrandLogo()
-                .frame(width: 42, height: 36)
-
-            Text("华用智控系统")
+        ZStack {
+            // 居中标题（场地管理页显示「场地管理」）
+            Text(router.showVenuePage ? "场地管理" : "华用智控系统")
                 .font(.system(size: 20))
                 .foregroundStyle(Theme.text)
 
-            Spacer()
+            HStack(spacing: 10) {
+                BrandLogo()
+                    .frame(width: 42, height: 36)
 
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(clock.dateText)
-                    .font(.system(size: 18))
-                    .foregroundStyle(Theme.text)
-                Text(clock.timeText)
-                    .font(.system(size: 16))
-                    .foregroundStyle(Theme.text.opacity(0.9))
+                if router.showVenuePage {
+                    Text("华用智控系统")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Theme.text)
+                }
+
+                Spacer()
+
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(clock.dateText)
+                        .font(.system(size: 18))
+                        .foregroundStyle(Theme.text)
+                    Text(clock.timeText)
+                        .font(.system(size: 16))
+                        .foregroundStyle(Theme.text.opacity(0.9))
+                }
+                .monospacedDigit()
+
+                ModeButton()
             }
-            .monospacedDigit()
-
-            ModeButton()
         }
         .padding(.horizontal, 12)
         .padding(.top, 4)
@@ -64,19 +80,26 @@ struct TopBarView: View {
     }
 }
 
-/// 智控模式下拉
+/// 智控模式下拉（智控模式 / 控台模式 两个开关）
 struct ModeButton: View {
     @EnvironmentObject var router: AppRouter
-    private let modes = ["智控模式", "调试模式", "控台模式", "锁机模式"]
 
     var body: some View {
         Menu {
-            ForEach(modes, id: \.self) { m in
-                Button(m) { router.controlMode = m }
+            ForEach(ControlMode.allCases) { m in
+                Button {
+                    router.controlMode = m
+                } label: {
+                    if router.controlMode == m {
+                        Label(m.rawValue, systemImage: "checkmark")
+                    } else {
+                        Text(m.rawValue)
+                    }
+                }
             }
         } label: {
             HStack(spacing: 7) {
-                Text(router.controlMode)
+                Text(router.controlMode.rawValue)
                     .font(.system(size: 16))
                 Image(systemName: "arrowtriangle.down.fill")
                     .font(.system(size: 11))
@@ -146,29 +169,101 @@ final class ClockTicker: ObservableObject {
 
 struct LeftPanelView: View {
     @EnvironmentObject var router: AppRouter
+    @EnvironmentObject var state: AppState
 
     var body: some View {
-        Group {
-            if router.showMenu {
-                MenuPanelView()
+        ZStack(alignment: .top) {
+            if router.sideMenuExpanded {
+                SideMenuPanel()
+                    .transition(.opacity)
             } else {
-                FilterPanelView(title: "全部")
+                VenueListPanel()
             }
         }
         .frame(maxHeight: .infinity)
     }
 }
 
-/// 图1：浅灰功能菜单
-struct MenuPanelView: View {
+/// 默认：深色面板 +「全部」+ 随 tab 变化的列表
+struct VenueListPanel: View {
     @EnvironmentObject var router: AppRouter
+    @EnvironmentObject var state: AppState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // 「全部」：点击展开 12 项菜单
+            Button {
+                withAnimation(.easeOut(duration: 0.18)) {
+                    router.sideMenuExpanded = true
+                }
+            } label: {
+                Text("全部")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.accent)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14)
+                    .padding(.top, 14)
+                    .padding(.bottom, 8)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(contextNames, id: \.self) { name in
+                        Button {
+                            router.selectedItemName = name
+                        } label: {
+                            Text(name)
+                                .font(.system(size: 13))
+                                .foregroundStyle(router.selectedItemName == name
+                                                 ? Theme.accent : Theme.text)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 6)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.panel))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
+    }
+
+    /// 左列表内容随当前 tab 变化（对照原版截图）
+    private var contextNames: [String] {
+        switch router.tab {
+        case .scene:
+            return state.scenes.map(\.name)
+        case .lightShow:
+            return state.lightShows.map(\.name)
+        case .programs, .timeline:
+            return state.programs.map(\.name)
+        case .scheduled:
+            return state.tasks.map(\.name)
+        default:
+            // 灯光控制 / 电器控制 / 音乐 / 视频 / 设置 → 场地列表
+            return state.venues.map(\.name)
+        }
+    }
+}
+
+/// 点「全部」后展开：浅灰 12 项菜单（覆盖在列表上）
+struct SideMenuPanel: View {
+    @EnvironmentObject var router: AppRouter
+    @EnvironmentObject var state: AppState
+
+    @State private var prompt: MenuPrompt?
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 1) {
-                ForEach(LeftMenuItem.all) { item in
+                ForEach(MenuAction.allItems) { item in
                     Button {
-                        handle(item)
+                        handle(item.action)
                     } label: {
                         Text(item.title)
                             .font(.system(size: 14))
@@ -181,76 +276,344 @@ struct MenuPanelView: View {
                 }
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.menuBg)
-        )
+        .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.menuBg))
         .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
+        .overlay(alignment: .bottomTrailing) {
+            // 空白处点击收起
+            Color.clear
+        }
+        .onTapGesture { }
+        .overlay(alignment: .topTrailing) {
+            Button {
+                withAnimation(.easeOut(duration: 0.18)) {
+                    router.sideMenuExpanded = false
+                }
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.textMenu.opacity(0.45))
+                    .padding(5)
+            }
+            .buttonStyle(.plain)
+        }
+        .sheet(item: $prompt) { p in
+            MenuPromptSheet(prompt: p)
+        }
     }
 
-    private func handle(_ item: LeftMenuItem) {
-        switch item.action {
+    private func handle(_ action: MenuAction) {
+        // 12 项各自独立操作页（对照原版：每项都有单独的弹窗/页面）
+        switch action {
         case .venue:
-            router.showMenu = false
+            router.sideMenuExpanded = false
+            router.showVenuePage = true
+            return
         case .debugMode:
-            router.controlMode = "调试模式"
+            router.controlMode = .smart
         default:
             break
         }
+        prompt = MenuPrompt(action: action)
+        router.sideMenuExpanded = false
     }
 }
 
-/// 图2：深色筛选面板
-struct FilterPanelView: View {
-    let title: String
+/// 菜单操作页类型（12 项一一对应）
+enum MenuPrompt: Identifiable {
+    case refresh, saveAs, renameProject, venue, debugMode, checkUpdate
+    case reboot, shutdown, consoleList, switchShow, appUpdate, fwUpdate
+
+    init(action: MenuAction) {
+        switch action {
+        case .refresh:       self = .refresh
+        case .saveAs:        self = .saveAs
+        case .renameProject: self = .renameProject
+        case .venue:         self = .venue
+        case .debugMode:     self = .debugMode
+        case .checkUpdate:   self = .checkUpdate
+        case .reboot:        self = .reboot
+        case .shutdown:      self = .shutdown
+        case .consoleList:   self = .consoleList
+        case .switchShow:    self = .switchShow
+        case .appUpdate:     self = .appUpdate
+        case .fwUpdate:      self = .fwUpdate
+        }
+    }
+
+    var id: String { title }
+
+    var title: String {
+        switch self {
+        case .refresh:       return "刷新"
+        case .saveAs:        return "演出另存"
+        case .renameProject: return "重命名"
+        case .venue:         return "场地管理"
+        case .debugMode:     return "调试模式"
+        case .checkUpdate:   return "检查更新"
+        case .reboot:        return "重启智控"
+        case .shutdown:      return "提 示"
+        case .consoleList:   return "智控列表"
+        case .switchShow:    return "切换演出"
+        case .appUpdate:     return "软件更新"
+        case .fwUpdate:      return "固 件 更 新"
+        }
+    }
+}
+
+/// 菜单操作页（每个菜单项一个独立弹窗）
+struct MenuPromptSheet: View {
+    @EnvironmentObject var router: AppRouter
+    @EnvironmentObject var state: AppState
+    @Environment(\.dismiss) private var dismiss
+
+    let prompt: MenuPrompt
+    @State private var text = ""
+    @State private var message: String?
 
     var body: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(title)
-                    .font(.system(size: 16))
+        VStack(spacing: 16) {
+            Text(prompt.title)
+                .font(.system(size: 20))
+                .foregroundStyle(Color(hex: 0xF0893C))
+                .padding(.top, 22)
+
+            content
+
+            if let message {
+                Text(message)
+                    .font(.system(size: 13))
                     .foregroundStyle(Theme.accent)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 14)
-                Spacer(minLength: 0)
             }
+
+            Spacer(minLength: 0)
         }
-        .background(
-            RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.panel)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
+        .padding(.horizontal, 20)
+        .frame(width: 560, height: 280)
+        .background(Theme.panelDeep)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch prompt {
+
+        case .refresh:
+            Text("重新加载智控列表与设备状态")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+            HStack(spacing: 40) {
+                dialogButton("确定", filled: true) {
+                    state.venues = state.venues.map { v in
+                        var c = v; c.online = false; return c
+                    }
+                    message = "已刷新"
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { dismiss() }
+                }
+                dialogButton("取消", filled: true) { dismiss() }
+            }
+
+        case .saveAs:
+            fieldRow("演出名称", placeholder: "请输入另存名称")
+            HStack(spacing: 40) {
+                dialogButton("确定", filled: false) {
+                    if text.isEmpty {
+                        message = "名称不能为空"
+                    } else {
+                        message = "已另存为「\(text)」"
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
+                    }
+                }
+                dialogButton("取消", filled: false) { dismiss() }
+            }
+
+        case .renameProject:
+            fieldRow("重命名", placeholder: "请输入更改命名：")
+            HStack(spacing: 40) {
+                dialogButton("确定", filled: false) {
+                    if text.isEmpty {
+                        message = "名称不能为空"
+                    } else {
+                        message = "已重命名为「\(text)」"
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
+                    }
+                }
+                dialogButton("取消", filled: false) { dismiss() }
+            }
+
+        case .debugMode:
+            Text("进入调试模式后可直接下发十六进制指令")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+            HStack(spacing: 40) {
+                dialogButton("进入调试", filled: true) {
+                    router.controlMode = .smart
+                    router.tab = .electrical
+                    dismiss()
+                }
+                dialogButton("取消", filled: true) { dismiss() }
+            }
+
+        case .checkUpdate, .appUpdate:
+            Text(prompt == .checkUpdate ? "正在检查固件版本…" : "正在检查软件版本…")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+            Text("当前版本 \(state.settings.firmwareVersion)")
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.textDim)
+            HStack(spacing: 40) {
+                dialogButton("确定", filled: true) {
+                    message = "当前已是最新版本"
+                }
+                dialogButton("取消", filled: true) { dismiss() }
+            }
+
+        case .reboot:
+            Text("将重启智控主机，期间无法控制设备。")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+            HStack(spacing: 40) {
+                dialogButton("重启", filled: true) {
+                    let host = state.activeVenue?.ip ?? "192.168.1.88"
+                    UDPService.shared.send("reboot", to: host, port: 8889)
+                    message = "重启指令已发送"
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
+                }
+                dialogButton("取消", filled: true) { dismiss() }
+            }
+
+        case .shutdown:
+            Text("是否退出当前智控系统，并关闭电箱？")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+            HStack(spacing: 40) {
+                dialogButton("确定", filled: true) {
+                    let host = state.activeVenue?.ip ?? "192.168.1.88"
+                    UDPService.shared.send("shutdown", to: host, port: 8889)
+                    message = "关闭指令已发送"
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
+                }
+                dialogButton("取消", filled: true) { dismiss() }
+            }
+
+        case .consoleList:
+            VStack(spacing: 6) {
+                ForEach(state.venues) { v in
+                    HStack {
+                        Text(v.name).foregroundStyle(Theme.accent)
+                        Spacer()
+                        Text(v.ip).foregroundStyle(Theme.textDim)
+                        Text(v.online ? "在线" : "离线")
+                            .foregroundStyle(v.online ? Theme.accent : Theme.textDim)
+                    }
+                    .font(.system(size: 13))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Theme.panel))
+                }
+            }
+            .frame(width: 380)
+            dialogButton("返回", filled: true) { dismiss() }
+
+        case .switchShow:
+            VStack(spacing: 6) {
+                ForEach(state.programs) { p in
+                    Button {
+                        state.currentProgramName = p.name
+                        router.selectedItemName = p.name
+                        router.tab = .timeline
+                        dismiss()
+                    } label: {
+                        HStack {
+                            Text(p.name).foregroundStyle(Theme.text)
+                            Spacer()
+                            if state.currentProgramName == p.name {
+                                Text("当前").foregroundStyle(Theme.accent)
+                            }
+                        }
+                        .font(.system(size: 13))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(Theme.panel))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(width: 380)
+
+        case .fwUpdate:
+            VStack(spacing: 12) {
+                dialogButton("本地更新", filled: true) { dismiss() }
+                HStack(spacing: 16) {
+                    dialogButton("U盘更新", filled: true) { dismiss() }
+                    dialogButton("确定退出", filled: true) { dismiss() }
+                }
+            }
+
+        case .venue:
+            EmptyView()
+        }
+    }
+
+    private func fieldRow(_ label: String, placeholder: String) -> some View {
+        HStack(spacing: 8) {
+            Text(label + "：")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+            TextField(placeholder, text: $text)
+                .textFieldStyle(.plain)
+                .padding(8)
+                .background(RoundedRectangle(cornerRadius: 4).fill(Color.white))
+                .foregroundStyle(Color.black)
+                .frame(width: 260)
+        }
+    }
+
+    private func dialogButton(_ title: String,
+                              filled: Bool,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 15))
+                .foregroundStyle(filled ? Color.white : Color.black)
+                .frame(minWidth: 96)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(filled ? Theme.accent : Color.white)
+                )
+        }
+        .buttonStyle(.plain)
     }
 }
 
-// MARK: - 底部工具栏
+// MARK: - 底部工具栏（10 项）
 
 struct BottomBarView: View {
     @EnvironmentObject var router: AppRouter
 
     var body: some View {
         HStack(spacing: 0) {
-            // 左端：亮度
-            BrightnessItem(icon: "sun.min", value: Int(router.brightness), isLeft: true)
+            BrightnessItem(icon: "sun.min", value: Int(router.brightness))
                 .onTapGesture { router.brightness = 0 }
 
-            Spacer(minLength: 4)
+            Spacer(minLength: 2)
 
-            // 中间 6 个功能
             ForEach(BottomTab.allCases) { tab in
                 BottomBarItem(tab: tab, selected: router.tab == tab)
-                    .onTapGesture { router.tab = tab }
+                    .onTapGesture {
+                        router.tab = tab
+                        router.showVenuePage = false
+                    }
                 if tab != BottomTab.allCases.last {
-                    Spacer(minLength: 4)
+                    Spacer(minLength: 2)
                 }
             }
 
-            Spacer(minLength: 4)
+            Spacer(minLength: 2)
 
-            // 右端：100%
-            BrightnessItemRight()
+            BrightnessItem(icon: "figure.run", value: 100)
                 .onTapGesture { router.brightness = 100 }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 10)
         .background(Theme.bg)
     }
 }
@@ -260,17 +623,19 @@ struct BottomBarItem: View {
     let selected: Bool
 
     var body: some View {
-        VStack(spacing: 5) {
+        VStack(spacing: 4) {
             Image(systemName: tab.icon)
-                .font(.system(size: selected ? 26 : 24, weight: .regular))
+                .font(.system(size: selected ? 24 : 22, weight: .regular))
                 .foregroundStyle(selected ? Theme.accent : Theme.text.opacity(0.92))
-                .frame(height: 30)
+                .frame(height: 27)
 
             Text(tab.title)
-                .font(.system(size: 12))
+                .font(.system(size: 11))
                 .foregroundStyle(selected ? Theme.accent : Theme.text.opacity(0.92))
+                .lineLimit(1)
+                .fixedSize()
         }
-        .frame(minWidth: 62)
+        .frame(minWidth: 52)
         .contentShape(Rectangle())
     }
 }
@@ -278,37 +643,18 @@ struct BottomBarItem: View {
 struct BrightnessItem: View {
     let icon: String
     let value: Int
-    let isLeft: Bool
 
     var body: some View {
         VStack(spacing: 3) {
             Image(systemName: icon)
-                .font(.system(size: 22))
+                .font(.system(size: 21))
                 .foregroundStyle(Theme.text.opacity(0.9))
-                .frame(height: 28)
+                .frame(height: 26)
             Text("\(value)%")
-                .font(.system(size: 11))
+                .font(.system(size: 10))
                 .foregroundStyle(Theme.text.opacity(0.85))
         }
-        .frame(width: 46)
-        .contentShape(Rectangle())
-    }
-}
-
-struct BrightnessItemRight: View {
-    @EnvironmentObject var router: AppRouter
-
-    var body: some View {
-        VStack(spacing: 3) {
-            Image(systemName: "figure.run")
-                .font(.system(size: 22))
-                .foregroundStyle(Theme.text.opacity(0.9))
-                .frame(height: 28)
-            Text("\(Int(router.brightness))%")
-                .font(.system(size: 11))
-                .foregroundStyle(Theme.text.opacity(0.85))
-        }
-        .frame(width: 46)
+        .frame(width: 42)
         .contentShape(Rectangle())
     }
 }

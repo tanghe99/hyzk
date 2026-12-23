@@ -1,6 +1,142 @@
 import Foundation
 
-// MARK: - 设备库模型（对应 assets/dist/json/DeviceLibrary.json）
+// MARK: - 资源类型（对应左侧列表与底部功能）
+
+enum ResourceKind: String, Codable, CaseIterable, Identifiable {
+    case scene      = "场景"
+    case device     = "电箱"
+    case light      = "灯光"
+    case lightShow  = "灯光秀"
+    case music      = "音乐"
+    case video      = "视频"
+
+    var id: String { rawValue }
+
+    /// 行内字段前缀，如「场景IP」「灯光IP」
+    var ipPrefix: String { rawValue + "IP" }
+
+    /// 默认端口（原版统一 8889）
+    var defaultPort: Int { 8889 }
+}
+
+// MARK: - 一个可控资源（场景 / 电箱 / 灯光 / 灯光秀 / 音乐 / 视频）
+
+struct ResourceItem: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var kind: ResourceKind
+    var name: String              // 婚庆1 / 电箱 1 / 灯 2 / 灯光秀 1
+    var ip: String                // 192.168.1.88
+    var port: Int = 8889          // 端口
+    var serial: String = ""       // 设备编号
+    var online: Bool = true       // 主机状态：在线 / 离线
+
+    // 场景专用
+    var orderIndex: Int = 1       // 场景序号
+    var playTime: Double = 0      // 场景播放（秒）
+    var duration: Double = 9      // 场景时长（秒）
+
+    var statusText: String { online ? "在线" : "离线" }
+}
+
+// MARK: - 场地（对应「场地管理」）
+
+struct VenueInfo: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var name: String              // Patio露台
+    var ip: String                // 192.168.1.88
+    var inUse: Bool = false       // 正在使用 / 未使用
+    var online: Bool = false      // 主机状态：在线 / 离线
+}
+
+// MARK: - 节目时间轴动作（轨道上的方块）
+
+struct TimelineAction: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var track: ResourceKind       // 音乐 / 灯光秀 / 视频
+    var targetName: String        // 灯光秀 1 / 音乐 00 / 视频 1
+    var startTime: Double         // 起始秒，如 10.0
+    var duration: Double = 22     // 持续秒
+}
+
+// MARK: - 节目（节目管理）
+
+struct Program: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var name: String              // 节目 1
+    var duration: Double = 120    // 节目总时长
+    var scenes: [String] = []     // 关联场景名（场次 1/2/3）
+    var actions: [TimelineAction] = []
+
+    /// 场次标签
+    var sceneLabel: String {
+        scenes.isEmpty ? "—" : scenes.joined(separator: "/")
+    }
+}
+
+// MARK: - 定时任务（定时任务页）
+
+struct TaskItem: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var name: String              // 任务 1
+    var startTime: String = "00:00"   // 开始时间
+    var playTime: Double = 0          // 播放
+    var duration: Double = 9          // 时长
+    var programName: String = ""      // 绑定的节目
+    var enabled: Bool = true
+}
+
+// MARK: - 设置项（设置页）
+
+struct SettingsState: Codable, Equatable {
+    var debugMode: Bool = true        // 调试模式
+    var refreshMode: Bool = false     // 刷新模式
+    var firmwareVersion: String = "1.0.0"
+}
+
+// MARK: - 侧栏菜单（点「全部」后显示的 12 项）
+
+struct SideMenuItem: Identifiable, Equatable {
+    let id = UUID()
+    let title: String
+    let action: MenuAction
+}
+
+enum MenuAction: Equatable, CaseIterable {
+    case refresh, saveAs, renameProject, venue, debugMode, checkUpdate
+    case reboot, shutdown, consoleList, switchShow, appUpdate, fwUpdate
+
+    var title: String {
+        switch self {
+        case .refresh:        return "刷新"
+        case .saveAs:         return "演出另存"
+        case .renameProject:  return "修改工程名"
+        case .venue:          return "场地管理"
+        case .debugMode:      return "调试模式"
+        case .checkUpdate:    return "检查更新"
+        case .reboot:         return "重启智控"
+        case .shutdown:       return "关闭智控"
+        case .consoleList:    return "智控列表"
+        case .switchShow:     return "切换演出"
+        case .appUpdate:      return "软件更新"
+        case .fwUpdate:       return "固件更新"
+        }
+    }
+
+    static var allItems: [SideMenuItem] {
+        MenuAction.allCases.map { SideMenuItem(title: $0.title, action: $0) }
+    }
+}
+
+// MARK: - 智控模式（顶栏下拉）
+
+enum ControlMode: String, CaseIterable, Identifiable {
+    case smart   = "智控模式"
+    case console = "控台模式"
+
+    var id: String { rawValue }
+}
+
+// MARK: - 设备库（对应 assets/dist/json/DeviceLibrary.json，77 种设备）
 
 /// 控制方式：`act` 字段。"网络UDP" -> UDP，2 -> 串口 485
 enum ControlAct: Codable, Equatable {
@@ -19,11 +155,7 @@ enum ControlAct: Codable, Equatable {
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.singleValueContainer()
-        if self == .udp {
-            try c.encode("网络UDP")
-        } else {
-            try c.encode(2)
-        }
+        if self == .udp { try c.encode("网络UDP") } else { try c.encode(2) }
     }
 }
 
@@ -53,34 +185,29 @@ struct ControlArg: Codable {
         try c.encode([AnyCodable(openHex), AnyCodable(closeHex), AnyCodable(port)])
     }
 
-    /// 开启用开指令，关闭用关指令
     func hex(forOn isOn: Bool) -> String { isOn ? openHex : closeHex }
 }
 
 /// 一个可控制的开关点（总开关 / 子开关）
 struct ControlSwitch: Codable, Identifiable {
-    var id = UUID()   // 本地标识，不参与 JSON 编解码
+    var id = UUID()
     var name: String
     var arg: ControlArg
     var state: Bool = false
 
-    enum CodingKeys: String, CodingKey {
-        case name, arg, state
-    }
+    enum CodingKeys: String, CodingKey { case name, arg, state }
 }
 
-/// 一台设备（如「华用智能云电箱HCS-0830A(UDP)」）
+/// 一台设备
 struct Device: Codable, Identifiable {
-    var id = UUID()   // 本地标识，不参与 JSON 编解码
+    var id = UUID()
     var name: String
     var type: String
     var act: ControlAct
     var mainswitch: ControlSwitch?
     var mode: [ControlSwitch]?
 
-    enum CodingKeys: String, CodingKey {
-        case name, type, act, mainswitch, mode
-    }
+    enum CodingKeys: String, CodingKey { case name, type, act, mainswitch, mode }
 
     var allSwitches: [ControlSwitch] {
         var arr = [ControlSwitch]()
@@ -90,7 +217,7 @@ struct Device: Codable, Identifiable {
     }
 }
 
-/// 设备库根结构（JSON 顶层为动态分类键："其他" / "NextVersionNumber" / "version"）
+/// 设备库根结构（JSON 顶层为动态分类键）
 struct DeviceLibrary: Codable {
     var devices: [String: [Device]] = [:]
     var version: String = ""
@@ -131,79 +258,6 @@ struct DeviceLibrary: Codable {
     }
 }
 
-// MARK: - 场地（对应「场地管理」页面）
-
-struct Venue: Codable, Identifiable, Equatable, Hashable {
-    var id = UUID()
-    var name: String
-    var code: String
-    var ip: String
-    var serial: String
-    var isShared: Bool = false
-    var autoConnect: Bool = false
-    var controlCategory: String = "网络UDP"
-
-    enum CodingKeys: String, CodingKey {
-        case name, code, ip, serial, isShared, autoConnect, controlCategory
-    }
-}
-
-// MARK: - 智能场景（对应 /intelligence）
-// 注意：不能命名为 Scene，会与 SwiftUI.Scene 协议冲突（App.body 返回类型）
-
-struct SmartScene: Codable, Identifiable {
-    var id = UUID()
-    var name: String
-    var serial: String
-    var createTime: Date
-    var devices: [SceneDeviceState]
-
-    enum CodingKeys: String, CodingKey {
-        case name, serial, createTime, devices
-    }
-}
-
-struct SceneDeviceState: Codable, Identifiable {
-    var id = UUID()
-    var deviceName: String
-    var switchName: String
-    var state: Bool
-
-    enum CodingKeys: String, CodingKey {
-        case deviceName, switchName, state
-    }
-}
-
-// MARK: - 播放项（对应 /music /video /picture /audio）
-
-struct PlayItem: Codable, Identifiable, Equatable, Hashable {
-    enum Kind: String, Codable { case music, video, picture, audio }
-    var id = UUID()
-    var kind: Kind
-    var name: String
-    var path: String
-    var cueIndex: Int = 0
-
-    enum CodingKeys: String, CodingKey {
-        case kind, name, path, cueIndex
-    }
-}
-
-// MARK: - 定时任务（对应 /scheduledTasks）
-
-struct ScheduledTask: Codable, Identifiable, Equatable {
-    var id = UUID()
-    var name: String
-    var startTime: Date
-    var endTime: Date
-    var enabled: Bool = true
-    var items: [PlayItem]
-
-    enum CodingKeys: String, CodingKey {
-        case name, startTime, endTime, enabled, items
-    }
-}
-
 // MARK: - 通用可编码值
 
 struct AnyCodable: Codable {
@@ -237,12 +291,4 @@ struct AnyCodable: Codable {
         if let d = value as? Double { return Int(d) }
         return nil
     }
-}
-
-// MARK: - 网络返回（对应 https://www.hyzn2017.host）
-
-struct APIResult<T: Codable>: Codable {
-    var code: Int
-    var message: String
-    var data: T?
 }

@@ -37,31 +37,57 @@ struct ContentPanel<Header: View, Content: View>: View {
     }
 }
 
-/// 无标题 / 无 header 的简化容器
+/// 无 header 的简化容器
 extension ContentPanel where Header == EmptyView {
     init(title: String? = nil, @ViewBuilder content: () -> Content) {
         self.init(title: title, header: { EmptyView() }, content: content)
     }
 }
 
-/// 按底部 tab 渲染内容区
+/// 按底部 tab 渲染内容区（10 个功能）
 struct TabContentArea: View {
     let tab: BottomTab
 
     var body: some View {
         switch tab {
         case .scene:
-            SceneView()
+            ResourceListView(kind: .scene)
         case .electrical:
             ElectricalControlView()
         case .lights:
-            LightsView()
+            ResourceListView(kind: .light)
         case .lightShow:
-            LightShowView()
+            ResourceListView(kind: .lightShow)
         case .music:
-            MusicView()
+            ResourceListView(kind: .music)
         case .video:
-            VideoView()
+            ResourceListView(kind: .video)
+        case .settings:
+            SettingsView()
+        case .scheduled:
+            TaskListView()
+        case .programs:
+            ProgramListView()
+        case .timeline:
+            TimelineView()
         }
+    }
+}
+
+/// 内容区空状态
+struct EmptyPanel: View {
+    let text: String
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "tray")
+                .font(.system(size: 34))
+                .foregroundStyle(Theme.textDim.opacity(0.6))
+            Text(text)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.textDim)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 30)
     }
 }

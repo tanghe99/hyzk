@@ -5,7 +5,9 @@ enum Theme {
     // 背景
     static let bg        = Color(hex: 0x131315)   // 页面底色（近黑）
     static let content   = Color(hex: 0x232326)   // 中间内容面板
-    static let panel     = Color(hex: 0x2A2A2D)   // 深色左面板
+    static let panel     = Color(hex: 0x2A2A2D)   // 深色左面板 / 行卡片
+    static let panelDeep = Color(hex: 0x1E1E21)   // 弹窗底色
+    static let panelSel  = Color(hex: 0x33383D)   // 选中行
     static let chip      = Color(hex: 0x3A3A3D)   // 智控模式按钮
     static let menuBg    = Color(hex: 0x9B9BA1)   // 左侧浅灰菜单底板
     static let menuItem  = Color(hex: 0xF2F2F4)   // 菜单项底色
