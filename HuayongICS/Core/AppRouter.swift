@@ -44,8 +44,8 @@ final class AppRouter: ObservableObject {
 
     func navigate(to route: AppRoute) {
         current = route
+        // 侧边栏切换时清空返回栈，由 DetailView 直接渲染 current
         path = NavigationPath()
-        path.append(route)
     }
 
     func push(_ route: AppRoute) { path.append(route) }

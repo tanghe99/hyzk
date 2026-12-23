@@ -110,7 +110,7 @@ struct VenueCreateView: View {
                     .disabled(uploading || name.isEmpty || ip.isEmpty)
                 }
             }
-            .onChange(of: done) { _ in if done { dismiss() } }
+            .onChange(of: done) { d in if d { dismiss() } }
         }
     }
 

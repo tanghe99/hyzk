@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 /// 应用全局状态（对应前端 Vuex store + window.ICSAPP.setUserData/getUserData 持久化）
 final class AppState: ObservableObject {
@@ -15,7 +16,7 @@ final class AppState: ObservableObject {
     @Published var sharedVenues: [Venue] = []
 
     // 智能场景
-    @Published var scenes: [Scene] = []
+    @Published var scenes: [SmartScene] = []
 
     // 播放列表
     @Published var playlists: [PlayItem] = []
@@ -55,7 +56,7 @@ final class AppState: ObservableObject {
         venues = store.get("venues", as: [Venue].self) ?? []
         myVenues = store.get("myVenues", as: [Venue].self) ?? []
         sharedVenues = store.get("sharedVenues", as: [Venue].self) ?? []
-        scenes = store.get("scenes", as: [Scene].self) ?? []
+        scenes = store.get("scenes", as: [SmartScene].self) ?? []
         playlists = store.get("playlists", as: [PlayItem].self) ?? []
         scheduledTasks = store.get("scheduledTasks", as: [ScheduledTask].self) ?? []
         deviceLibrary = DeviceLibraryLoader.load()

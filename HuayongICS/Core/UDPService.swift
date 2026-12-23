@@ -43,7 +43,7 @@ final class UDPService {
 
         var addr = sockaddr_in()
         addr.sin_family = sa_family_t(AF_INET)
-        addr.sin_port = port.bigEndian
+        addr.sin_port = in_port_t(UInt16(truncatingIfNeeded: port)).bigEndian
 
         let ipOk = host.withCString { cstr in
             inet_pton(AF_INET, cstr, &addr.sin_addr) == 1

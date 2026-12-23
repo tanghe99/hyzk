@@ -3,7 +3,7 @@ import Foundation
 // MARK: - 设备库模型（对应 assets/dist/json/DeviceLibrary.json）
 
 /// 控制方式：`act` 字段。"网络UDP" -> UDP，2 -> 串口 485
-enum ControlAct: Codable {
+enum ControlAct: Codable, Equatable {
     case udp
     case serial
 
@@ -19,7 +19,11 @@ enum ControlAct: Codable {
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.singleValueContainer()
-        try c.encode(self == .udp ? "网络UDP" : 2)
+        if self == .udp {
+            try c.encode("网络UDP")
+        } else {
+            try c.encode(2)
+        }
     }
 }
 
@@ -54,10 +58,15 @@ struct ControlArg: Codable {
 }
 
 /// 一个可控制的开关点（总开关 / 子开关）
-struct ControlSwitch: Codable {
+struct ControlSwitch: Codable, Identifiable {
+    var id = UUID()   // 本地标识，不参与 JSON 编解码
     var name: String
     var arg: ControlArg
     var state: Bool = false
+
+    enum CodingKeys: String, CodingKey {
+        case name, arg, state
+    }
 }
 
 /// 一台设备（如「华用智能云电箱HCS-0830A(UDP)」）
@@ -140,8 +149,9 @@ struct Venue: Codable, Identifiable, Equatable, Hashable {
 }
 
 // MARK: - 智能场景（对应 /intelligence）
+// 注意：不能命名为 Scene，会与 SwiftUI.Scene 协议冲突（App.body 返回类型）
 
-struct Scene: Codable, Identifiable {
+struct SmartScene: Codable, Identifiable {
     var id = UUID()
     var name: String
     var serial: String

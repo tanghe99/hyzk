@@ -51,7 +51,7 @@ struct SidebarView: View {
                 router.navigate(to: item.route)
             } label: {
                 Label(LocaleManager.shared.t(item.titleKey), systemImage: item.icon)
-                    .foregroundStyle(item.route == router.current ? .blue : .primary)
+                    .foregroundStyle(item.route == router.current ? Color.blue : Color.primary)
             }
         }
         .listStyle(.sidebar)

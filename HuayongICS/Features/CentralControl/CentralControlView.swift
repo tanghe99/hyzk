@@ -71,17 +71,24 @@ struct CentralControlView: View {
         log.insert("\(label): \(cmd)", at: 0)
     }
 
-    private var controlButtons: [(id: Int, name: String, icon: String, command: String)] {
+    private var controlButtons: [CtrlButton] {
         [
-            (1, "总开关", "power", "20 15 10 29 01 02 50"),
-            (2, "开关1", "1.circle", "20 15 10 29 02 01 01 50"),
-            (3, "开关2", "2.circle", "20 15 10 29 02 02 01 50"),
-            (4, "开关3", "3.circle", "20 15 10 29 02 03 01 50"),
-            (5, "开关4", "4.circle", "20 15 10 29 02 04 01 50"),
-            (6, "开关5", "5.circle", "20 15 10 29 02 05 01 50"),
-            (7, "开关6", "6.circle", "20 15 10 29 02 06 01 50"),
-            (8, "开关7", "7.circle", "20 15 10 29 02 07 01 50"),
-            (9, "开关8", "8.circle", "20 15 10 29 02 08 01 50"),
+            CtrlButton(id: 1, name: "总开关", icon: "power", command: "20 15 10 29 01 02 50"),
+            CtrlButton(id: 2, name: "开关1", icon: "1.circle", command: "20 15 10 29 02 01 01 50"),
+            CtrlButton(id: 3, name: "开关2", icon: "2.circle", command: "20 15 10 29 02 02 01 50"),
+            CtrlButton(id: 4, name: "开关3", icon: "3.circle", command: "20 15 10 29 02 03 01 50"),
+            CtrlButton(id: 5, name: "开关4", icon: "4.circle", command: "20 15 10 29 02 04 01 50"),
+            CtrlButton(id: 6, name: "开关5", icon: "5.circle", command: "20 15 10 29 02 05 01 50"),
+            CtrlButton(id: 7, name: "开关6", icon: "6.circle", command: "20 15 10 29 02 06 01 50"),
+            CtrlButton(id: 8, name: "开关7", icon: "7.circle", command: "20 15 10 29 02 07 01 50"),
+            CtrlButton(id: 9, name: "开关8", icon: "8.circle", command: "20 15 10 29 02 08 01 50"),
         ]
     }
+}
+
+struct CtrlButton: Identifiable {
+    let id: Int
+    let name: String
+    let icon: String
+    let command: String
 }

@@ -157,7 +157,7 @@ struct TranscribeView: View {
             .padding(.top, 20)
 
             Text(isTranscribing ? "转写中..." : "点击开始转写播放")
-                .font(.title3).foregroundStyle(isTranscribing ? .red : .secondary)
+                .font(.title3).foregroundStyle(isTranscribing ? Color.red : Color.secondary)
 
             ScrollView {
                 Text(transcript.isEmpty ? "（转写内容将显示在这里）" : transcript)

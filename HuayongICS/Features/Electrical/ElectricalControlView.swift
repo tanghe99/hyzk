@@ -28,7 +28,7 @@ struct ElectricalControlView: View {
                 Spacer()
                 EmptyStateView(text: "无设备", icon: "powerplug")
                 Spacer()
-            } else {
+            } else if selectedDeviceIndex < devices.count {
                 devicePanel(devices[selectedDeviceIndex])
             }
         }
@@ -96,11 +96,6 @@ struct ElectricalControlView: View {
 
     /// 发送 UDP 指令：开用开指令 hex，关用关指令 hex
     private func sendSwitch(_ sw: ControlSwitch, state isOn: Bool, device: Device) {
-        guard let venue = state.currentVenue else {
-            // 未连接时也支持本地指令发送（对应前端 toggleUDP 逻辑）
-            sendToDevice(sw, isOn: isOn, device: device)
-            return
-        }
         sendToDevice(sw, isOn: isOn, device: device)
     }
 

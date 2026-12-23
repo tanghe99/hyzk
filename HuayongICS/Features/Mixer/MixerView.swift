@@ -34,9 +34,10 @@ struct MixerView: View {
                 }
                 HStack {
                     Text("MASTER").font(.caption)
-                    Slider(value: $masterLevel, in: 0...1) { _ in
-                        MIDIBridge.shared.playPush(0, masterLevel)
-                    }
+                    Slider(value: $masterLevel, in: 0...1)
+                        .onChange(of: masterLevel) { v in
+                            MIDIBridge.shared.playPush(0, v)
+                        }
                 }
             }
             .padding()
@@ -53,7 +54,7 @@ struct MixerView: View {
                 channels[index].muted.toggle()
             } label: {
                 Image(systemName: channels[index].muted ? "speaker.slash" : "speaker.wave.2")
-                    .foregroundStyle(channels[index].muted ? .red : .primary)
+                    .foregroundStyle(channels[index].muted ? Color.red : Color.primary)
             }
             .frame(height: 36)
 
