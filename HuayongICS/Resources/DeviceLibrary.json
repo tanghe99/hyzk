@@ -1,0 +1,1679 @@
+{
+    "其他": [
+            {
+            "name": "华用智能云电箱HCS-0830A(UDP)",
+            "type": "其他",
+            "act": "网络UDP",
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["20 15 10 29 01 02 50", "20 15 10 29 01 03 50", 23902],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["20 15 10 29 02 01 01 50", "20 15 10 29 02 01 00 50", 23902],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["20 15 10 29 02 02 01 50", "20 15 10 29 02 02 00 50", 23902],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["20 15 10 29 02 03 01 50", "20 15 10 29 02 03 00 50", 23902],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["20 15 10 29 02 04 01 50", "20 15 10 29 02 04 00 50", 23902],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["20 15 10 29 02 05 01 50", "20 15 10 29 02 05 00 50", 23902],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["20 15 10 29 02 06 01 50", "20 15 10 29 02 06 00 50", 23902],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["20 15 10 29 02 07 01 50", "20 15 10 29 02 07 00 50", 23902],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+
+                    "arg": ["20 15 10 29 02 08 01 50", "20 15 10 29 02 08 00 50", 23902],
+                    "state": false
+                }
+            ]
+        },
+        {
+            "name": "数字开关盒1-8路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["01 05 00 14 FF 00 CC 3E", "01 05 00 15 FF 00 9D FE", 9600],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 01 00 01 00 01 A4 48", "CC DD A1 01 00 00 00 01 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 01 00 02 00 02 A6 4C", "CC DD A1 01 00 00 00 02 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 01 00 04 00 04 AA 54", "CC DD A1 01 00 00 00 04 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 01 00 08 00 08 B2 64", "CC DD A1 01 00 00 00 08 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 01 00 10 00 10 C2 84", "CC DD A1 01 00 00 00 10 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 01 00 20 00 20 E2 C4", "CC DD A1 01 00 00 00 20 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 01 00 40 00 40 22 44", "CC DD A1 01 00 00 00 40 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 01 00 80 00 80 A2 44", "CC DD A1 01 00 00 00 80 22 44", 9600],
+                    "state": false
+                }
+            ]
+        },
+        {
+            "name": "数字开关盒1-8路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["02 05 00 14 FF 00 CC 0D", "02 05 00 15 FF 00 9D CD", 9600],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 02 00 01 00 01 A4 48", "CC DD A1 02 00 00 00 01 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 02 00 02 00 02 A6 4C", "CC DD A1 02 00 00 00 02 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 02 00 04 00 04 AA 54", "CC DD A1 02 00 00 00 04 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 02 00 08 00 08 B2 64", "CC DD A1 02 00 00 00 08 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 02 00 10 00 10 C2 84", "CC DD A1 02 00 00 00 10 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 02 00 20 00 20 E2 C4", "CC DD A1 02 00 00 00 20 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 02 00 40 00 40 22 44", "CC DD A1 02 00 00 00 40 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 02 00 80 00 80 A2 44", "CC DD A1 02 00 00 00 80 22 44", 9600],
+                    "state": false
+                }
+            ]
+        },
+        {
+            "name": "数字开关盒1-8路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["03 05 00 14 FF 00 CD DC", "03 05 00 15 FF 00 9C 1C", 9600],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 03 00 01 00 01 A4 48", "CC DD A1 03 00 00 00 01 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 03 00 02 00 02 A6 4C", "CC DD A1 03 00 00 00 02 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 03 00 04 00 04 AA 54", "CC DD A1 03 00 00 00 04 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 03 00 08 00 08 B2 64", "CC DD A1 03 00 00 00 08 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 03 00 10 00 10 C2 84", "CC DD A1 03 00 00 00 10 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 03 00 20 00 20 E2 C4", "CC DD A1 03 00 00 00 20 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 03 00 40 00 40 22 44", "CC DD A1 03 00 00 00 40 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 03 00 80 00 80 A2 44", "CC DD A1 03 00 00 00 80 22 44", 9600],
+                    "state": false
+                }
+            ]
+        },
+         {
+            "name": "数字开关盒1-12路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["01 05 00 14 FF 00 CC 3E", "01 05 00 15 FF 00 9D FE", 9600],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 01 00 01 00 01 A4 48", "CC DD A1 01 00 00 00 01 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 01 00 02 00 02 A6 4C", "CC DD A1 01 00 00 00 02 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 01 00 04 00 04 AA 54", "CC DD A1 01 00 00 00 04 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 01 00 08 00 08 B2 64", "CC DD A1 01 00 00 00 08 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 01 00 10 00 10 C2 84", "CC DD A1 01 00 00 00 10 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 01 00 20 00 20 E2 C4", "CC DD A1 01 00 00 00 20 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 01 00 40 00 40 22 44", "CC DD A1 01 00 00 00 40 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 01 00 80 00 80 A2 44", "CC DD A1 01 00 00 00 80 22 44", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关9",
+                    "arg": ["CC DD A1 01 01 00 01 00 A4 48", "CC DD A1 01 00 00 10 00 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关10",
+                    "arg": ["CC DD A1 01 02 00 02 00 A2 44", "CC DD A1 01 00 00 02 00 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关11",
+                    "arg": ["CC DD A1 01 04 00 04 00 AA 54", "CC DD A1 01 00 00 04 00 A6 4C", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关12",
+                    "arg": ["CC DD A1 01 08 00 08 00 B2 64", "CC DD A1 01 00 00 08 00 AA 54", 9600],
+                    "state": false
+                }
+            ]
+        },
+         {
+            "name": "数字开关盒1-12路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["02 05 00 14 FF 00 CC 0D", "02 05 00 15 FF 00 9D CD", 9600],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 02 00 01 00 01 A4 48", "CC DD A1 02 00 00 00 01 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 02 00 02 00 02 A6 4C", "CC DD A1 02 00 00 00 02 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 02 00 04 00 04 AA 54", "CC DD A1 02 00 00 00 04 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 02 00 08 00 08 B2 64", "CC DD A1 02 00 00 00 08 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 02 00 10 00 10 C2 84", "CC DD A1 02 00 00 00 10 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 02 00 20 00 20 E2 C4", "CC DD A1 02 00 00 00 20 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 02 00 40 00 40 22 44", "CC DD A1 02 00 00 00 40 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 02 00 80 00 80 A2 44", "CC DD A1 02 00 00 00 80 22 44", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关9",
+                    "arg": ["CC DD A1 02 01 00 01 00 A4 48", "CC DD A1 02 00 00 10 00 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关10",
+                    "arg": ["CC DD A1 02 02 00 02 00 A2 44", "CC DD A1 02 00 00 02 00 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关11",
+                    "arg": ["CC DD A1 02 04 00 04 00 AA 54", "CC DD A1 02 00 00 04 00 A6 4C", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关12",
+                    "arg": ["CC DD A1 02 08 00 08 00 B2 64", "CC DD A1 02 00 00 08 00 AA 54", 9600],
+                    "state": false
+                }
+            ]
+        },
+        {
+            "name": "数字开关盒1-12路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["03 05 00 14 FF 00 CD DC", "03 05 00 15 FF 00 9C 1C", 9600],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 03 00 01 00 01 A4 48", "CC DD A1 03 00 00 00 01 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 03 00 02 00 02 A6 4C", "CC DD A1 03 00 00 00 02 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 03 00 04 00 04 AA 54", "CC DD A1 03 00 00 00 04 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 03 00 08 00 08 B2 64", "CC DD A1 03 00 00 00 08 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 03 00 10 00 10 C2 84", "CC DD A1 03 00 00 00 10 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 03 00 20 00 20 E2 C4", "CC DD A1 03 00 00 00 20 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 03 00 40 00 40 22 44", "CC DD A1 03 00 00 00 40 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 03 00 80 00 80 A2 44", "CC DD A1 03 00 00 00 80 22 44", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关9",
+                    "arg": ["CC DD A1 03 01 00 01 00 A4 48", "CC DD A1 03 00 00 10 00 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关10",
+                    "arg": ["CC DD A1 03 02 00 02 00 A2 44", "CC DD A1 03 00 00 02 00 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关11",
+                    "arg": ["CC DD A1 03 04 00 04 00 AA 54", "CC DD A1 03 00 00 04 00 A6 4C", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关12",
+                    "arg": ["CC DD A1 03 08 00 08 00 B2 64", "CC DD A1 03 00 00 08 00 AA 54", 9600],
+                    "state": false
+                }
+            ]
+        },
+        {
+            "name": "数字开关盒1-16路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["01 05 00 14 FF 00 CC 3E", "01 05 00 15 FF 00 9D FE", 9600],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 01 00 01 00 01 A4 48", "CC DD A1 01 00 00 00 01 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 01 00 02 00 02 A6 4C", "CC DD A1 01 00 00 00 02 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 01 00 04 00 04 AA 54", "CC DD A1 01 00 00 00 04 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 01 00 08 00 08 B2 64", "CC DD A1 01 00 00 00 08 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 01 00 10 00 10 C2 84", "CC DD A1 01 00 00 00 10 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 01 00 20 00 20 E2 C4", "CC DD A1 01 00 00 00 20 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 01 00 40 00 40 22 44", "CC DD A1 01 00 00 00 40 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 01 00 80 00 80 A2 44", "CC DD A1 01 00 00 00 80 22 44", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关9",
+                    "arg": ["CC DD A1 01 01 00 01 00 A4 48", "CC DD A1 01 00 00 10 00 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关10",
+                    "arg": ["CC DD A1 01 02 00 02 00 A2 44", "CC DD A1 01 00 00 02 00 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关11",
+                    "arg": ["CC DD A1 01 04 00 04 00 AA 54", "CC DD A1 01 00 00 04 00 A6 4C", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关12",
+                    "arg": ["CC DD A1 01 08 00 08 00 B2 64", "CC DD A1 01 00 00 08 00 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关13",
+                    "arg": ["CC DD A1 01 10 00 10 00 C2 84", "CC DD A1 01 00 00 10 00 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关14",
+                    "arg": ["CC DD A1 01 20 00 20 00 E2 C4", "CC DD A1 01 00 00 20 00 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关15",
+                    "arg": ["CC DD A1 01 40 00 40 00 22 44", "CC DD A1 01 00 00 40 00 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关16",
+                    "arg": ["CC DD A1 01 80 00 80 00 A2 44", "CC DD A1 01 00 00 80 00 22 44", 9600],
+                    "state": false
+                }
+            ]
+        },
+         {
+            "name": "数字开关盒1-16路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["02 05 00 14 FF 00 CC 0D", "02 05 00 15 FF 00 9D CD", 9600],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 02 00 01 00 01 A4 48", "CC DD A1 02 00 00 00 01 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 02 00 02 00 02 A6 4C", "CC DD A1 02 00 00 00 02 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 02 00 04 00 04 AA 54", "CC DD A1 02 00 00 00 04 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 02 00 08 00 08 B2 64", "CC DD A1 02 00 00 00 08 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 02 00 10 00 10 C2 84", "CC DD A1 02 00 00 00 10 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 02 00 20 00 20 E2 C4", "CC DD A1 02 00 00 00 20 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 02 00 40 00 40 22 44", "CC DD A1 02 00 00 00 40 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 02 00 80 00 80 A2 44", "CC DD A1 02 00 00 00 80 22 44", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关9",
+                    "arg": ["CC DD A1 02 01 00 01 00 A4 48", "CC DD A1 02 00 00 10 00 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关10",
+                    "arg": ["CC DD A1 02 02 00 02 00 A2 44", "CC DD A1 02 00 00 02 00 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关11",
+                    "arg": ["CC DD A1 02 04 00 04 00 AA 54", "CC DD A1 02 00 00 04 00 A6 4C", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关12",
+                    "arg": ["CC DD A1 02 08 00 08 00 B2 64", "CC DD A1 02 00 00 08 00 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关13",
+                    "arg": ["CC DD A1 02 10 00 10 00 C2 84", "CC DD A1 02 00 00 10 00 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关14",
+                    "arg": ["CC DD A1 02 20 00 20 00 E2 C4", "CC DD A1 02 00 00 20 00 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关15",
+                    "arg": ["CC DD A1 02 40 00 40 00 22 44", "CC DD A1 02 00 00 40 00 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关16",
+                    "arg": ["CC DD A1 02 80 00 80 00 A2 44", "CC DD A1 02 00 00 80 00 22 44", 9600],
+                    "state": false
+                }
+            ]
+        },
+         {
+            "name": "数字开关盒1-16路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["03 05 00 14 FF 00 CD DC", "03 05 00 15 FF 00 9C 1C", 9600],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 03 00 01 00 01 A4 48", "CC DD A1 03 00 00 00 01 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 03 00 02 00 02 A6 4C", "CC DD A1 03 00 00 00 02 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 03 00 04 00 04 AA 54", "CC DD A1 03 00 00 00 04 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 03 00 08 00 08 B2 64", "CC DD A1 03 00 00 00 08 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 03 00 10 00 10 C2 84", "CC DD A1 03 00 00 00 10 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 03 00 20 00 20 E2 C4", "CC DD A1 03 00 00 00 20 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 03 00 40 00 40 22 44", "CC DD A1 03 00 00 00 40 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 03 00 80 00 80 A2 44", "CC DD A1 03 00 00 00 80 22 44", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关9",
+                    "arg": ["CC DD A1 03 01 00 01 00 A4 48", "CC DD A1 03 00 00 10 00 A3 46", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关10",
+                    "arg": ["CC DD A1 03 02 00 02 00 A2 44", "CC DD A1 03 00 00 02 00 A4 48", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关11",
+                    "arg": ["CC DD A1 03 04 00 04 00 AA 54", "CC DD A1 03 00 00 04 00 A6 4C", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关12",
+                    "arg": ["CC DD A1 03 08 00 08 00 B2 64", "CC DD A1 03 00 00 08 00 AA 54", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关13",
+                    "arg": ["CC DD A1 03 10 00 10 00 C2 84", "CC DD A1 03 00 00 10 00 B2 64", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关14",
+                    "arg": ["CC DD A1 03 20 00 20 00 E2 C4", "CC DD A1 03 00 00 20 00 C2 84", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关15",
+                    "arg": ["CC DD A1 03 40 00 40 00 22 44", "CC DD A1 03 00 00 40 00 E2 C4", 9600],
+                    "state": false
+                },
+                {
+                    "name": "开关16",
+                    "arg": ["CC DD A1 03 80 00 80 00 A2 44", "CC DD A1 03 00 00 80 00 22 44", 9600],
+                    "state": false
+                }
+            ]
+        },
+        {
+            "name": "数字开关盒1-8路(UDP)",
+            "type": "其他",
+            "act": "网络UDP",
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["01 05 00 14 FF 00 CC 0D", "01 05 00 15 FF 00 9D CD", 50000],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 01 00 01 00 01 A4 48", "CC DD A1 01 00 00 00 01 A3 46", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 01 00 02 00 02 A6 4C", "CC DD A1 01 00 00 00 02 A4 48", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 01 00 04 00 04 AA 54", "CC DD A1 01 00 00 00 04 AA 54", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 01 00 08 00 08 B2 64", "CC DD A1 01 00 00 00 08 AA 54", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 01 00 10 00 10 C2 84", "CC DD A1 01 00 00 00 10 B2 64", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 01 00 20 00 20 E2 C4", "CC DD A1 01 00 00 00 20 C2 84", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 01 00 40 00 40 22 44", "CC DD A1 01 00 00 00 40 E2 C4", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 01 00 80 00 80 A2 44", "CC DD A1 01 00 00 00 80 22 44", 50000],
+                    "state": false
+                }
+            ]
+        },
+        {
+            "name": "数字开关盒1-12路(UDP)",
+            "type": "其他",
+            "act": "网络UDP",
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["01 05 00 14 FF 00 CC 0D", "01 05 00 15 FF 00 9D CD", 50000],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 01 00 01 00 01 A4 48", "CC DD A1 01 00 00 00 01 A3 46", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 01 00 02 00 02 A6 4C", "CC DD A1 01 00 00 00 02 A4 48", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 01 00 04 00 04 AA 54", "CC DD A1 01 00 00 00 04 AA 54", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 01 00 08 00 08 B2 64", "CC DD A1 01 00 00 00 08 AA 54", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 01 00 10 00 10 C2 84", "CC DD A1 01 00 00 00 10 B2 64", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 01 00 20 00 20 E2 C4", "CC DD A1 01 00 00 00 20 C2 84", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 01 00 40 00 40 22 44", "CC DD A1 01 00 00 00 40 E2 C4", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 01 00 80 00 80 A2 44", "CC DD A1 01 00 00 00 80 22 44", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关9",
+                    "arg": ["CC DD A1 01 01 00 01 00 A4 48", "CC DD A1 01 00 00 10 00 A3 46", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关10",
+                    "arg": ["CC DD A1 01 02 00 02 00 A2 44", "CC DD A1 01 00 00 02 00 A4 48", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关11",
+                    "arg": ["CC DD A1 01 04 00 04 00 AA 54", "CC DD A1 01 00 00 04 00 A6 4C", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关12",
+                    "arg": ["CC DD A1 01 08 00 08 00 B2 64", "CC DD A1 01 00 00 08 00 AA 54", 50000],
+                    "state": false
+                }
+            ]
+        },
+         {
+            "name": "数字开关盒1-16路(UDP)",
+            "type": "其他",
+            "act": "网络UDP",
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["01 05 00 14 FF 00 CC 0D", "01 05 00 15 FF 00 9D CD", 50000],
+                "state": false
+            },
+            "mode": [{
+                    "name": "开关1",
+                    "arg": ["CC DD A1 01 00 01 00 01 A4 48", "CC DD A1 01 00 00 00 01 A3 46", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关2",
+                    "arg": ["CC DD A1 01 00 02 00 02 A6 4C", "CC DD A1 01 00 00 00 02 A4 48", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关3",
+                    "arg": ["CC DD A1 01 00 04 00 04 AA 54", "CC DD A1 01 00 00 00 04 AA 54", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关4",
+                    "arg": ["CC DD A1 01 00 08 00 08 B2 64", "CC DD A1 01 00 00 00 08 AA 54", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关5",
+                    "arg": ["CC DD A1 01 00 10 00 10 C2 84", "CC DD A1 01 00 00 00 10 B2 64", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关6",
+                    "arg": ["CC DD A1 01 00 20 00 20 E2 C4", "CC DD A1 01 00 00 00 20 C2 84", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关7",
+                    "arg": ["CC DD A1 01 00 40 00 40 22 44", "CC DD A1 01 00 00 00 40 E2 C4", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关8",
+                    "arg": ["CC DD A1 01 00 80 00 80 A2 44", "CC DD A1 01 00 00 00 80 22 44", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关9",
+                    "arg": ["CC DD A1 01 01 00 01 00 A4 48", "CC DD A1 01 00 00 10 00 A3 46", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关10",
+                    "arg": ["CC DD A1 01 02 00 02 00 A2 44", "CC DD A1 01 00 00 02 00 A4 48", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关11",
+                    "arg": ["CC DD A1 01 04 00 04 00 AA 54", "CC DD A1 01 00 00 04 00 A6 4C", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关12",
+                    "arg": ["CC DD A1 01 08 00 08 00 B2 64", "CC DD A1 01 00 00 08 00 AA 54", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关13",
+                    "arg": ["CC DD A1 01 10 00 10 00 C2 84", "CC DD A1 01 00 00 10 00 B2 64", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关14",
+                    "arg": ["CC DD A1 01 20 00 20 00 E2 C4", "CC DD A1 01 00 00 20 00 C2 84", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关15",
+                    "arg": ["CC DD A1 01 40 00 40 00 22 44", "CC DD A1 01 00 00 40 00 E2 C4", 50000],
+                    "state": false
+                },
+                {
+                    "name": "开关16",
+                    "arg": ["CC DD A1 01 80 00 80 00 A2 44", "CC DD A1 01 00 00 80 00 22 44", 50000],
+                    "state": false
+                }
+            ]
+        },
+{
+            "name": "数字开关盒1路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 01 00 01 A4 48", "CC DD A1 01 00 00 00 01 A3 46", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+ {
+            "name": "数字开关盒2路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 02 00 02 A6 4C", "CC DD A1 01 00 00 00 02 A4 48", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+ {
+            "name": "数字开关盒3路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 04 00 04 AA 54", "CC DD A1 01 00 00 00 04 A6 4C", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },  
+ {
+            "name": "数字开关盒4路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 08 00 08 B2 64", "CC DD A1 01 00 00 00 08 AA 54", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+ {
+            "name": "数字开关盒5路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 10 00 10 C2 84", "CC DD A1 01 00 00 00 10 B2 64", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+ {
+            "name": "数字开关盒6路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 20 00 20 E2 C4", "CC DD A1 01 00 00 00 20 C2 84", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒7路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 40 00 40 22 44", "CC DD A1 01 00 00 00 40 E2 C4", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒8路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 80 00 80 A2 44", "CC DD A1 01 00 00 00 80 22 44", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒9路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 01 00 01 00 A4 48", "CC DD A1 01 00 00 01 00 A3 46", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒10路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 02 00 02 00 A6 4C", "CC DD A1 01 00 00 02 00 A4 48", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒11路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 04 00 04 00 AA 54", "CC DD A1 01 00 00 04 00 A6 4C", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+ {
+            "name": "数字开关盒12路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 08 00 08 00 B2 64", "CC DD A1 01 00 00 08 00 AA 54", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒13路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 10 00 10 00 C2 84", "CC DD A1 01 00 00 10 00 B2 64", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒14路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 20 00 20 00 E2 C4", "CC DD A1 01 00 00 20 00 C2 84", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒15路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 40 00 40 00 22 44", "CC DD A1 01 00 00 40 00 E2 C4", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒16路(UDP)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 80 00 80 00 A2 44", "CC DD A1 01 00 00 80 00 22 44", 50000],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒1路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 01 00 01 A4 48", "CC DD A1 01 00 00 00 01 A3 46", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒2路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 02 00 02 A6 4C", "CC DD A1 01 00 00 00 02 A4 48", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒3路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 04 00 04 AA 54", "CC DD A1 01 00 00 00 04 A6 4C", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },  
+         {
+            "name": "数字开关盒4路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 08 00 08 B2 64", "CC DD A1 01 00 00 00 08 AA 54", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒5路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 10 00 10 C2 84", "CC DD A1 01 00 00 00 10 B2 64", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒6路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 20 00 20 E2 C4", "CC DD A1 01 00 00 00 20 C2 84", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒7路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 40 00 40 22 44", "CC DD A1 01 00 00 00 40 E2 C4", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒8路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 00 80 00 80 A2 44", "CC DD A1 01 00 00 00 80 22 44", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒9路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 01 00 01 00 A4 48", "CC DD A1 01 00 00 01 00 A3 46", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒10路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 02 00 02 00 A6 4C", "CC DD A1 01 00 00 02 00 A4 48", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒11路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 04 00 04 00 AA 54", "CC DD A1 01 00 00 04 00 A6 4C", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+ {
+            "name": "数字开关盒12路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 08 00 08 00 B2 64", "CC DD A1 01 00 00 08 00 AA 54", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒13路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 10 00 10 00 C2 84", "CC DD A1 01 00 00 10 00 B2 64", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒14路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 20 00 20 00 E2 C4", "CC DD A1 01 00 00 20 00 C2 84", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒15路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 40 00 40 00 22 44", "CC DD A1 01 00 00 40 00 E2 C4", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒16路(485-地址1)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 01 80 00 80 00 A2 44", "CC DD A1 01 00 00 80 00 22 44", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒1路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 00 01 00 01 A4 48", "CC DD A1 02 00 00 00 01 A3 46", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒2路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 00 02 00 02 A6 4C", "CC DD A1 02 00 00 00 02 A4 48", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒3路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 00 04 00 04 AA 54", "CC DD A1 02 00 00 00 04 A6 4C", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },  
+         {
+            "name": "数字开关盒4路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 00 08 00 08 B2 64", "CC DD A1 02 00 00 00 08 AA 54", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒5路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 00 10 00 10 C2 84", "CC DD A1 02 00 00 00 10 B2 64", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒6路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 00 20 00 20 E2 C4", "CC DD A1 02 00 00 00 20 C2 84", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒7路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 00 40 00 40 22 44", "CC DD A1 02 00 00 00 40 E2 C4", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒8路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 00 80 00 80 A2 44", "CC DD A1 02 00 00 00 80 22 44", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒9路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 01 00 01 00 A4 48", "CC DD A1 02 00 00 01 00 A3 46", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒10路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 02 00 02 00 A6 4C", "CC DD A1 02 00 00 02 00 A4 48", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒11路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 04 00 04 00 AA 54", "CC DD A1 02 00 00 04 00 A6 4C", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+ {
+            "name": "数字开关盒12路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 08 00 08 00 B2 64", "CC DD A1 02 00 00 08 00 AA 54", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒13路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 10 00 10 00 C2 84", "CC DD A1 02 00 00 10 00 B2 64", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒14路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 20 00 20 00 E2 C4", "CC DD A1 02 00 00 20 00 C2 84", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒15路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 40 00 40 00 22 44", "CC DD A1 02 00 00 40 00 E2 C4", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒16路(485-地址2)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 02 80 00 80 00 A2 44", "CC DD A1 02 00 00 80 00 22 44", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒1路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 00 01 00 01 A4 48", "CC DD A1 03 00 00 00 01 A3 46", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒2路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 00 02 00 02 A6 4C", "CC DD A1 03 00 00 00 02 A4 48", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒3路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 00 04 00 04 AA 54", "CC DD A1 03 00 00 00 04 A6 4C", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },  
+         {
+            "name": "数字开关盒4路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 00 08 00 08 B2 64", "CC DD A1 03 00 00 00 08 AA 54", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒5路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 00 10 00 10 C2 84", "CC DD A1 03 00 00 00 10 B2 64", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒6路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 00 20 00 20 E2 C4", "CC DD A1 03 00 00 00 20 C2 84", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒7路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 00 40 00 40 22 44", "CC DD A1 03 00 00 00 40 E2 C4", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒8路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 00 80 00 80 A2 44", "CC DD A1 03 00 00 00 80 22 44", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒9路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 01 00 01 00 A4 48", "CC DD A1 03 00 00 01 00 A3 46", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒10路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 02 00 02 00 A6 4C", "CC DD A1 03 00 00 02 00 A4 48", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+         {
+            "name": "数字开关盒11路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 04 00 04 00 AA 54", "CC DD A1 03 00 00 04 00 A6 4C", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+ {
+            "name": "数字开关盒12路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 08 00 08 00 B2 64", "CC DD A1 03 00 00 08 00 AA 54", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒13路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 10 00 10 00 C2 84", "CC DD A1 03 00 00 10 00 B2 64", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒14路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 20 00 20 00 E2 C4", "CC DD A1 03 00 00 20 00 C2 84", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒15路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 40 00 40 00 22 44", "CC DD A1 03 00 00 40 00 E2 C4", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        },
+{
+            "name": "数字开关盒16路(485-地址3)",
+            "type": "其他",
+            "act": 2,
+            "mainswitch": {
+                "name": "总开关",
+                "arg": ["CC DD A1 03 80 00 80 00 A2 44", "CC DD A1 03 00 00 80 00 22 44", 9600],
+                "state": false
+            },
+            "mode": [
+            ]
+        }
+        
+    ],
+    "NextVersionNumber": 2,
+    "version":"multiscreen"
+}
