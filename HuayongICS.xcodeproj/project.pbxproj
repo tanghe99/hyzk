@@ -16,19 +16,18 @@
 		B10000000000000000000007 /* DeviceLibraryLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000007 /* DeviceLibraryLoader.swift */; };
 		B10000000000000000000008 /* LocaleManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000008 /* LocaleManager.swift */; };
 		B10000000000000000000009 /* VenueAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000009 /* VenueAPI.swift */; };
-		B10000000000000000000010 /* ConsoleHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* ConsoleHomeView.swift */; };
 		B10000000000000000000011 /* SceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* SceneView.swift */; };
 		B10000000000000000000012 /* ElectricalControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* ElectricalControlView.swift */; };
-		B10000000000000000000013 /* MixerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000013 /* MixerView.swift */; };
 		B10000000000000000000014 /* LightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000014 /* LightsView.swift */; };
 		B10000000000000000000015 /* MusicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000015 /* MusicView.swift */; };
 		B10000000000000000000016 /* MediaViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000016 /* MediaViews.swift */; };
-		B10000000000000000000017 /* CentralControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000017 /* CentralControlView.swift */; };
-		B10000000000000000000018 /* ScheduledAndPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000018 /* ScheduledAndPlayback.swift */; };
-		B10000000000000000000019 /* VenueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000019 /* VenueView.swift */; };
 		B10000000000000000000020 /* DeviceLibrary.json in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000020 /* DeviceLibrary.json */; };
 		B10000000000000000000021 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000021 /* Assets.xcassets */; };
 		B10000000000000000000022 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000024 /* SharedComponents.swift */; };
+		B10000000000000000000031 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000031 /* Theme.swift */; };
+		B10000000000000000000032 /* ShellViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000032 /* ShellViews.swift */; };
+		B10000000000000000000033 /* TabContentArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000033 /* TabContentArea.swift */; };
+		B10000000000000000000034 /* LightShowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000034 /* LightShowView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,21 +40,20 @@
 		F10000000000000000000007 /* DeviceLibraryLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceLibraryLoader.swift; sourceTree = "<group>"; };
 		F10000000000000000000008 /* LocaleManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocaleManager.swift; sourceTree = "<group>"; };
 		F10000000000000000000009 /* VenueAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VenueAPI.swift; sourceTree = "<group>"; };
-		F10000000000000000000010 /* ConsoleHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleHomeView.swift; sourceTree = "<group>"; };
 		F10000000000000000000011 /* SceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneView.swift; sourceTree = "<group>"; };
 		F10000000000000000000012 /* ElectricalControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElectricalControlView.swift; sourceTree = "<group>"; };
-		F10000000000000000000013 /* MixerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MixerView.swift; sourceTree = "<group>"; };
 		F10000000000000000000014 /* LightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightsView.swift; sourceTree = "<group>"; };
 		F10000000000000000000015 /* MusicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicView.swift; sourceTree = "<group>"; };
 		F10000000000000000000016 /* MediaViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaViews.swift; sourceTree = "<group>"; };
-		F10000000000000000000017 /* CentralControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CentralControlView.swift; sourceTree = "<group>"; };
-		F10000000000000000000018 /* ScheduledAndPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduledAndPlayback.swift; sourceTree = "<group>"; };
-		F10000000000000000000019 /* VenueView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VenueView.swift; sourceTree = "<group>"; };
 		F10000000000000000000020 /* DeviceLibrary.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = DeviceLibrary.json; sourceTree = "<group>"; };
 		F10000000000000000000021 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F10000000000000000000022 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F10000000000000000000024 /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
 		F10000000000000000000023 /* HuayongICS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HuayongICS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000000000000000000031 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		F10000000000000000000032 /* ShellViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellViews.swift; sourceTree = "<group>"; };
+		F10000000000000000000033 /* TabContentArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabContentArea.swift; sourceTree = "<group>"; };
+		F10000000000000000000034 /* LightShowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightShowView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -100,6 +98,9 @@
 			isa = PBXGroup;
 			children = (
 				F10000000000000000000001 /* HuayongICSApp.swift */,
+				F10000000000000000000031 /* Theme.swift */,
+				F10000000000000000000032 /* ShellViews.swift */,
+				F10000000000000000000033 /* TabContentArea.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -131,8 +132,8 @@
 				G10000000000000000000013 /* Music */,
 				G10000000000000000000014 /* CentralControl */,
 				G10000000000000000000015 /* Venue */,
+				G10000000000000000000016 /* LightShow */,
 				F10000000000000000000016 /* MediaViews.swift */,
-				F10000000000000000000018 /* ScheduledAndPlayback.swift */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -150,7 +151,6 @@
 		G10000000000000000000008 /* Console */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000010 /* ConsoleHomeView.swift */,
 			);
 			path = Console;
 			sourceTree = "<group>";
@@ -174,7 +174,6 @@
 		G10000000000000000000011 /* Mixer */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000013 /* MixerView.swift */,
 			);
 			path = Mixer;
 			sourceTree = "<group>";
@@ -198,7 +197,6 @@
 		G10000000000000000000014 /* CentralControl */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000017 /* CentralControlView.swift */,
 			);
 			path = CentralControl;
 			sourceTree = "<group>";
@@ -206,9 +204,16 @@
 		G10000000000000000000015 /* Venue */ = {
 			isa = PBXGroup;
 			children = (
-				F10000000000000000000019 /* VenueView.swift */,
 			);
 			path = Venue;
+			sourceTree = "<group>";
+		};
+		G10000000000000000000016 /* LightShow */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000034 /* LightShowView.swift */,
+			);
+			path = LightShow;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -293,17 +298,16 @@
 				B10000000000000000000007 /* DeviceLibraryLoader.swift in Sources */,
 				B10000000000000000000008 /* LocaleManager.swift in Sources */,
 				B10000000000000000000009 /* VenueAPI.swift in Sources */,
-				B10000000000000000000010 /* ConsoleHomeView.swift in Sources */,
 				B10000000000000000000011 /* SceneView.swift in Sources */,
 				B10000000000000000000012 /* ElectricalControlView.swift in Sources */,
-				B10000000000000000000013 /* MixerView.swift in Sources */,
 				B10000000000000000000014 /* LightsView.swift in Sources */,
 				B10000000000000000000015 /* MusicView.swift in Sources */,
 				B10000000000000000000016 /* MediaViews.swift in Sources */,
-				B10000000000000000000017 /* CentralControlView.swift in Sources */,
-				B10000000000000000000018 /* ScheduledAndPlayback.swift in Sources */,
-				B10000000000000000000019 /* VenueView.swift in Sources */,
 				B10000000000000000000022 /* SharedComponents.swift in Sources */,
+				B10000000000000000000031 /* Theme.swift in Sources */,
+				B10000000000000000000032 /* ShellViews.swift in Sources */,
+				B10000000000000000000033 /* TabContentArea.swift in Sources */,
+				B10000000000000000000034 /* LightShowView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

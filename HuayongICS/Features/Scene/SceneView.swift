@@ -1,60 +1,94 @@
 import SwiftUI
 
-/// 智能场景页面（对应 /intelligence /intelligence/scene /intelligence/create）
+/// 智能场景（底部 tab 1）
 struct SceneView: View {
     @EnvironmentObject var state: AppState
-    @ObservedObject private var locale = LocaleManager.shared
-
+    @EnvironmentObject var router: AppRouter
     @State private var showCreate = false
     @State private var editing: SmartScene?
     @State private var renameText = ""
 
     var body: some View {
-        List {
-            ForEach(state.scenes) { scene in
-                NavigationLink {
-                    SceneDetailView(scene: scene)
+        ContentPanel(title: "智能场景") {
+            AnyView(
+                Button {
+                    showCreate = true
                 } label: {
-                    HStack {
-                        Image(systemName: "sparkles").foregroundStyle(.yellow)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(scene.name).font(.headline)
-                            Text("\(scene.devices.count) 个点位 · \(scene.serial)")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
+                    HStack(spacing: 5) {
+                        Image(systemName: "plus")
+                        Text("新建")
                     }
-                    .contentShape(Rectangle())
-                    .contextMenu {
-                        Button("重命名") {
-                            renameText = scene.name
-                            editing = scene
-                        }
-                        Button(locale.t("common.delete"), role: .destructive) {
-                            state.scenes.removeAll { $0.id == scene.id }
-                            state.saveScenes()
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.accent)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Theme.panel))
+                }
+            )
+        } content: {
+            if state.scenes.isEmpty {
+                EmptyPanel(text: "暂无场景，点击右上角「新建」")
+            } else {
+                ScrollView {
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 150), spacing: 10)],
+                        spacing: 10
+                    ) {
+                        ForEach(state.scenes) { scene in
+                            sceneCard(scene)
                         }
                     }
+                    .padding(14)
                 }
             }
-            if state.scenes.isEmpty {
-                EmptyStateView(text: locale.t("common.empty"), icon: "sparkles")
+        }
+        .sheet(isPresented: $showCreate) { SceneCreateView() }
+        .sheet(item: $editing) { s in RenameSceneView(scene: s, text: renameText) }
+    }
+
+    private func sceneCard(_ scene: SmartScene) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Image(systemName: "sparkles").foregroundStyle(Theme.accent)
+                Text(scene.name)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(1)
+                Spacer()
+            }
+            Text("\(scene.devices.count) 个点位")
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textDim)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.panel))
+        .contextMenu {
+            Button("重命名") { renameText = scene.name; editing = scene }
+            Button("删除", role: .destructive) {
+                state.scenes.removeAll { $0.id == scene.id }
+                state.saveScenes()
             }
         }
-        .toolbar {
-            Button { showCreate = true } label: { Image(systemName: "plus") }
-        }
-        .sheet(isPresented: $showCreate) {
-            SceneCreateView()
-        }
-        .sheet(item: $editing) { scene in
-            RenameSceneView(scene: scene, text: renameText)
-        }
-        .navigationTitle(locale.t("intelligence.title"))
     }
 }
 
-/// 场景重命名
+/// 内容区空状态
+struct EmptyPanel: View {
+    let text: String
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "tray")
+                .font(.system(size: 34))
+                .foregroundStyle(Theme.textDim.opacity(0.6))
+            Text(text)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.textDim)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
 struct RenameSceneView: View {
     @EnvironmentObject var state: AppState
     @Environment(\.dismiss) private var dismiss
@@ -68,63 +102,28 @@ struct RenameSceneView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                TextField("场景名称", text: $text)
-            }
-            .navigationTitle("场景重命名")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
-                        if let idx = state.scenes.firstIndex(where: { $0.id == scene.id }) {
-                            state.scenes[idx].name = text
-                            state.saveScenes()
+            Form { TextField("场景名称", text: $text) }
+                .navigationTitle("场景重命名")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("保存") {
+                            if let i = state.scenes.firstIndex(where: { $0.id == scene.id }) {
+                                state.scenes[i].name = text
+                                state.saveScenes()
+                            }
+                            dismiss()
                         }
-                        dismiss()
-                    }
-                    .disabled(text.isEmpty)
-                }
-            }
-        }
-    }
-}
-
-struct SceneDetailView: View {
-    @EnvironmentObject var state: AppState
-    let scene: SmartScene
-    @ObservedObject private var locale = LocaleManager.shared
-
-    var body: some View {
-        List {
-            Section("场景信息") {
-                LabeledContent("名称", value: scene.name)
-                LabeledContent("串口", value: scene.serial)
-            }
-            Section("设备点位") {
-                ForEach(scene.devices) { d in
-                    HStack {
-                        Text(d.deviceName)
-                        Text(d.switchName).foregroundStyle(.secondary)
-                        Spacer()
-                        Text(d.state ? "开" : "关")
-                            .foregroundStyle(d.state ? .green : .gray)
+                        .disabled(text.isEmpty)
                     }
                 }
-                if scene.devices.isEmpty {
-                    Text(locale.t("common.empty")).foregroundStyle(.secondary)
-                }
-            }
         }
-        .navigationTitle(scene.name)
     }
 }
 
 struct SceneCreateView: View {
     @EnvironmentObject var state: AppState
     @Environment(\.dismiss) private var dismiss
-    @ObservedObject private var locale = LocaleManager.shared
     @State private var name = ""
     @State private var serial = ""
 
@@ -136,17 +135,15 @@ struct SceneCreateView: View {
                     TextField("控台编号", text: $serial)
                 }
             }
-            .navigationTitle(locale.t("scene.create"))
+            .navigationTitle("创建场景")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
-                }
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
                         guard !name.isEmpty else { return }
-                        let scene = SmartScene(name: name, serial: serial,
-                                               createTime: Date(), devices: [])
-                        state.scenes.append(scene)
+                        state.scenes.append(
+                            SmartScene(name: name, serial: serial, createTime: Date(), devices: [])
+                        )
                         state.saveScenes()
                         dismiss()
                     }

@@ -1,80 +1,76 @@
-import Foundation
 import SwiftUI
 
-/// 对应前端 vue-router 的全部 31 条路由（从 08178af8-legacy.js 还原）
-enum AppRoute: Hashable {
-    case connectPage                     // /connectPage 连接页
-    case console                         // /Console 控台连接页面
-    case lockMachine                     // /LockMachine 锁机页面
-    case consoleHome                     // /ConnectConsole 控台主页1
-    case music                           // /music 播放音乐
-    case musicShow                       // /music/show
-    case video                           // /video 播放视频
-    case videoPlay                       // /video/play
-    case picture                         // /picture 播放图片
-    case picturePlay                     // /picture/play
-    case audio                           // /audio
-    case audioPlay                       // /audio/play
-    case playback                        // /playback 播放
-    case playbackHcontrol                // /playback/Hcontrol 播放控制
-    case transcribePlay                  // /transcribePlay 转写播放
-    case transcribe                      // /transcribePlay/transcribe
-    case mixer                           // /mixer 混音器
-    case mixerMain                       // /mixer/MainInterface
-    case mixerMain2                      // /mixer/MainInterface2
-    case lights                          // /lights 灯光
-    case lightsTaken                     // /lights/taken
-    case electrical                      // /electricalEquipment 电器控制
-    case electricalDcontrol              // /electricalEquipment/Dcontrol
-    case intelligence                    // /intelligence 智能场景
-    case intelligenceScene               // /intelligence/scene
-    case intelligenceCreate              // /intelligence/create
-    case centralControl                  // /centralControl 中控控制
-    case centralControlContral           // /centralControl/contral
-    case scheduledTasks                  // /scheduledTasks 定时任务
-    case scheduledTasksTaken             // /scheduledTasks/taken
-    case venue                           // 场地管理
-}
+/// 底部工具栏功能入口（对照截图底部 6 个功能项）
+enum BottomTab: Int, CaseIterable, Identifiable {
+    case scene      = 0   // 智能场景
+    case electrical = 1   // 电器控制
+    case lights     = 2   // 灯光控制
+    case lightShow  = 3   // 灯光秀
+    case music      = 4   // 音乐播放
+    case video      = 5   // 视频播放
 
-/// 应用路由状态（Observable 单例，SwiftUI 全局导航）
-final class AppRouter: ObservableObject {
-    static let shared = AppRouter()
-    @Published var current: AppRoute = .console
-    @Published var path = NavigationPath()
+    var id: Int { rawValue }
 
-    func navigate(to route: AppRoute) {
-        current = route
-        // 侧边栏切换时清空返回栈，由 DetailView 直接渲染 current
-        path = NavigationPath()
+    var title: String {
+        switch self {
+        case .scene:      return "智能场景"
+        case .electrical: return "电器控制"
+        case .lights:     return "灯光控制"
+        case .lightShow:  return "灯光秀"
+        case .music:      return "音乐播放"
+        case .video:      return "视频播放"
+        }
     }
 
-    func push(_ route: AppRoute) { path.append(route) }
-    func pop() { if !path.isEmpty { path.removeLast() } }
-    func reset() { path = NavigationPath(); current = .console }
+    /// 图标（贴近原版线框图标）
+    var icon: String {
+        switch self {
+        case .scene:      return "doc.on.doc"
+        case .electrical: return "bolt.fill"
+        case .lights:     return "figure.arms.open"
+        case .lightShow:  return "waveform.path"
+        case .music:      return "music.note"
+        case .video:      return "film"
+        }
+    }
 }
 
-/// 侧边栏菜单项（对应前端 meta.show 与左侧导航）
-struct MenuItem: Identifiable, Hashable {
+/// 左侧面板菜单项（图1 的 12 项）
+struct LeftMenuItem: Identifiable, Equatable {
     let id = UUID()
-    let titleKey: String
-    let icon: String
-    let route: AppRoute
-    let showIndex: Int
+    let title: String
+    let action: MenuAction
+
+    static let all: [LeftMenuItem] = [
+        LeftMenuItem(title: "刷新",      action: .refresh),
+        LeftMenuItem(title: "演出另存",   action: .saveAs),
+        LeftMenuItem(title: "修改工程名", action: .renameProject),
+        LeftMenuItem(title: "场地管理",   action: .venue),
+        LeftMenuItem(title: "调试模式",   action: .debugMode),
+        LeftMenuItem(title: "检查更新",   action: .checkUpdate),
+        LeftMenuItem(title: "重启智控",   action: .reboot),
+        LeftMenuItem(title: "关闭智控",   action: .shutdown),
+        LeftMenuItem(title: "智控列表",   action: .consoleList),
+        LeftMenuItem(title: "切换演出",   action: .switchShow),
+        LeftMenuItem(title: "软件更新",   action: .appUpdate),
+        LeftMenuItem(title: "固件更新",   action: .fwUpdate),
+    ]
 }
 
-enum AppMenu {
-    /// 左侧主导航（按前端 meta.show 顺序）
-    static let items: [MenuItem] = [
-        MenuItem(titleKey: "nav.console", icon: "switch.2", route: .console, showIndex: 1),
-        MenuItem(titleKey: "nav.playback", icon: "play.circle", route: .playback, showIndex: 2),
-        MenuItem(titleKey: "nav.mixer", icon: "slider.horizontal.3", route: .mixer, showIndex: 3),
-        MenuItem(titleKey: "nav.lights", icon: "lightbulb", route: .lights, showIndex: 4),
-        MenuItem(titleKey: "nav.intelligence", icon: "sparkles", route: .intelligence, showIndex: 5),
-        MenuItem(titleKey: "nav.electrical", icon: "powerplug", route: .electrical, showIndex: 6),
-        MenuItem(titleKey: "nav.music", icon: "music.note", route: .music, showIndex: 7),
-        MenuItem(titleKey: "nav.video", icon: "video", route: .video, showIndex: 8),
-        MenuItem(titleKey: "nav.central", icon: "circle.grid.2x2", route: .centralControl, showIndex: 9),
-        MenuItem(titleKey: "nav.scheduled", icon: "calendar", route: .scheduledTasks, showIndex: 10),
-        MenuItem(titleKey: "nav.venue", icon: "building.2", route: .venue, showIndex: 11),
-    ]
+enum MenuAction: Equatable {
+    case refresh, saveAs, renameProject, venue, debugMode, checkUpdate
+    case reboot, shutdown, consoleList, switchShow, appUpdate, fwUpdate
+}
+
+/// 全局导航状态
+final class AppRouter: ObservableObject {
+    static let shared = AppRouter()
+
+    @Published var tab: BottomTab = .lights
+    @Published var brightness: Double = 0
+    @Published var controlMode: String = "智控模式"
+    /// true = 图1 功能菜单；false = 图2 深色筛选面板
+    @Published var showMenu: Bool = true
+
+    func select(_ t: BottomTab) { tab = t }
 }

@@ -1,52 +1,98 @@
 import SwiftUI
 
-/// 灯光控制页面（对应 /lights /lights/taken）
-/// 对应前端「播放灯光 / 播放的灯光效果 / 打开婚礼灯光音响」。
+/// 灯光控制（底部 tab 3）：灯具列表 + 开关 + 亮度
 struct LightsView: View {
     @EnvironmentObject var state: AppState
-    @StateObject private var locale = LocaleManager.shared
-
     @State private var lights: [LightFixture] = LightFixture.presets()
     @State private var selectedId: UUID?
 
     var body: some View {
-        List {
-            ForEach(lights) { light in
-                HStack {
-                    Image(systemName: light.icon)
-                        .foregroundStyle(light.isOn ? .yellow : .gray)
-                        .frame(width: 30)
-                    VStack(alignment: .leading) {
-                        Text(light.name).font(.body)
-                        Text(light.effect).font(.caption).foregroundStyle(.secondary)
+        ContentPanel(title: "灯光控制") {
+            AnyView(
+                HStack(spacing: 8) {
+                    Text("全部")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.accent)
+                    Button {
+                        lights.append(LightFixture(name: "新灯具", effect: "婚礼灯光", icon: "lightbulb"))
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.accent)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(RoundedRectangle(cornerRadius: 6).fill(Theme.panel))
                     }
-                    Spacer()
-                    Toggle("", isOn: Binding(
-                        get: { light.isOn },
-                        set: { v in
-                            if let idx = lights.firstIndex(where: { $0.id == light.id }) {
-                                lights[idx].isOn = v
-                                // 发送灯光控制指令
-                                sendLight(light, on: v)
-                            }
-                        }
-                    ))
-                    .labelsHidden()
                 }
-                .contentShape(Rectangle())
-                .onTapGesture { selectedId = light.id }
+            )
+        } content: {
+            ScrollView {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 132), spacing: 10)],
+                    spacing: 10
+                ) {
+                    ForEach(lights) { light in
+                        lightCard(light)
+                    }
+                }
+                .padding(14)
             }
         }
-        .toolbar {
-            Button {
-                lights.append(LightFixture(name: "新灯具", effect: "婚礼灯光", icon: "lightbulb"))
-            } label: { Image(systemName: "plus") }
-        }
-        .sheet(item: Binding(get: { lights.first { $0.id == selectedId } }, set: { selectedId = $0?.id })) { light in
+        .sheet(item: Binding(
+            get: { lights.first { $0.id == selectedId } },
+            set: { selectedId = $0?.id }
+        )) { light in
             LightDetailView(light: light)
         }
-        .navTitle("lights.title")
-        .navigationTitle(locale.t("lights.title"))
+    }
+
+    private func lightCard(_ light: LightFixture) -> some View {
+        let idx = lights.firstIndex { $0.id == light.id }
+        let on = light.isOn
+        return VStack(spacing: 8) {
+            Image(systemName: light.icon)
+                .font(.system(size: 28))
+                .foregroundStyle(on ? Theme.accent : Theme.textDim)
+
+            Text(light.name)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.text)
+                .lineLimit(1)
+
+            Slider(value: Binding(
+                get: { light.brightness },
+                set: { v in
+                    if let i = idx { lights[i].brightness = v }
+                }
+            ), in: 0...1)
+            .tint(Theme.accent)
+
+            Button {
+                if let i = idx {
+                    lights[i].isOn.toggle()
+                    sendLight(lights[i], on: lights[i].isOn)
+                }
+            } label: {
+                Text(on ? "开" : "关")
+                    .font(.system(size: 12))
+                    .foregroundStyle(on ? Theme.accent : Theme.textDim)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 5)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(on ? Theme.accent.opacity(0.15) : Theme.content)
+                    )
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(11)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.panel))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(on ? Theme.accent.opacity(0.5) : Color.clear, lineWidth: 1)
+        )
+        .contentShape(Rectangle())
+        .onTapGesture { selectedId = light.id }
     }
 
     private func sendLight(_ light: LightFixture, on: Bool) {
@@ -81,16 +127,21 @@ struct LightDetailView: View {
     init(light: LightFixture) {
         _light = State(initialValue: light)
     }
+
     var body: some View {
-        Form {
-            TextField("灯具名称", text: $light.name)
-            TextField("效果", text: $light.effect)
-            Toggle("开启", isOn: $light.isOn)
-            Slider(value: $light.brightness, in: 0...1) {
-                Text("亮度")
+        NavigationStack {
+            Form {
+                TextField("灯具名称", text: $light.name)
+                TextField("效果", text: $light.effect)
+                Toggle("开启", isOn: $light.isOn)
+                Slider(value: $light.brightness, in: 0...1) { Text("亮度") }
+            }
+            .navigationTitle("灯光设置")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { dismiss() }
+                }
             }
         }
-        .navigationTitle("灯光设置")
-        .toolbar { Button("完成") { dismiss() } }
     }
 }

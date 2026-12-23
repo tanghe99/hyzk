@@ -1,0 +1,41 @@
+import SwiftUI
+
+/// 全局配色（对照原版 APK 深色主题）
+enum Theme {
+    // 背景
+    static let bg        = Color(hex: 0x131315)   // 页面底色（近黑）
+    static let content   = Color(hex: 0x232326)   // 中间内容面板
+    static let panel     = Color(hex: 0x2A2A2D)   // 深色左面板
+    static let chip      = Color(hex: 0x3A3A3D)   // 智控模式按钮
+    static let menuBg    = Color(hex: 0x9B9BA1)   // 左侧浅灰菜单底板
+    static let menuItem  = Color(hex: 0xF2F2F4)   // 菜单项底色
+    static let divider   = Color.white.opacity(0.10)
+
+    // 品牌色
+    static let accent    = Color(hex: 0x00E5E5)   // 青色（选中）
+    static let logoBlue  = Color(hex: 0x2E7CF6)
+    static let logoOrange = Color(hex: 0xF0893C)
+
+    // 文字
+    static let text      = Color.white
+    static let textDim   = Color(hex: 0x9A9AA0)
+    static let textMenu  = Color(hex: 0x2A2A2D)
+
+    // 尺寸
+    static let topBarHeight: CGFloat = 56
+    static let bottomBarHeight: CGFloat = 68
+    static let leftPanelWidth: CGFloat = 134
+    static let corner: CGFloat = 12
+}
+
+extension Color {
+    init(hex: UInt32) {
+        self.init(
+            .sRGB,
+            red:   Double((hex >> 16) & 0xFF) / 255.0,
+            green: Double((hex >> 8) & 0xFF) / 255.0,
+            blue:  Double(hex & 0xFF) / 255.0,
+            opacity: 1.0
+        )
+    }
+}
