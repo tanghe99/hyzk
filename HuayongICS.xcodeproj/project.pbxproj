@@ -139,13 +139,21 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		196C0C93C9CCC830319C36DD = {
+		268463DFD9156EE248669DB3 /* HuayongICS */ = {
 			isa = PBXGroup;
 			children = (
 				60FF96C2CA478FF38267CF7C /* App */,
 				AC67004548927C339B9856D6 /* Core */,
 				15DE2FD3337D2508945BB7E2 /* Features */,
 				B71C5685DC12726086B35D72 /* Resources */,
+			);
+			path = HuayongICS;
+			sourceTree = "<group>";
+		};
+		196C0C93C9CCC830319C36DD = {
+			isa = PBXGroup;
+			children = (
+				268463DFD9156EE248669DB3 /* HuayongICS */,
 				4BF515FE17C78D72D91CC50E /* Products */,
 			);
 			sourceTree = "<group>";
