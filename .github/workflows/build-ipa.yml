@@ -8,8 +8,9 @@ on:
 jobs:
   build:
     name: Build IPA (macOS xcodebuild)
-    runs-on: macos-latest
+    runs-on: macos-13
     timeout-minutes: 45
+    # macos-latest 在容量紧张时段会长时间排队后被系统 cancel，改用 macos-13
 
     steps:
       - name: Checkout
