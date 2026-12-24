@@ -303,11 +303,11 @@ struct LightingControlView: View {
                     } label: {
                         HStack(spacing: 1) {
                             Image(systemName: "sun.min")
-                                .font(.system(size: 8))
-                            Text("\(cue.brightnessPercent)%")
                                 .font(.system(size: 9))
+                            Text("\(cue.brightnessPercent)%")
+                                .font(.system(size: 10))
                         }
-                        .foregroundStyle(.white.opacity(0.9))
+                        .foregroundStyle(.white.opacity(0.92))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -319,12 +319,12 @@ struct LightingControlView: View {
                         speedValue = Double(cue.speedPercent)
                     } label: {
                         HStack(spacing: 1) {
-                            Image(systemName: "sun.max")
-                                .font(.system(size: 8))
-                            Text("\(cue.speedPercent)%")
+                            Image(systemName: "gauge.with.needle")
                                 .font(.system(size: 9))
+                            Text("\(cue.speedPercent)%")
+                                .font(.system(size: 10))
                         }
-                        .foregroundStyle(.white.opacity(0.9))
+                        .foregroundStyle(.white.opacity(0.92))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -335,7 +335,7 @@ struct LightingControlView: View {
                         ws.resetFader(no: cue.no)
                     } label: {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 11))
+                            .font(.system(size: 12))
                             .foregroundStyle(Color(hex: 0xFF5A2B))
                             .contentShape(Rectangle())
                     }
