@@ -1,0 +1,70 @@
+name: IPA Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: IPA Build (macOS xcodebuild)
+    runs-on: macos-13
+    timeout-minutes: 45
+    # macos-latest 在容量紧张时段会长时间排队后被系统 cancel，改用 macos-13
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 显示环境
+        run: |
+          xcodebuild -version
+          swift --version
+          xcodebuild -showsdks | grep -E "iphoneos|iphonesimulator" || true
+
+      - name: 列出 Scheme
+        run: xcodebuild -list -project HuayongICS.xcodeproj
+
+      # 直接编真机版本（Release）。这一步本身就会验证代码能否编译，
+      # 不再单独跑模拟器编译，缩短构建时长（runner 容量紧张时更容易跑完）。
+      - name: 编译真机版本 (Release)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project HuayongICS.xcodeproj \
+            -scheme HuayongICS \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-device \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            2>&1 | tail -80
+
+      - name: 打包为 IPA
+        run: |
+          set -e
+          APP_PATH="build-device/Build/Products/Release-iphoneos/HuayongICS.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::未找到构建产物，尝试搜索"
+            APP_PATH=$(find . -name "HuayongICS.app" -type d -not -path "*/build-sim/*" | head -1)
+          fi
+          echo "APP_PATH=$APP_PATH"
+          [ -d "$APP_PATH" ] || { echo "::error::构建产物缺失"; exit 1; }
+
+          rm -rf Payload HuayongICS.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          # 无签名 IPA：移除签名残留，便于 AltStore/Sideloadly 重签
+          rm -rf Payload/HuayongICS.app/_CodeSignature 2>/dev/null || true
+          zip -qry HuayongICS.ipa Payload
+          echo "--- 产物 ---"
+          ls -lh HuayongICS.ipa
+          unzip -l HuayongICS.ipa | head -15
+
+      - name: 上传 IPA 工件
+        uses: actions/upload-artifact@v4
+        with:
+          name: HuayongICS-ipa
+          path: HuayongICS.ipa
+          if-no-files-found: error
+          retention-days: 30
