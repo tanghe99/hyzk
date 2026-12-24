@@ -6,9 +6,9 @@ on:
 jobs:
   build:
     name: IPA Build (macOS xcodebuild)
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 45
-    # macos-13 已退役（排队永远不分配），改用 macos-15
+    # macos-latest 已验证可用（历史 #19/#20/#21 均成功）
 
     steps:
       - name: Checkout
