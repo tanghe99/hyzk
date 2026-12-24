@@ -25,22 +25,8 @@ jobs:
       - name: 列出 Scheme
         run: xcodebuild -list -project HuayongICS.xcodeproj
 
-      # 第一步：模拟器编译，快速验证代码可编译（无需签名）
-      - name: 编译模拟器版本 (验证代码)
-        run: |
-          set -o pipefail
-          xcodebuild build \
-            -project HuayongICS.xcodeproj \
-            -scheme HuayongICS \
-            -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build-sim \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            2>&1 | tail -60
-
-      # 第二步：真机 Release 编译
+      # 直接编真机版本（Release）。这一步本身就会验证代码能否编译，
+      # 不再单独跑模拟器编译，缩短构建时长（runner 容量紧张时更容易跑完）。
       - name: 编译真机版本 (Release)
         run: |
           set -o pipefail
@@ -54,7 +40,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
-            2>&1 | tail -60
+            2>&1 | tail -80
 
       - name: 打包为 IPA
         run: |
