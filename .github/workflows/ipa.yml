@@ -5,10 +5,16 @@ on:
 
 jobs:
   build:
-    name: IPA Build (macOS xcodebuild)
-    runs-on: macos-latest
-    timeout-minutes: 45
-    # macos-latest 已验证可用（历史 #19/#20/#21 均成功）
+    name: IPA Build (${{ matrix.os }})
+    # 并行尝试多个 macOS 标签，哪个先分配到 runner 就哪个跑完
+    # 这样即使某个标签容量紧张，其他标签仍可能抢到机器
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        os: [macos-15, macos-14, macos-latest]
 
     steps:
       - name: Checkout
@@ -64,7 +70,7 @@ jobs:
       - name: 上传 IPA 工件
         uses: actions/upload-artifact@v4
         with:
-          name: HuayongICS-ipa
+          name: HuayongICS-ipa-${{ matrix.os }}
           path: HuayongICS.ipa
           if-no-files-found: error
           retention-days: 30
