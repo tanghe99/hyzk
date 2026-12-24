@@ -606,14 +606,16 @@ struct BottomBarView: View {
 
             Spacer(minLength: 2)
 
-            ForEach(BottomTab.allCases) { tab in
-                BottomBarItem(tab: tab, selected: router.tab == tab)
-                    .onTapGesture {
-                        router.tab = tab
-                        router.showVenuePage = false
+            // 横向可滚动：屏幕较窄时 10 项不会挤压变形
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 2) {
+                    ForEach(BottomTab.allCases) { tab in
+                        BottomBarItem(tab: tab, selected: router.tab == tab)
+                            .onTapGesture {
+                                router.tab = tab
+                                router.showVenuePage = false
+                            }
                     }
-                if tab != BottomTab.allCases.last {
-                    Spacer(minLength: 2)
                 }
             }
 

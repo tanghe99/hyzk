@@ -133,17 +133,31 @@ final class WSService: NSObject, ObservableObject {
     /// if (running === 1) → {cmd:"playback", act:0, val:0, no}     // 推杆归零 = 停止
     /// else               → {cmd:"playback", act:0, val:255, no}   // 推杆 100% = 播放
     /// ```
-    func toggleCue(_ cue: CueItem) {
-        if cue.running {
-            // 停止
-            send(["cmd": "playback", "act": 0, "val": 0, "no": cue.no])
-        } else {
-            // 播放：推杆推到 100%
-            send(["cmd": "playback", "act": 0, "val": 255, "no": cue.no])
-            // 原版同时下发速度（act:-8, val:63.75）
-            if cue.speed > 0 {
-                send(["cmd": "playback", "act": -8, "val": 63.75, "no": cue.no])
+    /// 播放 / 停止某个灯光程序。
+    ///
+    /// 完整还原原版 `playTap` 分支：
+    /// - `running == 1` → 停止：`{cmd:"playback", act:0, val:0, no}`
+    /// - `running == 2` → 熄灭输出：`{cmd:"playback", act:-9, val:1, no}`
+    /// - 其他（0）      → 播放：`{cmd:"playback", act:0, val:255, no}`
+    ///
+    /// 若开启「停止所有」模式（S.value），先发 `opt:"playscenestop"` 再发本条。
+    func toggleCue(_ cue: CueItem, stopAllMode: Bool = false) {
+        switch cue.running {
+        case 1:
+            if stopAllMode {
+                send(["cmd": "playback", "opt": "playscenestop"])
+            } else {
+                send(["cmd": "playback", "act": 0, "val": 0, "no": cue.no])
             }
+
+        case 2:
+            send(["cmd": "playback", "act": -9, "val": 1, "no": cue.no])
+
+        default:
+            if stopAllMode {
+                send(["cmd": "playback", "opt": "playscenestop"])
+            }
+            send(["cmd": "playback", "act": 0, "val": 255, "no": cue.no])
         }
     }
 
@@ -241,24 +255,38 @@ final class WSService: NSObject, ObservableObject {
                     self.cues = arr.compactMap { CueItem(json: $0) }
                 }
 
-            // 灯光控制页
+            // 灯光控制页数据（无 opt 参数时为整表）
             case "cuesctrl":
-                if opt == "getplayscene", let arr = obj["playing"] as? [Int] {
+                if let arr = obj["palyback"] as? [[String: Any]] {
+                    self.cues = arr.compactMap { CueItem(json: $0) }
+                } else if let arr = obj["playing"] as? [Int] {
                     self.playingScene = arr
-                    // 同步更新每张卡片的 running
                     for i in self.cues.indices {
-                        self.cues[i].running = arr.contains(self.cues[i].no)
+                        self.cues[i].running = arr.contains(self.cues[i].no) ? 1 : 0
                     }
                 }
 
             // 推杆 / 播放状态回推
+            // 原版：a.running = o.act; a.push = (o.act === 0 ? 0 : 1)
             case "playback":
-                if let no = obj["no"] as? Int, let act = obj["act"] as? Int {
+                if let no = obj["no"] as? Int {
                     if let idx = self.cues.firstIndex(where: { $0.no == no }) {
-                        if act == 0, let val = obj["val"] as? Int {
+                        let act = obj["act"] as? Int ?? 0
+                        if let val = obj["val"] as? Int {
                             self.cues[idx].push = val
-                            self.cues[idx].running = val > 0
                         }
+                        self.cues[idx].running = (act != 0 ? act : (self.cues[idx].push > 0 ? 1 : 0))
+                    }
+                }
+
+            // 背景图下载完成
+            case "download":
+                if let no = obj["no"] as? Int,
+                   let idx = self.cues.firstIndex(where: { $0.no == no }) {
+                    if obj["error"] != nil {
+                        self.cues[idx].imageBase64 = ""
+                    } else if let img = obj["img"] as? String {
+                        self.cues[idx].imageBase64 = img
                     }
                 }
 
@@ -325,20 +353,31 @@ extension WSService: URLSessionWebSocketDelegate {
 struct CueItem: Identifiable, Equatable {
     var id: Int { no }
 
-    /// 场景编号（卡片左上角红色数字）
+    /// 场景编号（卡片左上角数字，截图里为青色小号数字）
     var no: Int
-    /// 场景名（卡片标题，青色）
+    /// 场景名（卡片标题，白色）
     var name: String
-    /// 是否正在播放
-    var running: Bool
+
+    /// 播放状态。原版语义（对照 playTap 分支）：
+    /// - `0`   空闲，点击 → 播放（act:0, val:255）
+    /// - `1`   正在播放，点击 → 停止（act:0, val:0）
+    /// - `2`   已熄灭输出，点击 → act:-9, val:1
+    /// - `100` 正在重置推杆中（StopClicking 时置位）
+    var running: Int
+
     /// 推杆值 0..255（100% = 255）
     var push: Int
     /// 播放速度
     var speed: Double
-    /// 卡片背景图（base64，原版 photo 上传的截图）
+    /// 卡片背景图（data URI 或纯 base64，原版 photo 上传的截图）
     var imageBase64: String
     /// 是否被选中
     var selected: Bool
+
+    /// 是否处于播放中（用于 UI 判断）
+    var isPlaying: Bool { running == 1 }
+    /// 是否已熄灭输出
+    var isBlackout: Bool { running == 2 }
 
     /// 亮度百分比（0..100）
     var brightnessPercent: Int {
@@ -348,8 +387,9 @@ struct CueItem: Identifiable, Equatable {
     init(json: [String: Any]) {
         no = json["no"] as? Int ?? 0
         name = json["name"] as? String ?? ""
-        let r = json["running"] as? Int ?? 0
-        running = (r == 1 || r > 0)
+        if let r = json["running"] as? Int { running = r }
+        else if let r = json["running"] as? Bool { running = r ? 1 : 0 }
+        else { running = 0 }
         push = json["push"] as? Int ?? 0
         if let s = json["speed"] as? Double { speed = s }
         else if let s = json["speed"] as? Int { speed = Double(s) }
@@ -358,7 +398,7 @@ struct CueItem: Identifiable, Equatable {
         selected = json["selected"] as? Bool ?? false
     }
 
-    init(no: Int, name: String, running: Bool = false, push: Int = 255, speed: Double = 1) {
+    init(no: Int, name: String, running: Int = 0, push: Int = 255, speed: Double = 1) {
         self.no = no
         self.name = name
         self.running = running

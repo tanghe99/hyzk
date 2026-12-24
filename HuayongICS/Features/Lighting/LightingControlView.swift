@@ -50,16 +50,19 @@ struct LightingControlView: View {
         case .all:
             return ws.cues
         case .playing:
-            return ws.cues.filter { $0.running }
+            return ws.cues.filter { $0.isPlaying }
         case .followSpot:
             return ws.cues
         }
     }
 
     private let columns = [
-        GridItem(.flexible(), spacing: 14),
-        GridItem(.flexible(), spacing: 14),
-        GridItem(.flexible(), spacing: 14),
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10),
     ]
 
     // MARK: - Body
@@ -93,139 +96,53 @@ struct LightingControlView: View {
     private var filterPanel: some View {
         VStack(alignment: .leading, spacing: 0) {
 
-            Button {
-                filter = .all
-            } label: {
-                Text("全部")
-                    .font(.system(size: 15))
-                    .foregroundStyle(filter == .all ? Theme.accent : Theme.text)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                filter = .playing
-            } label: {
-                Text("正在播放")
-                    .font(.system(size: 15))
-                    .foregroundStyle(filter == .playing ? Theme.accent : Theme.text)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                filter = .followSpot
-                ws.setFollowSpot(!ws.followSpot)
-                ws.requestFollowSpot()
-            } label: {
-                HStack(spacing: 6) {
-                    Text("手动追光")
-                        .font(.system(size: 15))
-                        .foregroundStyle(filter == .followSpot ? Theme.accent : Theme.text)
-                    if ws.followSpot {
-                        Circle()
-                            .fill(Color(hex: 0xFF4D4F))
-                            .frame(width: 6, height: 6)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            Divider().background(Theme.divider)
-
-            // 连接状态
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(ws.connected ? Color(hex: 0x17DDA2) : Theme.textDim)
-                    .frame(width: 7, height: 7)
-                Text(ws.connected ? "已连接" : "未连接")
-                    .font(.system(size: 11))
-                    .foregroundStyle(ws.connected ? Color(hex: 0x17DDA2) : Theme.textDim)
-            }
-            .padding(.horizontal, 14)
-            .padding(.top, 8)
+            filterRow("全部", .all)
+            filterRow("正在播放", .playing)
+            filterRow("手动追光", .followSpot)
 
             Spacer(minLength: 0)
-
-            // 停止所有
-            Button {
-                ws.stopAll()
-            } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: "stop.fill")
-                        .font(.system(size: 11))
-                    Text("停止所有")
-                        .font(.system(size: 12))
-                }
-                .foregroundStyle(Color(hex: 0xFF4D4F))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(Color(hex: 0xFF4D4F).opacity(0.6), lineWidth: 1)
-                )
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 10)
-            .padding(.bottom, 10)
         }
         .frame(maxHeight: .infinity)
         .background(Theme.panelDeep)
     }
 
+    /// 单个筛选项（对照截图：选中项青色 + 略亮的底）
+    private func filterRow(_ title: String, _ value: LightFilter) -> some View {
+        Button {
+            filter = value
+            if value == .followSpot {
+                ws.setFollowSpot(!ws.followSpot)
+                ws.requestFollowSpot()
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(title)
+                    .font(.system(size: 15))
+                    .foregroundStyle(filter == value ? Theme.accent : Theme.text)
+
+                if value == .followSpot && ws.followSpot {
+                    Circle()
+                        .fill(Color(hex: 0xFF4D4F))
+                        .frame(width: 6, height: 6)
+                }
+
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(filter == value ? Color.white.opacity(0.06) : Color.clear)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     // MARK: - 右侧主面板（卡片网格）
 
     private var mainPanel: some View {
-        VStack(spacing: 0) {
-
-            // 顶栏：标题 + 操作
-            HStack(spacing: 10) {
-                Text("灯光控制")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Theme.text)
-
-                if ws.connected {
-                    Text("\(ws.cues.count) 个程序")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.textDim)
-                }
-
-                Spacer()
-
-                if !ws.connected {
-                    Button("连接控制台") { hostInput = state.activeVenue?.ip ?? "192.168.1.88"; showConnect = true }
-                        .font(.system(size: 12))
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Theme.accent)
-                }
-
-                Button {
-                    ws.requestCueList()
-                    ws.requestPlayingScene()
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.text)
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-
-            Divider().background(Theme.divider)
+        ZStack(alignment: .topTrailing) {
 
             if visibleCues.isEmpty {
-                Spacer()
                 VStack(spacing: 10) {
                     Image(systemName: ws.connected ? "lightbulb.slash" : "wifi.slash")
                         .font(.system(size: 34))
@@ -235,21 +152,56 @@ struct LightingControlView: View {
                          : "未连接灯光控制台")
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.textDim)
+
                     if !ws.connected {
-                        Text("请在「场地管理」确认控制台 IP 后连接")
-                            .font(.system(size: 12))
-                            .foregroundStyle(Theme.textDim.opacity(0.7))
+                        Button("连接控制台") {
+                            hostInput = state.activeVenue?.ip ?? "192.168.1.88"
+                            showConnect = true
+                        }
+                        .font(.system(size: 14))
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Theme.accent)
+                        .padding(.top, 4)
                     }
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
-                    LazyVGrid(columns: columns, spacing: 14) {
+                    LazyVGrid(columns: columns, spacing: 10) {
                         ForEach(visibleCues) { cue in
                             cueCard(cue)
                         }
                     }
-                    .padding(14)
+                    .padding(10)
+                }
+            }
+
+            // 右上角刷新（轻量，不占版式）
+            Button {
+                ws.requestCueList()
+                ws.requestPlayingScene()
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.text.opacity(0.55))
+                    .padding(6)
+            }
+            .buttonStyle(.plain)
+            .contextMenu {
+                Button("刷新列表") {
+                    ws.requestCueList()
+                    ws.requestPlayingScene()
+                }
+                Button("停止所有", role: .destructive) { ws.stopAll() }
+                Divider()
+                Button("重新连接") {
+                    if let host = ws.currentHost.isEmpty ? state.activeVenue?.ip : ws.currentHost {
+                        ws.connect(host: host)
+                    }
+                }
+                Button("连接设置") {
+                    hostInput = state.activeVenue?.ip ?? "192.168.1.88"
+                    showConnect = true
                 }
             }
         }
@@ -276,28 +228,27 @@ struct LightingControlView: View {
                     Color.black
                 }
             }
-            .frame(height: 132)
+            .frame(height: 100)
             .clipped()
 
             // 卡片内容
             VStack(alignment: .leading, spacing: 0) {
 
-                // 场景名（青色）+ 编号（红色）
-                HStack(alignment: .top, spacing: 4) {
+                // 场景名（白色）+ 编号（青色）
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(cue.name.isEmpty ? "新场景" : cue.name)
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(Theme.accent)
+                        .font(.system(size: 12, weight: .regular))
+                        .foregroundStyle(.white)
                         .lineLimit(1)
 
                     Text("\(cue.no)")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Color(hex: 0xFF4D4F))
-                        .padding(.top, 1)
+                        .font(.system(size: 10))
+                        .foregroundStyle(Color(hex: 0x00E5E5))
 
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 8)
-                .padding(.top, 7)
+                .padding(.horizontal, 5)
+                .padding(.top, 4)
 
                 Spacer(minLength: 0)
 
@@ -306,19 +257,15 @@ struct LightingControlView: View {
                     Spacer()
                     Button {
                         ws.toggleCue(cue)
-                        // 本地乐观更新
-                        if let i = ws.cues.firstIndex(where: { $0.no == cue.no }) {
-                            WSService.shared.cues[i].running.toggle()
-                        }
                     } label: {
                         ZStack {
                             Circle()
-                                .fill(Color.white.opacity(0.22))
-                                .frame(width: 38, height: 38)
-                            Image(systemName: cue.running ? "pause.fill" : "play.fill")
-                                .font(.system(size: 15))
+                                .fill(Color.white.opacity(0.20))
+                                .frame(width: 26, height: 26)
+                            Image(systemName: cue.isPlaying ? "pause.fill" : (cue.isBlackout ? "sun.min.fill" : "play.fill"))
+                                .font(.system(size: 11))
                                 .foregroundStyle(.white)
-                                .offset(x: cue.running ? 0 : 1)
+                                .offset(x: cue.isPlaying ? 0 : 0.8)
                         }
                     }
                     .buttonStyle(.plain)
@@ -327,65 +274,56 @@ struct LightingControlView: View {
 
                 Spacer(minLength: 0)
 
-                // 底部：亮度区间 0% / 100% + 循环图标
+                // 底部三段：0% / 100% / 循环图标
                 HStack(spacing: 0) {
 
-                    // 左：亮度 0%
-                    HStack(spacing: 2) {
+                    HStack(spacing: 1) {
                         Image(systemName: "sun.min")
-                            .font(.system(size: 10))
+                            .font(.system(size: 8))
                         Text("0%")
-                            .font(.system(size: 11))
+                            .font(.system(size: 9))
                     }
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white.opacity(0.9))
 
-                    Spacer()
+                    Spacer(minLength: 2)
 
-                    // 中：当前推杆亮度（点击可调）
-                    Button {
-                        brightnessCue = cue
-                        brightnessValue = Double(cue.brightnessPercent)
-                    } label: {
-                        HStack(spacing: 2) {
-                            Image(systemName: "sun.max")
-                                .font(.system(size: 10))
-                            Text("\(cue.brightnessPercent)%")
-                                .font(.system(size: 11))
-                        }
-                        .foregroundStyle(cue.running ? Theme.accent : .white.opacity(0.85))
+                    HStack(spacing: 1) {
+                        Image(systemName: "sun.max")
+                            .font(.system(size: 8))
+                        Text("\(cue.brightnessPercent)%")
+                            .font(.system(size: 9))
                     }
-                    .buttonStyle(.plain)
+                    .foregroundStyle(.white.opacity(0.9))
 
-                    Spacer()
+                    Spacer(minLength: 2)
 
-                    // 右：循环 / 独显（红色）
                     Button {
                         ws.soloDisplay(no: cue.no)
                     } label: {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 13))
-                            .foregroundStyle(Color(hex: 0xFF4D4F))
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color(hex: 0xFF5A2B))
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 8)
-                .padding(.bottom, 7)
+                .padding(.horizontal, 5)
+                .padding(.bottom, 4)
             }
-            .frame(height: 132)
+            .frame(height: 100)
 
             // 选中标记
             if selecting && selectedNos.contains(cue.no) {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: 7)
                     .stroke(Theme.accent, lineWidth: 2)
-                    .frame(height: 132)
+                    .frame(height: 100)
             }
         }
-        .frame(height: 132)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .frame(height: 100)
+        .clipShape(RoundedRectangle(cornerRadius: 7))
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(cue.running ? Theme.accent.opacity(0.8) : Color.white.opacity(0.10),
-                        lineWidth: cue.running ? 1.5 : 0.8)
+            RoundedRectangle(cornerRadius: 7)
+                .stroke(cue.isPlaying ? Theme.accent.opacity(0.85) : Color.white.opacity(0.10),
+                        lineWidth: cue.isPlaying ? 1.4 : 0.7)
         )
         .contentShape(Rectangle())
         // 长按 → 重命名 / 亮度
@@ -590,9 +528,20 @@ struct LightingControlView: View {
         }
     }
 
-    private func decodeImage(_ base64: String) -> PlatformImage? {
-        guard !base64.isEmpty,
-              let data = Data(base64Encoded: base64) else { return nil }
+    /// 解码控制台下发的卡片背景图。
+    /// 原版格式：`data:image/jpeg;base64,/9j/4AAQ...`（带 data URI 前缀）
+    private func decodeImage(_ raw: String) -> PlatformImage? {
+        guard !raw.isEmpty else { return nil }
+
+        var base64 = raw
+        // 去掉 data URI 前缀
+        if let r = raw.range(of: "base64,") {
+            base64 = String(raw[r.upperBound...])
+        }
+
+        guard let data = Data(base64Encoded: base64,
+                              options: .ignoreUnknownCharacters) else { return nil }
+
         #if os(iOS)
         return UIImage(data: data)
         #else
