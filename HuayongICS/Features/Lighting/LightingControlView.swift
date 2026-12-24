@@ -61,13 +61,15 @@ struct LightingControlView: View {
     }
 
     private let columns = [
-        GridItem(.flexible(), spacing: 10),
-        GridItem(.flexible(), spacing: 10),
-        GridItem(.flexible(), spacing: 10),
-        GridItem(.flexible(), spacing: 10),
-        GridItem(.flexible(), spacing: 10),
-        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8),
     ]
+
+    /// 卡片高度（正方形：与 5 列下的实际宽度匹配，约 137pt）
+    private var cardHeight: CGFloat { 128 }
 
     // MARK: - Body
 
@@ -227,16 +229,16 @@ struct LightingControlView: View {
                     #if os(iOS)
                     Image(uiImage: img)
                         .resizable()
-                        .aspectRatio(contentMode: .fill)
+                        .aspectRatio(contentMode: .fit)
                     #else
                     Image(nsImage: img)
                         .resizable()
-                        .aspectRatio(contentMode: .fill)
+                        .aspectRatio(contentMode: .fit)
                     #endif
                 } else if cue.imgIsDirectURL, let url = URL(string: cue.imgFile) {
                     AsyncImage(url: url) { phase in
                         if let img = phase.image {
-                            img.resizable().aspectRatio(contentMode: .fill)
+                            img.resizable().aspectRatio(contentMode: .fit)
                         } else {
                             Color.black
                         }
@@ -245,7 +247,8 @@ struct LightingControlView: View {
                     Color.black
                 }
             }
-            .frame(height: 100)
+            .frame(maxWidth: .infinity)
+            .frame(height: cardHeight)
             .clipped()
 
             // 卡片内容
@@ -341,16 +344,16 @@ struct LightingControlView: View {
                 .padding(.horizontal, 5)
                 .padding(.bottom, 4)
             }
-            .frame(height: 100)
+            .frame(height: cardHeight)
 
             // 选中标记
             if selecting && selectedNos.contains(cue.no) {
                 RoundedRectangle(cornerRadius: 7)
                     .stroke(Theme.accent, lineWidth: 2)
-                    .frame(height: 100)
+                    .frame(height: cardHeight)
             }
         }
-        .frame(height: 100)
+        .frame(height: cardHeight)
         .clipShape(RoundedRectangle(cornerRadius: 7))
         .overlay(
             RoundedRectangle(cornerRadius: 7)

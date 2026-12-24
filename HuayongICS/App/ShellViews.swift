@@ -719,15 +719,19 @@ struct MenuPromptSheet: View {
 
 struct BottomBarView: View {
     @EnvironmentObject var router: AppRouter
+    @ObservedObject private var ws = WSService.shared
+
+    @State private var showBrightness = false
+    @State private var showSpeed = false
 
     var body: some View {
         HStack(spacing: 0) {
 
-            // 左：当前总亮度（点击归零）
+            // 左：总亮度（原版 Bgt / solltype "F"）
             Button {
-                router.brightness = 0
+                showBrightness = true
             } label: {
-                BrightnessItem(icon: "sun.min", value: Int(router.brightness))
+                BrightnessItem(icon: "sun.min", value: ws.dimmerPercent)
             }
             .buttonStyle(.plain)
 
@@ -746,16 +750,101 @@ struct BottomBarView: View {
             }
             .frame(maxWidth: .infinity)
 
-            // 右：跟随追光（点击拉满）
+            // 右：总速度（原版 Sed / solltype "G"）
             Button {
-                router.brightness = 100
+                showSpeed = true
             } label: {
-                BrightnessItem(icon: "figure.walk", value: 100)
+                BrightnessItem(icon: "figure.walk", value: ws.allSpeedPercent)
             }
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 8)
         .background(Theme.bg)
+        .sheet(isPresented: $showBrightness) {
+            GlobalSliderSheet(
+                title: "总亮度",
+                subtitle: "作用于所有正在播放的程序",
+                value: Binding(
+                    get: { Double(ws.dimmerPercent) },
+                    set: { ws.setGlobalBrightness(percent: Int($0)) }
+                )
+            )
+        }
+        .sheet(isPresented: $showSpeed) {
+            GlobalSliderSheet(
+                title: "总速度",
+                subtitle: "作用于所有正在播放的程序",
+                value: Binding(
+                    get: { Double(ws.allSpeedPercent) },
+                    set: { ws.setGlobalSpeed(percent: Int($0)) }
+                )
+            )
+        }
+    }
+}
+
+/// 全局亮度 / 全局速度调节面板
+struct GlobalSliderSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    let title: String
+    let subtitle: String
+    @Binding var value: Double
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text(title)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Theme.text)
+                .padding(.top, 22)
+
+            Text(subtitle)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textDim)
+
+            Text("\(Int(value))%")
+                .font(.system(size: 34, weight: .light))
+                .foregroundStyle(Theme.accent)
+                .monospacedDigit()
+
+            HStack(spacing: 12) {
+                Image(systemName: "minus")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.textDim)
+                Slider(value: $value, in: 0...100, step: 1)
+                    .tint(Theme.accent)
+                Image(systemName: "plus")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.textDim)
+            }
+            .padding(.horizontal, 8)
+
+            HStack(spacing: 12) {
+                Button("归零") { value = 0 }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(RoundedRectangle(cornerRadius: 7).fill(Theme.chip))
+
+                Button("拉满") { value = 100 }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(RoundedRectangle(cornerRadius: 7).fill(Theme.chip))
+
+                Button("关闭") { dismiss() }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(RoundedRectangle(cornerRadius: 7).fill(Theme.accent))
+                    .foregroundStyle(.black)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.text)
+            .font(.system(size: 14))
+
+            Spacer()
+        }
+        .padding(20)
+        .frame(width: 460, height: 260)
+        .background(Theme.panelDeep)
     }
 }
 

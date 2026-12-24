@@ -41,6 +41,16 @@ final class WSService: NSObject, ObservableObject {
     /// 最近一次收到的原始消息（调试用）
     @Published var lastMessage: String = ""
 
+    /// 全局亮度 0..255（底栏左侧，对应原版 Bgt / solltype "F"）
+    @Published var dimmer: Int = 255
+    /// 全局速度 0..255（底栏右侧，对应原版 Sed / solltype "G"）
+    @Published var allSpeed: Int = 255
+
+    /// 全局亮度百分比
+    var dimmerPercent: Int { Int((Double(dimmer) / 255.0 * 100.0).rounded()) }
+    /// 全局速度百分比
+    var allSpeedPercent: Int { Int((Double(allSpeed) / 255.0 * 100.0).rounded()) }
+
     // MARK: - 私有
 
     private var task: URLSessionWebSocketTask?
@@ -190,7 +200,7 @@ final class WSService: NSObject, ObservableObject {
         send(["cmd": "playback", "act": 0, "val": val, "no": no])
     }
 
-    /// 设置播放速度（act:-8）。
+    /// 设置播放速度（act:-8，单个程序）。
     /// 原版 SwitchSed：`sollValue = 255 * (100 * speed) / 400`，speed 取值 0..4。
     /// 即 val = 63.75 × speed，speed=4 时 val=255（100%），speed=1 时 63.75。
     /// 这里用 speedPercent（0..100，100% = speed 4.0 满速）换算：
@@ -199,6 +209,29 @@ final class WSService: NSObject, ObservableObject {
         let p = Double(max(0, min(100, percent)))
         let val = 255.0 * p / 100.0
         send(["cmd": "playback", "act": -8, "val": val, "no": no])
+    }
+
+    // MARK: - 全局亮度 / 全局速度（底栏左右两端）
+    //
+    // 逆向自 ddd8bb47.js 的 Slider 组件：
+    //   solltype "F" → {cmd:"playback", act:-5, val:X}   ← 全局亮度（无 no 字段）
+    //   solltype "G" → {cmd:"playback", act:-4, val:X}   ← 全局速度（无 no 字段）
+    // val 取值 0..255，界面显示百分比 = val / 255。
+
+    /// 全局亮度（底栏左侧）
+    func setGlobalBrightness(percent: Int) {
+        let p = Double(max(0, min(100, percent)))
+        let val = Int((255.0 * p / 100.0).rounded())
+        dimmer = val
+        send(["cmd": "playback", "act": -5, "val": val])
+    }
+
+    /// 全局速度（底栏右侧）
+    func setGlobalSpeed(percent: Int) {
+        let p = Double(max(0, min(100, percent)))
+        let val = Int((255.0 * p / 100.0).rounded())
+        allSpeed = val
+        send(["cmd": "playback", "act": -4, "val": val])
     }
 
     /// 独显模式（act:-1 val:1）
@@ -290,6 +323,9 @@ final class WSService: NSObject, ObservableObject {
                     }
                     // 逐条拉取手写标注图（节流，避免一次性打爆连接）
                     self.fetchCueImages()
+                    // 总亮度 / 总速度（控制台在 cues 消息里附带）
+                    if let d = obj["dimmer"] as? Int { self.dimmer = d }
+                    if let s = obj["allspeed"] as? Int { self.allSpeed = s }
                 }
 
             // 灯光控制页数据（无 opt 参数时为整表）
