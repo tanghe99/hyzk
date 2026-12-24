@@ -18,8 +18,11 @@ struct MainShell: View {
                     .padding(.horizontal, 10)
             } else {
                 HStack(spacing: 10) {
-                    LeftPanelView()
-                        .frame(width: Theme.leftPanelWidth)
+                    // 灯光控制页自带筛选面板，外壳不再叠一层（否则「全部」重复）
+                    if router.tab != .lights {
+                        LeftPanelView()
+                            .frame(width: Theme.leftPanelWidth)
+                    }
 
                     TabContentArea(tab: router.tab)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -31,8 +34,30 @@ struct MainShell: View {
             BottomBarView()
                 .frame(height: Theme.bottomBarHeight)
         }
-        .background(Theme.bg)
-        .ignoresSafeArea()
+        // 黑底铺满整屏（含灵动岛区域），内容留在安全区内，
+        // 因此横屏时左侧内容正好从灵动岛右边缘开始，岛区为纯黑。
+        .background(Color.black.ignoresSafeArea())
+        // logo 下拉菜单：贴在顶栏 logo 下方
+        .overlay(alignment: .topLeading) {
+            if router.logoMenuOpen {
+                ZStack(alignment: .topLeading) {
+                    // 点空白处关闭
+                    Color.black.opacity(0.001)
+                        .ignoresSafeArea()
+                        .onTapGesture {
+                            withAnimation(.easeOut(duration: 0.16)) {
+                                router.logoMenuOpen = false
+                            }
+                        }
+
+                    LogoDropdownMenu()
+                        .padding(.leading, 10)
+                        // 贴在 logo 正下方（logo 底边约 46pt）
+                        .padding(.top, 44)
+                }
+            }
+        }
+        .animation(.easeOut(duration: 0.16), value: router.logoMenuOpen)
     }
 }
 
@@ -47,13 +72,23 @@ struct TopBarView: View {
     var body: some View {
         HStack(spacing: 10) {
 
-            // 左：品牌 logo + 系统名
-            BrandLogo()
-                .frame(width: 42, height: 36)
+            // 左：品牌 logo（点击展开下拉菜单）+ 系统名
+            Button {
+                withAnimation(.easeOut(duration: 0.16)) {
+                    router.logoMenuOpen.toggle()
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    BrandLogo()
+                        .frame(width: 42, height: 36)
 
-            Text("华用智控系统")
-                .font(.system(size: 18))
-                .foregroundStyle(Theme.text)
+                    Text("华用智控系统")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Theme.text)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
 
             Spacer(minLength: 8)
 
@@ -181,15 +216,14 @@ struct LeftPanelView: View {
     @EnvironmentObject var state: AppState
 
     var body: some View {
-        ZStack(alignment: .top) {
-            if router.sideMenuExpanded {
-                SideMenuPanel()
-                    .transition(.opacity)
-            } else {
-                VenueListPanel()
-            }
+        // 灯光控制页自带筛选面板（正在播放 / 手动追光），外壳不再叠一层，
+        // 否则会出现两个「全部」。场地列表已移到左上角 logo 下拉菜单。
+        if router.tab == .lights {
+            EmptyView()
+        } else {
+            VenueListPanel()
+                .frame(maxHeight: .infinity)
         }
-        .frame(maxHeight: .infinity)
     }
 }
 
@@ -257,6 +291,93 @@ struct VenueListPanel: View {
             // 灯光控制 / 电器控制 / 音乐 / 视频 / 设置 → 场地列表
             return state.venues.map(\.name)
         }
+    }
+}
+
+/// 点左上角 logo 展开：浅灰 12 项菜单（对照原版截图，带 × 关闭）
+struct LogoDropdownMenu: View {
+    @EnvironmentObject var router: AppRouter
+    @EnvironmentObject var state: AppState
+
+    @State private var prompt: MenuPrompt?
+
+    var body: some View {
+        VStack(spacing: 0) {
+
+            // 顶部「刷新」行 + 关闭按钮（对照截图第一行）
+            ZStack {
+                Button {
+                    handle(.refresh)
+                } label: {
+                    Text(MenuAction.refresh.title)
+                        .font(.system(size: 15))
+                        .foregroundStyle(Theme.textMenu)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(Theme.menuItem)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                HStack {
+                    Spacer()
+                    Button {
+                        withAnimation(.easeOut(duration: 0.16)) {
+                            router.logoMenuOpen = false
+                        }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 17))
+                            .foregroundStyle(Color(hex: 0x9B9BA1))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.trailing, 8)
+                }
+            }
+
+            // 其余 11 项
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 1) {
+                    ForEach(MenuAction.allItems.filter { $0.action != .refresh }) { item in
+                        Button {
+                            handle(item.action)
+                        } label: {
+                            Text(item.title)
+                                .font(.system(size: 15))
+                                .foregroundStyle(Theme.textMenu)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(Theme.menuItem)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        .frame(width: 210)
+        .frame(maxHeight: 380)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.menuBg))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .sheet(item: $prompt) { p in
+            MenuPromptSheet(prompt: p)
+        }
+    }
+
+    private func handle(_ action: MenuAction) {
+        // 12 项各自独立操作页（对照原版：每项都有单独的弹窗/页面）
+        switch action {
+        case .venue:
+            router.logoMenuOpen = false
+            router.showVenuePage = true
+            return
+        case .debugMode:
+            router.controlMode = .smart
+        default:
+            break
+        }
+        prompt = MenuPrompt(action: action)
+        router.logoMenuOpen = false
     }
 }
 
@@ -607,10 +728,10 @@ struct BottomBarView: View {
 
             Spacer(minLength: 2)
 
-            // 横向可滚动：屏幕较窄时 10 项不会挤压变形
+            // 横向可滚动：屏幕较窄时也不会挤压变形
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 2) {
-                    ForEach(BottomTab.allCases) { tab in
+                    ForEach(BottomTab.visibleCases) { tab in
                         BottomBarItem(tab: tab, selected: router.tab == tab)
                             .onTapGesture {
                                 router.tab = tab

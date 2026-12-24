@@ -70,9 +70,9 @@ struct LightingControlView: View {
     var body: some View {
         HStack(spacing: 0) {
 
-            // 左侧筛选面板
+            // 左侧筛选面板（收窄到刚好容纳「正在播放」）
             filterPanel
-                .frame(width: 148)
+                .frame(width: 86)
 
             // 右侧卡片网格
             mainPanel
@@ -106,7 +106,7 @@ struct LightingControlView: View {
         .background(Theme.panelDeep)
     }
 
-    /// 单个筛选项（对照截图：选中项青色 + 略亮的底）
+    /// 单个筛选项（选中项青色 + 略亮的底）
     private func filterRow(_ title: String, _ value: LightFilter) -> some View {
         Button {
             filter = value
@@ -115,21 +115,23 @@ struct LightingControlView: View {
                 ws.requestFollowSpot()
             }
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 3) {
                 Text(title)
-                    .font(.system(size: 15))
+                    .font(.system(size: 14))
                     .foregroundStyle(filter == value ? Theme.accent : Theme.text)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
 
                 if value == .followSpot && ws.followSpot {
                     Circle()
                         .fill(Color(hex: 0xFF4D4F))
-                        .frame(width: 6, height: 6)
+                        .frame(width: 5, height: 5)
                 }
 
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 10)
             .padding(.vertical, 12)
             .background(filter == value ? Color.white.opacity(0.06) : Color.clear)
             .contentShape(Rectangle())

@@ -57,6 +57,12 @@ enum BottomTab: Int, CaseIterable, Identifiable {
         default:          return nil
         }
     }
+
+    /// 底栏实际显示的项。
+    /// 音乐播放与视频播放按要求隐藏（case 与页面代码保留，随时可恢复）。
+    static var visibleCases: [BottomTab] {
+        allCases.filter { $0 != .music && $0 != .video }
+    }
 }
 
 /// 全局导航状态
@@ -70,6 +76,9 @@ final class AppRouter: ObservableObject {
 
     /// 左侧面板：true = 展开的 12 项菜单（点「全部」后）；false = 场地列表
     @Published var sideMenuExpanded = false
+
+    /// 点左上角 logo 弹出的下拉菜单（场地列表 + 12 项）
+    @Published var logoMenuOpen = false
 
     /// 左列表选中项名称（如「婚庆1」），右侧行卡片据此高亮
     @Published var selectedItemName: String?

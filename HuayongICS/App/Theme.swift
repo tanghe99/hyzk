@@ -26,7 +26,8 @@ enum Theme {
     // 尺寸
     static let topBarHeight: CGFloat = 56
     static let bottomBarHeight: CGFloat = 68
-    static let leftPanelWidth: CGFloat = 134
+    /// 左侧面板宽度：收窄到刚好容纳「正在播放」四个字
+    static let leftPanelWidth: CGFloat = 84
     static let corner: CGFloat = 12
 }
 
