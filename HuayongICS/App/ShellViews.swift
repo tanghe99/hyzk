@@ -767,7 +767,10 @@ struct BottomBarView: View {
                 value: Binding(
                     get: { Double(ws.dimmerPercent) },
                     set: { ws.setGlobalBrightness(percent: Int($0)) }
-                )
+                ),
+                maxValue: 100,
+                maxLabel: "拉满",
+                hint: "0% = 全黑，100% = 满亮度"
             )
         }
         .sheet(isPresented: $showSpeed) {
@@ -777,7 +780,10 @@ struct BottomBarView: View {
                 value: Binding(
                     get: { Double(ws.allSpeedPercent) },
                     set: { ws.setGlobalSpeed(percent: Int($0)) }
-                )
+                ),
+                maxValue: 200,
+                maxLabel: "2 倍速",
+                hint: "100% = 原速，200% = 2 倍速"
             )
         }
     }
@@ -790,6 +796,13 @@ struct GlobalSliderSheet: View {
     let title: String
     let subtitle: String
     @Binding var value: Double
+
+    /// 上限：亮度 100（%），速度 200（% = 2 倍速）
+    var maxValue: Double = 100
+    /// 「满值」按钮文案
+    var maxLabel: String = "拉满"
+    /// 副标题下方的说明
+    var hint: String? = nil
 
     var body: some View {
         VStack(spacing: 16) {
@@ -811,7 +824,7 @@ struct GlobalSliderSheet: View {
                 Image(systemName: "minus")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.textDim)
-                Slider(value: $value, in: 0...100, step: 1)
+                Slider(value: $value, in: 0...maxValue, step: 1)
                     .tint(Theme.accent)
                 Image(systemName: "plus")
                     .font(.system(size: 11))
@@ -819,13 +832,19 @@ struct GlobalSliderSheet: View {
             }
             .padding(.horizontal, 8)
 
+            if let hint {
+                Text(hint)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.textDim)
+            }
+
             HStack(spacing: 12) {
                 Button("归零") { value = 0 }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
                     .background(RoundedRectangle(cornerRadius: 7).fill(Theme.chip))
 
-                Button("拉满") { value = 100 }
+                Button(maxLabel) { value = maxValue }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
                     .background(RoundedRectangle(cornerRadius: 7).fill(Theme.chip))
@@ -843,7 +862,7 @@ struct GlobalSliderSheet: View {
             Spacer()
         }
         .padding(20)
-        .frame(width: 460, height: 260)
+        .frame(width: 460, height: 280)
         .background(Theme.panelDeep)
     }
 }

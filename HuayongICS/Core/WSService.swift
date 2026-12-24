@@ -46,10 +46,12 @@ final class WSService: NSObject, ObservableObject {
     /// 全局速度 0..255（底栏右侧，对应原版 Sed / solltype "G"）
     @Published var allSpeed: Int = 255
 
-    /// 全局亮度百分比
+    /// 全局亮度百分比（原版：sollTip = dimmer / 255）
     var dimmerPercent: Int { Int((Double(dimmer) / 255.0 * 100.0).rounded()) }
-    /// 全局速度百分比
-    var allSpeedPercent: Int { Int((Double(allSpeed) / 255.0 * 100.0).rounded()) }
+
+    /// 全局速度百分比（原版：sollTip = allspeed / 255 * 2，
+    /// 即 255 对应 2.0 倍速，127 对应 1.0 倍速 = 100%）
+    var allSpeedPercent: Int { Int((Double(allSpeed) / 255.0 * 200.0).rounded()) }
 
     // MARK: - 私有
 
@@ -227,9 +229,10 @@ final class WSService: NSObject, ObservableObject {
     }
 
     /// 全局速度（底栏右侧）
+    /// percent 0..200，100 = 原速（对应 val 127），200 = 2 倍速（val 255）
     func setGlobalSpeed(percent: Int) {
-        let p = Double(max(0, min(100, percent)))
-        let val = Int((255.0 * p / 100.0).rounded())
+        let p = Double(max(0, min(200, percent)))
+        let val = Int((p / 200.0 * 255.0).rounded())
         allSpeed = val
         send(["cmd": "playback", "act": -4, "val": val])
     }
