@@ -601,6 +601,7 @@ struct BottomBarView: View {
 
     var body: some View {
         HStack(spacing: 0) {
+            // 左：当前总亮度（点击归零）
             BrightnessItem(icon: "sun.min", value: Int(router.brightness))
                 .onTapGesture { router.brightness = 0 }
 
@@ -621,7 +622,8 @@ struct BottomBarView: View {
 
             Spacer(minLength: 2)
 
-            BrightnessItem(icon: "figure.run", value: 100)
+            // 右：跟随追光指示（对照截图的行走人形图标）
+            BrightnessItem(icon: "figure.walk", value: 100)
                 .onTapGesture { router.brightness = 100 }
         }
         .padding(.horizontal, 10)

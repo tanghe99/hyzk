@@ -64,7 +64,7 @@ final class AppRouter: ObservableObject {
     static let shared = AppRouter()
 
     @Published var tab: BottomTab = .lights
-    @Published var brightness: Double = 0
+    @Published var brightness: Double = 100
     @Published var controlMode: ControlMode = .smart
     @Published var modeMenuOpen = false
 
