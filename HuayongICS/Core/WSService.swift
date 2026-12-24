@@ -48,6 +48,14 @@ final class WSService: NSObject, ObservableObject {
     private var retryCount = 0
     private let queue = DispatchQueue(label: "ws.huayong")
 
+    /// 最近一次收到的二进制帧（卡片背景图）。
+    /// 原版协议：先发 `{cmd:"download",file:文件名,no:编号}` 请求，
+    /// 控制台回二进制帧 + `{cmd:"download",no:编号}` 文本帧（顺序不固定）。
+    private var pendingImageData: Data?
+
+    /// 已发出但尚未拿到图片的请求（no 队列），用于处理二进制先到的情况
+    private var pendingImageRequests: [Int] = []
+
     /// 连接失败后最多重试次数
     private let maxRetry = 3
 
@@ -182,6 +190,17 @@ final class WSService: NSObject, ObservableObject {
         send(["cmd": "playback", "act": 0, "val": val, "no": no])
     }
 
+    /// 设置播放速度（act:-8）。
+    /// 原版 SwitchSed：`sollValue = 255 * (100 * speed) / 400`，speed 取值 0..4。
+    /// 即 val = 63.75 × speed，speed=4 时 val=255（100%），speed=1 时 63.75。
+    /// 这里用 speedPercent（0..100，100% = speed 4.0 满速）换算：
+    ///   val = 255 × speedPercent / 100
+    func setSpeed(no: Int, percent: Int) {
+        let p = Double(max(0, min(100, percent)))
+        let val = 255.0 * p / 100.0
+        send(["cmd": "playback", "act": -8, "val": val, "no": no])
+    }
+
     /// 独显模式（act:-1 val:1）
     func soloDisplay(no: Int) {
         send(["cmd": "playback", "act": -1, "val": 1, "no": no])
@@ -224,9 +243,17 @@ final class WSService: NSObject, ObservableObject {
             switch result {
             case .success(let msg):
                 switch msg {
-                case .string(let text): self.handle(text)
+                case .string(let text):
+                    self.handle(text)
                 case .data(let data):
-                    if let text = String(data: data, encoding: .utf8) { self.handle(text) }
+                    // 控制台用二进制帧回传卡片背景图
+                    // 能解成 JSON 的就是文本消息，否则视为图片二进制
+                    if let text = String(data: data, encoding: .utf8),
+                       text.hasPrefix("{") {
+                        self.handle(text)
+                    } else {
+                        self.handleBinaryImage(data)
+                    }
                 @unknown default: break
                 }
                 self.receiveLoop()
@@ -252,13 +279,31 @@ final class WSService: NSObject, ObservableObject {
             // 灯光程序列表
             case "cues":
                 if let arr = obj["palyback"] as? [[String: Any]] {
-                    self.cues = arr.compactMap { CueItem(json: $0) }
+                    let fresh = arr.compactMap { CueItem(json: $0) }
+                    // 保留已下载过的图片，避免刷新时闪白
+                    var old: [Int: Data] = [:]
+                    for c in self.cues { if let d = c.imageData { old[c.no] = d } }
+                    self.cues = fresh.map { c in
+                        var x = c
+                        if let d = old[c.no] { x.imageData = d }
+                        return x
+                    }
+                    // 逐条拉取手写标注图（节流，避免一次性打爆连接）
+                    self.fetchCueImages()
                 }
 
             // 灯光控制页数据（无 opt 参数时为整表）
             case "cuesctrl":
                 if let arr = obj["palyback"] as? [[String: Any]] {
-                    self.cues = arr.compactMap { CueItem(json: $0) }
+                    let fresh = arr.compactMap { CueItem(json: $0) }
+                    var old: [Int: Data] = [:]
+                    for c in self.cues { if let d = c.imageData { old[c.no] = d } }
+                    self.cues = fresh.map { c in
+                        var x = c
+                        if let d = old[c.no] { x.imageData = d }
+                        return x
+                    }
+                    self.fetchCueImages()
                 } else if let arr = obj["playing"] as? [Int] {
                     self.playingScene = arr
                     for i in self.cues.indices {
@@ -279,15 +324,27 @@ final class WSService: NSObject, ObservableObject {
                     }
                 }
 
-            // 背景图下载完成
+            // 背景图下载完成。
+            // 原版流程：卡片 img 字段是文件名 → 图片加载失败触发请求
+            //   {cmd:"download",file:"xxx.png",no:编号}
+            // 控制台回：{cmd:"download",no:编号} 文本帧 + 紧随其后的二进制帧
             case "download":
-                if let no = obj["no"] as? Int,
-                   let idx = self.cues.firstIndex(where: { $0.no == no }) {
+                if let no = obj["no"] as? Int {
                     if obj["error"] != nil {
-                        self.cues[idx].imageBase64 = ""
-                    } else if let img = obj["img"] as? String {
-                        self.cues[idx].imageBase64 = img
+                        // 控制台取图失败
+                        self.pendingImageRequests.removeAll { $0 == no }
+                        if let idx = self.cues.firstIndex(where: { $0.no == no }) {
+                            self.cues[idx].imageData = nil
+                        }
+                    } else if let data = self.pendingImageData,
+                              let idx = self.cues.firstIndex(where: { $0.no == no }) {
+                        // 二进制先到、文本帧后到：这里认领
+                        self.cues[idx].imageData = data
+                        self.pendingImageData = nil
+                        self.pendingImageRequests.removeAll { $0 == no }
                     }
+                    // 否则：文本帧先到，二进制还没来 —— 保持 no 在待处理队列里，
+                    // 等 handleBinaryImage 收到二进制时再绑定（不能提前移除）
                 }
 
             // 持久化读回
@@ -301,6 +358,61 @@ final class WSService: NSObject, ObservableObject {
 
             default:
                 break
+            }
+        }
+    }
+
+    /// 逐条拉取卡片的背景图（调光台为每个程序画的手写标注图）。
+    ///
+    /// 原版流程（对照 3a3ad385 的 onImageError）：
+    ///   卡片 img 字段是文件名 → <img src=文件名> 加载失败 → onError
+    ///   → 发 {cmd:"download",file:文件名,no:编号}
+    ///   → 控制台回 {cmd:"download",no:编号} 文本帧 + 二进制帧
+    ///   → new Blob([data]) → ObjectURL → 赋给 cue.img
+    ///
+    /// 这里改为主动请求（不等 onError），并做节流避免一次性打爆连接。
+    private func fetchCueImages() {
+        // img 可能已是 URL（直接渲染），也可能是文件名（需要 download）
+        let missing = cues.filter {
+            !$0.imgFile.isEmpty && $0.imageData == nil && !$0.imgIsDirectURL
+        }
+        guard !missing.isEmpty else { return }
+
+        for (i, cue) in missing.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.12) { [weak self] in
+                guard let self, self.connected else { return }
+                self.pendingImageRequests.append(cue.no)
+                self.send(["cmd": "download", "file": cue.imgFile, "no": cue.no])
+            }
+        }
+    }
+
+    /// 手动补拉单张卡片图片（点刷新或图片缺失时）
+    func fetchImage(for no: Int) {
+        guard let cue = cues.first(where: { $0.no == no }),
+              cue.needsImageDownload else { return }
+        pendingImageRequests.append(no)
+        send(["cmd": "download", "file": cue.imgFile, "no": no])
+    }
+
+    /// 收到卡片背景图的二进制帧。
+    ///
+    /// 原版把二进制转成 Blob URL 存进 `wsimg`，随后的 `{cmd:"download",no}` 文本帧
+    /// 再取 `wsimg` 赋值给对应卡片。这里做双向兜底：
+    /// - 若队列里有等待中的请求，直接把图绑定到最早那个（处理二进制先到）
+    /// - 否则暂存，等 download 文本帧到达时再绑定
+    private func handleBinaryImage(_ data: Data) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+
+            if let no = self.pendingImageRequests.first,
+               let idx = self.cues.firstIndex(where: { $0.no == no }) {
+                self.cues[idx].imageData = data
+                self.pendingImageRequests.removeFirst()
+                self.pendingImageData = nil
+            } else {
+                // 没有待处理的请求：暂存，等 download 文本帧来认领
+                self.pendingImageData = data
             }
         }
     }
@@ -367,10 +479,28 @@ struct CueItem: Identifiable, Equatable {
 
     /// 推杆值 0..255（100% = 255）
     var push: Int
-    /// 播放速度
+    /// 播放速度（0..4，对应原版 speed 字段）
     var speed: Double
-    /// 卡片背景图（data URI 或纯 base64，原版 photo 上传的截图）
-    var imageBase64: String
+
+    /// 卡片背景图的来源标识（原版 `img` 字段）。
+    /// 通常是**文件名**（如 "1712.png"），加载失败后再发 download 命令取二进制；
+    /// 也可能是已可用的 URL（http/data/blob 前缀），此时直接渲染。
+    var imgFile: String
+    /// 已下载的图片二进制（收到二进制帧后填入）
+    var imageData: Data?
+
+    /// `img` 是否已是可直接使用的 URL
+    var imgIsDirectURL: Bool {
+        let lower = imgFile.lowercased()
+        return lower.hasPrefix("http://") || lower.hasPrefix("https://")
+            || lower.hasPrefix("data:") || lower.hasPrefix("blob:")
+    }
+
+    /// 是否需要向控制台请求图片二进制
+    var needsImageDownload: Bool {
+        !imgFile.isEmpty && !imgIsDirectURL && imageData == nil
+    }
+
     /// 是否被选中
     var selected: Bool
 
@@ -379,9 +509,14 @@ struct CueItem: Identifiable, Equatable {
     /// 是否已熄灭输出
     var isBlackout: Bool { running == 2 }
 
-    /// 亮度百分比（0..100）
+    /// 亮度百分比（0..100），原版：100 * push / 255
     var brightnessPercent: Int {
         Int((Double(push) / 255.0 * 100.0).rounded())
+    }
+
+    /// 速度百分比（0..100），原版：100 * speed / 4
+    var speedPercent: Int {
+        Int((speed / 4.0 * 100.0).rounded())
     }
 
     init(json: [String: Any]) {
@@ -394,7 +529,8 @@ struct CueItem: Identifiable, Equatable {
         if let s = json["speed"] as? Double { speed = s }
         else if let s = json["speed"] as? Int { speed = Double(s) }
         else { speed = 0 }
-        imageBase64 = json["img"] as? String ?? ""
+        imgFile = json["img"] as? String ?? ""
+        imageData = nil
         selected = json["selected"] as? Bool ?? false
     }
 
@@ -404,7 +540,8 @@ struct CueItem: Identifiable, Equatable {
         self.running = running
         self.push = push
         self.speed = speed
-        self.imageBase64 = ""
+        self.imgFile = ""
+        self.imageData = nil
         self.selected = false
     }
 }

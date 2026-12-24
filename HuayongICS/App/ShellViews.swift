@@ -722,32 +722,39 @@ struct BottomBarView: View {
 
     var body: some View {
         HStack(spacing: 0) {
+
             // 左：当前总亮度（点击归零）
-            BrightnessItem(icon: "sun.min", value: Int(router.brightness))
-                .onTapGesture { router.brightness = 0 }
+            Button {
+                router.brightness = 0
+            } label: {
+                BrightnessItem(icon: "sun.min", value: Int(router.brightness))
+            }
+            .buttonStyle(.plain)
 
-            Spacer(minLength: 2)
-
-            // 横向可滚动：屏幕较窄时也不会挤压变形
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 2) {
-                    ForEach(BottomTab.visibleCases) { tab in
+            // 中间 tab：平均分布（不用 ScrollView，避免手势被拦截）
+            HStack(spacing: 0) {
+                ForEach(BottomTab.visibleCases) { tab in
+                    Button {
+                        router.tab = tab
+                        router.showVenuePage = false
+                    } label: {
                         BottomBarItem(tab: tab, selected: router.tab == tab)
-                            .onTapGesture {
-                                router.tab = tab
-                                router.showVenuePage = false
-                            }
+                            .frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(.plain)
                 }
             }
+            .frame(maxWidth: .infinity)
 
-            Spacer(minLength: 2)
-
-            // 右：跟随追光指示（对照截图的行走人形图标）
-            BrightnessItem(icon: "figure.walk", value: 100)
-                .onTapGesture { router.brightness = 100 }
+            // 右：跟随追光（点击拉满）
+            Button {
+                router.brightness = 100
+            } label: {
+                BrightnessItem(icon: "figure.walk", value: 100)
+            }
+            .buttonStyle(.plain)
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 8)
         .background(Theme.bg)
     }
 }
@@ -757,19 +764,20 @@ struct BottomBarItem: View {
     let selected: Bool
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 3) {
             Image(systemName: tab.icon)
-                .font(.system(size: selected ? 24 : 22, weight: .regular))
+                .font(.system(size: selected ? 22 : 20, weight: .regular))
                 .foregroundStyle(selected ? Theme.accent : Theme.text.opacity(0.92))
-                .frame(height: 27)
+                .frame(height: 24)
 
             Text(tab.title)
-                .font(.system(size: 11))
+                .font(.system(size: 10.5))
                 .foregroundStyle(selected ? Theme.accent : Theme.text.opacity(0.92))
                 .lineLimit(1)
-                .fixedSize()
+                .minimumScaleFactor(0.75)
         }
-        .frame(minWidth: 52)
+        // 撑满可用宽度，实现平均分布
+        .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
     }
 }

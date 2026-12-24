@@ -94,6 +94,35 @@ final class AppState: ObservableObject {
         activeVenue = venues.first { $0.inUse }
     }
 
+    // MARK: 场地管理
+
+    /// 新建场地
+    func addVenue() {
+        let idx = venues.count + 1
+        venues.append(VenueInfo(name: "场地 \(idx)", ip: "192.168.1.88"))
+    }
+
+    /// 删除场地。若删的是当前使用中的场地，自动把 activeVenue 让给下一个。
+    func deleteVenue(_ v: VenueInfo) {
+        venues.removeAll { $0.id == v.id }
+
+        if activeVenue?.id == v.id {
+            if let next = venues.first(where: { $0.inUse }) ?? venues.first {
+                activeVenue = next
+            } else {
+                activeVenue = nil
+            }
+        }
+    }
+
+    /// 保存场地设置
+    func updateVenue(_ v: VenueInfo) {
+        if let i = venues.firstIndex(where: { $0.id == v.id }) {
+            venues[i] = v
+        }
+        if v.inUse { activeVenue = v }
+    }
+
     // MARK: 按类型取/存列表
 
     func items(for kind: ResourceKind) -> [ResourceItem] {

@@ -319,6 +319,7 @@ struct VenueManageView: View {
     @EnvironmentObject var router: AppRouter
     @EnvironmentObject var state: AppState
     @State private var editing: VenueInfo?
+    @State private var pendingDelete: VenueInfo?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -368,6 +369,21 @@ struct VenueManageView: View {
         .sheet(item: $editing) { v in
             VenueEditSheet(venue: v)
         }
+        // 删除确认
+        .alert("删除场地", isPresented: Binding(
+            get: { pendingDelete != nil },
+            set: { if !$0 { pendingDelete = nil } }
+        )) {
+            Button("取消", role: .cancel) { pendingDelete = nil }
+            Button("删除", role: .destructive) {
+                if let v = pendingDelete {
+                    state.deleteVenue(v)
+                }
+                pendingDelete = nil
+            }
+        } message: {
+            Text("确定要删除「\(pendingDelete?.name ?? "")」吗？此操作不可恢复。")
+        }
     }
 
     private func venueRow(_ v: VenueInfo) -> some View {
@@ -405,6 +421,16 @@ struct VenueManageView: View {
                 Image(systemName: "gearshape.fill")
                     .font(.system(size: 18))
                     .foregroundStyle(Theme.text.opacity(0.92))
+            }
+            .buttonStyle(.plain)
+
+            // 删除场地
+            Button {
+                pendingDelete = v
+            } label: {
+                Image(systemName: "trash.fill")
+                    .font(.system(size: 17))
+                    .foregroundStyle(Color(hex: 0xFF5A2B))
             }
             .buttonStyle(.plain)
         }

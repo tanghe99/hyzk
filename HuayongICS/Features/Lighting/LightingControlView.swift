@@ -38,6 +38,10 @@ struct LightingControlView: View {
     @State private var brightnessCue: CueItem?
     @State private var brightnessValue: Double = 100
 
+    /// 速度调节弹窗
+    @State private var speedCue: CueItem?
+    @State private var speedValue: Double = 100
+
     /// 连接设置弹窗
     @State private var showConnect = false
     @State private var hostInput = ""
@@ -85,6 +89,9 @@ struct LightingControlView: View {
         }
         .sheet(item: $brightnessCue) { cue in
             brightnessSheet(cue)
+        }
+        .sheet(item: $speedCue) { cue in
+            speedSheet(cue)
         }
         .sheet(isPresented: $showConnect) {
             connectSheet
@@ -214,9 +221,9 @@ struct LightingControlView: View {
     private func cueCard(_ cue: CueItem) -> some View {
         ZStack(alignment: .topLeading) {
 
-            // 背景：控制台截图缩略（原版 photo 上传），无图则纯黑
+            // 背景：调光台为每个程序画的手写标注图
             Group {
-                if let img = decodeImage(cue.imageBase64) {
+                if let data = cue.imageData, let img = decodeImage(data) {
                     #if os(iOS)
                     Image(uiImage: img)
                         .resizable()
@@ -226,6 +233,14 @@ struct LightingControlView: View {
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                     #endif
+                } else if cue.imgIsDirectURL, let url = URL(string: cue.imgFile) {
+                    AsyncImage(url: url) { phase in
+                        if let img = phase.image {
+                            img.resizable().aspectRatio(contentMode: .fill)
+                        } else {
+                            Color.black
+                        }
+                    }
                 } else {
                     Color.black
                 }
@@ -255,56 +270,71 @@ struct LightingControlView: View {
                 Spacer(minLength: 0)
 
                 // 播放按钮（居中）
-                HStack {
-                    Spacer()
-                    Button {
-                        ws.toggleCue(cue)
-                    } label: {
-                        ZStack {
-                            Circle()
-                                .fill(Color.white.opacity(0.20))
-                                .frame(width: 26, height: 26)
-                            Image(systemName: cue.isPlaying ? "pause.fill" : (cue.isBlackout ? "sun.min.fill" : "play.fill"))
-                                .font(.system(size: 11))
-                                .foregroundStyle(.white)
-                                .offset(x: cue.isPlaying ? 0 : 0.8)
-                        }
+                Button {
+                    ws.toggleCue(cue)
+                } label: {
+                    ZStack {
+                        Circle()
+                            .fill(Color.white.opacity(0.20))
+                            .frame(width: 28, height: 28)
+                        Image(systemName: cue.isPlaying ? "pause.fill" : (cue.isBlackout ? "sun.min.fill" : "play.fill"))
+                            .font(.system(size: 12))
+                            .foregroundStyle(.white)
+                            .offset(x: cue.isPlaying ? 0 : 1)
                     }
-                    .buttonStyle(.plain)
-                    Spacer()
                 }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity)
 
                 Spacer(minLength: 0)
 
-                // 底部三段：0% / 100% / 循环图标
+                // 底部三段功能入口（对照原版 PlayControlList / PlayParameterList）：
+                //   ☀ 亮度%  → 点击调亮度（SwitchBgt）
+                //   ☀ 速度%  → 点击调速度（SwitchSed）
+                //   ⟳ 重置   → 重置推杆（ResetRotation）
                 HStack(spacing: 0) {
 
-                    HStack(spacing: 1) {
-                        Image(systemName: "sun.min")
-                            .font(.system(size: 8))
-                        Text("0%")
-                            .font(.system(size: 9))
+                    Button {
+                        brightnessCue = cue
+                        brightnessValue = Double(cue.brightnessPercent)
+                    } label: {
+                        HStack(spacing: 1) {
+                            Image(systemName: "sun.min")
+                                .font(.system(size: 8))
+                            Text("\(cue.brightnessPercent)%")
+                                .font(.system(size: 9))
+                        }
+                        .foregroundStyle(.white.opacity(0.9))
+                        .contentShape(Rectangle())
                     }
-                    .foregroundStyle(.white.opacity(0.9))
-
-                    Spacer(minLength: 2)
-
-                    HStack(spacing: 1) {
-                        Image(systemName: "sun.max")
-                            .font(.system(size: 8))
-                        Text("\(cue.brightnessPercent)%")
-                            .font(.system(size: 9))
-                    }
-                    .foregroundStyle(.white.opacity(0.9))
+                    .buttonStyle(.plain)
 
                     Spacer(minLength: 2)
 
                     Button {
-                        ws.soloDisplay(no: cue.no)
+                        speedCue = cue
+                        speedValue = Double(cue.speedPercent)
+                    } label: {
+                        HStack(spacing: 1) {
+                            Image(systemName: "sun.max")
+                                .font(.system(size: 8))
+                            Text("\(cue.speedPercent)%")
+                                .font(.system(size: 9))
+                        }
+                        .foregroundStyle(.white.opacity(0.9))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
+                    Spacer(minLength: 2)
+
+                    Button {
+                        ws.resetFader(no: cue.no)
                     } label: {
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .font(.system(size: 11))
                             .foregroundStyle(Color(hex: 0xFF5A2B))
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
@@ -328,23 +358,7 @@ struct LightingControlView: View {
                         lineWidth: cue.isPlaying ? 1.4 : 0.7)
         )
         .contentShape(Rectangle())
-        // 长按 → 重命名 / 亮度
-        .onLongPressGesture(minimumDuration: 0.5) {
-            if selecting {
-                if selectedNos.contains(cue.no) { selectedNos.remove(cue.no) }
-                else { selectedNos.insert(cue.no) }
-            } else {
-                brightnessCue = cue
-                brightnessValue = Double(cue.brightnessPercent)
-            }
-        }
-        // 点卡片（非播放按钮区）→ 播放/停止
-        .onTapGesture {
-            if selecting {
-                if selectedNos.contains(cue.no) { selectedNos.remove(cue.no) }
-                else { selectedNos.insert(cue.no) }
-            }
-        }
+        // 长按 → 操作菜单（contextMenu 原生支持长按，不会拦截内部按钮点击）
         .contextMenu {
             Button("重命名") {
                 renamingCue = cue
@@ -353,6 +367,10 @@ struct LightingControlView: View {
             Button("亮度调节") {
                 brightnessCue = cue
                 brightnessValue = Double(cue.brightnessPercent)
+            }
+            Button("速度调节") {
+                speedCue = cue
+                speedValue = Double(cue.speedPercent)
             }
             Button("重置推杆") { ws.resetFader(no: cue.no) }
             Divider()
@@ -462,6 +480,48 @@ struct LightingControlView: View {
         .background(Theme.panelDeep)
     }
 
+    /// 速度调节
+    private func speedSheet(_ cue: CueItem) -> some View {
+        VStack(spacing: 14) {
+            Text("速度调节")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(Theme.text)
+                .padding(.top, 18)
+
+            Text("\(cue.name)  #\(cue.no)")
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.accent)
+
+            Text("\(Int(speedValue))%")
+                .font(.system(size: 26, weight: .light))
+                .foregroundStyle(Theme.text)
+
+            Slider(value: $speedValue, in: 0...100, step: 1)
+                .tint(Theme.accent)
+                .padding(.horizontal, 4)
+                .onChange(of: speedValue) { v in
+                    ws.setSpeed(no: cue.no, percent: Int(v))
+                }
+
+            Text("100% = 原速（控制台 speed 1.0）")
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.textDim)
+
+            Button("关闭") { speedCue = nil }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 9)
+                .background(RoundedRectangle(cornerRadius: 6).fill(Theme.chip))
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.text)
+                .font(.system(size: 14))
+
+            Spacer()
+        }
+        .padding(18)
+        .frame(width: 360, height: 280)
+        .background(Theme.panelDeep)
+    }
+
     /// 连接控制台
     private var connectSheet: some View {
         VStack(spacing: 16) {
@@ -530,20 +590,9 @@ struct LightingControlView: View {
         }
     }
 
-    /// 解码控制台下发的卡片背景图。
-    /// 原版格式：`data:image/jpeg;base64,/9j/4AAQ...`（带 data URI 前缀）
-    private func decodeImage(_ raw: String) -> PlatformImage? {
-        guard !raw.isEmpty else { return nil }
-
-        var base64 = raw
-        // 去掉 data URI 前缀
-        if let r = raw.range(of: "base64,") {
-            base64 = String(raw[r.upperBound...])
-        }
-
-        guard let data = Data(base64Encoded: base64,
-                              options: .ignoreUnknownCharacters) else { return nil }
-
+    /// 解码调光台下发的手写标注图（WebSocket 二进制帧）
+    private func decodeImage(_ data: Data) -> PlatformImage? {
+        guard !data.isEmpty else { return nil }
         #if os(iOS)
         return UIImage(data: data)
         #else
