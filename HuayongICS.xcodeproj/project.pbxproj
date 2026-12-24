@@ -22,6 +22,8 @@
 		A5FFA1E3FCF65D49596B7B0C /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 634CE3C214CB01AB16DF00AA /* TimelineView.swift */; };
 		DA4B381DD24C0DAAB1FA3E60 /* DeviceLibrary.json in Resources */ = {isa = PBXBuildFile; fileRef = A6B87FB8260804220B028053 /* DeviceLibrary.json */; };
 		2E2643DD317AC44BFC47D7A0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 377E6231352350A81C148235 /* Assets.xcassets */; };
+		D832B1B43EA70F0EBBBD67A5 /* WSService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3341032590C03D14E2DFF9AF /* WSService.swift */; };
+		925224D5766D8261DCBE57C6 /* LightingControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6365075BDA38D1633931EC1C /* LightingControlView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +44,8 @@
 		377E6231352350A81C148235 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D5625BF67A80203125720276 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D2A57DC1D883FD21FB995169 /* HuayongICS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HuayongICS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3341032590C03D14E2DFF9AF /* WSService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WSService.swift; sourceTree = "<group>"; };
+		6365075BDA38D1633931EC1C /* LightingControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingControlView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +78,7 @@
 				249547E94702AE370B916995 /* DeviceLibraryLoader.swift */,
 				424261C09CCA99AA5F797887 /* Models.swift */,
 				E25707C98169730FBC360B4A /* UDPService.swift */,
+				3341032590C03D14E2DFF9AF /* WSService.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -117,6 +122,7 @@
 				CA58F90907C7F84BF00F642B /* Resource */,
 				3F7528004F5E480104EA9347 /* Settings */,
 				2933E2766DE9B33B91EAD43D /* Timeline */,
+				6FF369586585FFAA683862D2 /* Lighting */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -156,6 +162,14 @@
 				268463DFD9156EE248669DB3 /* HuayongICS */,
 				4BF515FE17C78D72D91CC50E /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		6FF369586585FFAA683862D2 /* Lighting */ = {
+			isa = PBXGroup;
+			children = (
+				6365075BDA38D1633931EC1C /* LightingControlView.swift */,
+			);
+			path = Lighting;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -243,6 +257,8 @@
 				00862407F33320D936B15CCE /* ResourceListView.swift in Sources */,
 				30307BA84F0EB615C6EB4213 /* OtherPages.swift in Sources */,
 				A5FFA1E3FCF65D49596B7B0C /* TimelineView.swift in Sources */,
+				D832B1B43EA70F0EBBBD67A5 /* WSService.swift in Sources */,
+				925224D5766D8261DCBE57C6 /* LightingControlView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

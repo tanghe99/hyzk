@@ -40,39 +40,48 @@ struct MainShell: View {
 
 struct TopBarView: View {
     @EnvironmentObject var router: AppRouter
+    @EnvironmentObject var state: AppState
     @StateObject private var clock = ClockTicker()
+    @ObservedObject private var ws = WSService.shared
 
     var body: some View {
-        ZStack {
-            // 居中标题（场地管理页显示「场地管理」）
-            Text(router.showVenuePage ? "场地管理" : "华用智控系统")
-                .font(.system(size: 20))
+        HStack(spacing: 10) {
+
+            // 左：品牌 logo + 系统名
+            BrandLogo()
+                .frame(width: 42, height: 36)
+
+            Text("华用智控系统")
+                .font(.system(size: 18))
                 .foregroundStyle(Theme.text)
 
-            HStack(spacing: 10) {
-                BrandLogo()
-                    .frame(width: 42, height: 36)
+            Spacer(minLength: 8)
 
-                if router.showVenuePage {
-                    Text("华用智控系统")
-                        .font(.system(size: 18))
-                        .foregroundStyle(Theme.text)
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(clock.dateText)
-                        .font(.system(size: 18))
-                        .foregroundStyle(Theme.text)
-                    Text(clock.timeText)
-                        .font(.system(size: 16))
-                        .foregroundStyle(Theme.text.opacity(0.9))
-                }
-                .monospacedDigit()
-
-                ModeButton()
+            // 中：当前场地名
+            if router.showVenuePage {
+                Text("场地管理")
+                    .font(.system(size: 18))
+                    .foregroundStyle(Theme.text)
+            } else {
+                Text(state.activeVenue?.name ?? "未选择场地")
+                    .font(.system(size: 18))
+                    .foregroundStyle(Theme.text)
             }
+
+            Spacer(minLength: 8)
+
+            // 右：日期时间 + 控制台 IP（两行）
+            VStack(alignment: .trailing, spacing: 1) {
+                Text("\(clock.dateText) \(clock.timeText)")
+                    .font(.system(size: 17))
+                    .foregroundStyle(Theme.text)
+                Text(ws.connected ? ws.currentHost : (state.activeVenue?.ip ?? "—"))
+                    .font(.system(size: 14))
+                    .foregroundStyle(ws.connected ? Color(hex: 0x17DDA2) : Theme.text.opacity(0.85))
+            }
+            .monospacedDigit()
+
+            ModeButton()
         }
         .padding(.horizontal, 12)
         .padding(.top, 4)

@@ -55,7 +55,7 @@ struct TabContentArea: View {
         case .electrical:
             ElectricalControlView()
         case .lights:
-            ResourceListView(kind: .light)
+            LightingControlView()
         case .lightShow:
             ResourceListView(kind: .lightShow)
         case .music:
