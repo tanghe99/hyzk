@@ -68,8 +68,10 @@ struct LightingControlView: View {
         GridItem(.flexible(), spacing: 8),
     ]
 
-    /// 卡片高度（正方形：与 5 列下的实际宽度匹配，约 137pt）
-    private var cardHeight: CGFloat { 128 }
+    /// 卡片高度。
+    /// 横屏内容区约 269pt，100pt + 8pt 间距 → 一屏可见约 2.5 行（与原版一致）。
+    /// 宽度由 5 列均分决定（约 139pt），图片按 .fit 完整显示。
+    private var cardHeight: CGFloat { 100 }
 
     // MARK: - Body
 
