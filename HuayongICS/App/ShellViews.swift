@@ -35,9 +35,10 @@ struct MainShell: View {
             BottomBarView()
                 .frame(height: Theme.bottomBarHeight)
         }
-        // 左右各向外拓展 ≈4mm（22pt）：把内容推进原本的黑色安全区，
-        // 更好利用横屏空间；黑底铺满整屏（含灵动岛），岛区保持纯黑。
-        .padding(.horizontal, -Theme.sideExpand)
+        // 左右向外拓展：左 18pt（右侧 4mm=24pt 减 1mm）、右 24pt（4mm），
+        // 把内容推进原本的黑色安全区；黑底铺满整屏（含灵动岛），岛区保持纯黑。
+        .padding(.leading, -Theme.sideExpandLeft)
+        .padding(.trailing, -Theme.sideExpand)
         .background(Color.black.ignoresSafeArea())
         // logo 下拉菜单：贴在顶栏 logo 下方
         .overlay(alignment: .topLeading) {
@@ -120,7 +121,10 @@ struct TopBarView: View {
 
             ModeButton()
         }
-        .padding(.horizontal, 12)
+        // 右侧内边距与底栏一致（Theme.barHorizontal），保证右上「智控模式」按钮
+        // 的右边缘与底栏右端对齐；左侧保持 12pt
+        .padding(.leading, 12)
+        .padding(.trailing, Theme.barHorizontal)
         .padding(.top, 4)
         .background(Theme.bg)
     }

@@ -33,6 +33,11 @@ enum Theme {
     /// iPhone Air 横屏：显示 1260×2736 px @3x → 420pt 宽，对应物理宽度约 69.6mm，
     /// 1mm ≈ 6.03pt → 4mm ≈ 24pt。用负 padding 把内容推进原本的黑色安全区。
     static let sideExpand: CGFloat = 24
+    /// 左侧外拓量 = 右侧 - 1mm（≈6pt），即 24 - 6 = 18pt。
+    /// 左侧挨着灵动岛，留出 1mm 余量避免顶到岛。
+    static let sideExpandLeft: CGFloat = 18
+    /// 顶栏 / 底栏横向内边距（两者一致，保证顶栏右上按钮与底栏右端对齐）
+    static let barHorizontal: CGFloat = 8
 }
 
 extension Color {
