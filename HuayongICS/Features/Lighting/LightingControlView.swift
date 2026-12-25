@@ -571,15 +571,38 @@ struct LightingControlView: View {
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.textDim.opacity(0.8))
 
+            // 连接状态反馈（连接中 / 已连接 / 失败）
+            if ws.connecting {
+                HStack(spacing: 8) {
+                    ProgressView().scaleEffect(0.8)
+                    Text("正在连接控制台…")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.accent)
+                }
+            } else if ws.connected {
+                Text("✓ 已连接到 \(ws.currentHost)")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Color(hex: 0x17DDA2))
+            } else if !ws.lastError.isEmpty {
+                Text("连接失败：\(ws.lastError)")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Color(hex: 0xFF4D4F))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+            }
+
             HStack(spacing: 12) {
                 Button("取消") { showConnect = false }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
                     .background(RoundedRectangle(cornerRadius: 6).fill(Theme.chip))
 
-                Button("连接") {
+                Button(ws.connected ? "重新连接" : "连接") {
                     ws.connect(host: hostInput.trimmingCharacters(in: .whitespaces))
-                    showConnect = false
+                    // 保留弹窗以便显示连接中状态；连接成功后自动关闭
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        if ws.connected { showConnect = false }
+                    }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 9)
@@ -592,7 +615,7 @@ struct LightingControlView: View {
             Spacer()
         }
         .padding(18)
-        .frame(width: 400, height: 260)
+        .frame(width: 400, height: 300)
         .background(Theme.panelDeep)
     }
 

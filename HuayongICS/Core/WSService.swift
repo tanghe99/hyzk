@@ -24,7 +24,11 @@ final class WSService: NSObject, ObservableObject {
     // MARK: - 状态
 
     @Published private(set) var connected = false
+    /// 正在连接中（task 已 resume，但 didOpen 尚未回调）
+    @Published private(set) var connecting = false
     @Published private(set) var currentHost: String = ""
+    /// 最近一次连接失败的错误信息（展示在连接弹窗）
+    @Published private(set) var lastError: String = ""
 
     /// 灯光程序列表（cmd:"cues" 的 palyback 数组）
     @Published var cues: [CueItem] = []
@@ -86,6 +90,9 @@ final class WSService: NSObject, ObservableObject {
     // MARK: - 连接管理
 
     /// 连接控制台。默认端口 25663。
+    /// 注意：真正的连接建立在 `didOpen` 回调之后。
+    /// 这里只创建 task 并 resume，不提前置 connected=true、不发命令，
+    /// 避免「连接失败但界面显示已连接」或「在连接真正建立前发命令被丢弃」。
     func connect(host: String, port: Int = 25663) {
         guard !host.isEmpty else { return }
         let urlStr = "ws://\(host):\(port)"
@@ -94,20 +101,29 @@ final class WSService: NSObject, ObservableObject {
         disconnect(silently: true)
         currentHost = host
         retryCount = 0
+        // 置为「连接中」（区别于已连接/未连接）
+        connecting = true
+        lastError = ""
 
         let t = session.webSocketTask(with: url)
         task = t
         t.resume()
-        connected = true
-        receiveLoop()
-        sendAlive()
-        requestCueList()
+        // 连接超时保护：8 秒内 didOpen 未回调则视为失败（IP 可达但端口未开/被防火墙挡）
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+            guard let self, self.connecting, !self.connected else { return }
+            self.lastError = "连接超时（\(host):\(port) 无响应）"
+            self.connecting = false
+            self.connected = false
+            self.task = nil
+        }
+        // 不在 connect 里启动 receiveLoop / 发送命令 —— 统一在 didOpen 里做
     }
 
     func disconnect(silently: Bool = false) {
         task?.cancel(with: .goingAway, reason: nil)
         task = nil
         connected = false
+        connecting = false
         if !silently {
             currentHost = ""
             cues = []
@@ -390,13 +406,18 @@ final class WSService: NSObject, ObservableObject {
                 self.receiveLoop()
             case .failure(let err):
                 print("[WS] receive error:", err.localizedDescription)
+                // 记录错误信息，方便在连接弹窗里展示（主动取消不算错误）
+                if let urlErr = err as? URLError, urlErr.code == .cancelled {
+                    // 主动取消，不记录
+                } else {
+                    lastError = err.localizedDescription
+                }
                 self.markDisconnected()
             }
         }
     }
 
     private func handle(_ text: String) {
-        lastMessage = text
         guard let data = text.data(using: .utf8),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let cmd = obj["cmd"] as? String else { return }
@@ -407,6 +428,7 @@ final class WSService: NSObject, ObservableObject {
         // 这里只做轻量分支判断，重的数组构建放后台，仅 @Published 赋值切主线程。
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
+            self.lastMessage = text
             switch cmd {
 
             // 灯光程序列表
@@ -586,6 +608,7 @@ final class WSService: NSObject, ObservableObject {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.connected = false
+            self.connecting = false
             self.task = nil
             // 自动重连
             if self.retryCount < self.maxRetry, !self.currentHost.isEmpty {
@@ -606,14 +629,19 @@ extension WSService: URLSessionWebSocketDelegate {
                     webSocketTask: URLSessionWebSocketTask,
                     didOpenWithProtocol protocol: String?) {
         DispatchQueue.main.async { [weak self] in
-            self?.connected = true
-            self?.retryCount = 0
+            guard let self else { return }
+            self.connected = true
+            self.connecting = false
+            self.retryCount = 0
+            self.lastError = ""
+            // 连接真正建立后才启动接收循环 + 拉数据（原版在 onOpen 后 send cues）
+            self.receiveLoop()
+            self.sendAlive()
+            self.requestCueList()
+            self.requestPlayingScene()
+            self.requestFollowSpot()
+            self.requestHideDisplay()
         }
-        // 连接建立后拉取数据
-        requestCueList()
-        requestPlayingScene()
-        requestFollowSpot()
-        requestHideDisplay()
     }
 
     func urlSession(_ session: URLSession,
@@ -621,6 +649,30 @@ extension WSService: URLSessionWebSocketDelegate {
                     didCloseWith closeCode: URLSessionWebSocketTask.CloseCode,
                     reason: Data?) {
         markDisconnected()
+    }
+
+    /// 连接建立失败（主机不通 / 端口拒绝 / 超时）。
+    /// 原版 WebView + JS 场景不会触发这里，但 iOS URLSession 会，
+    /// 缺这个回调会导致「连接中」永远卡住。
+    func urlSession(_ session: URLSession,
+                    webSocketTask: URLSessionWebSocketTask,
+                    didFailWithError error: Error) {
+        let desc = error.localizedDescription
+        print("[WS] connect failed:", desc)
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.connected = false
+            self.connecting = false
+            self.lastError = desc
+            // 连接失败也尝试自动重连（主机可能稍后才上线）
+            if self.retryCount < self.maxRetry, !self.currentHost.isEmpty {
+                self.retryCount += 1
+                let host = self.currentHost
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+                    self?.connect(host: host)
+                }
+            }
+        }
     }
 }
 
