@@ -146,8 +146,55 @@ enum MenuAction: Equatable, CaseIterable {
     }
 }
 
-// MARK: - 智控模式（顶栏下拉）
+// MARK: - 手动追光（对应原版 followspot 组件）
 
+/// 单条追光配置（原版 followSpot 的 data 数组元素）
+/// 字段对照原版：name / startingpoint / endpoint / SliderValue / rise / end / id
+struct FollowSpotItem: Codable, Identifiable, Equatable {
+    var id: Int
+    var name: String
+    /// 起点场景编号
+    var startingpoint: String
+    /// 终点场景编号
+    var endpoint: String
+    /// 滑块值 0..100（原版 SliderValue）
+    var sliderValue: Int
+    /// 起点是否开启（rise=true → 起点灯亮 val:255）
+    var rise: Bool
+    /// 终点是否开启（end=true → 终点灯亮 val:255）
+    var end: Bool
+
+    init(id: Int = 0, name: String = "", startingpoint: String = "",
+         endpoint: String = "", sliderValue: Int = 0, rise: Bool = false, end: Bool = false) {
+        self.id = id
+        self.name = name
+        self.startingpoint = startingpoint
+        self.endpoint = endpoint
+        self.sliderValue = sliderValue
+        self.rise = rise
+        self.end = end
+    }
+
+    /// 对照原版字段名（SliderValue 大写 S）
+    enum CodingKeys: String, CodingKey {
+        case id, name, startingpoint, endpoint
+        case sliderValue = "SliderValue"
+        case rise, end
+    }
+}
+
+/// 追光集合（原版 webdata/followSpot 的完整 data：{RecordID, data:[...]}）
+struct FollowSpotData: Codable, Equatable {
+    var recordID: Int
+    var data: [FollowSpotItem]
+
+    init(recordID: Int = 0, data: [FollowSpotItem] = []) {
+        self.recordID = recordID
+        self.data = data
+    }
+}
+
+// MARK: - 智控模式（顶栏下拉）
 enum ControlMode: String, CaseIterable, Identifiable {
     case smart   = "智控模式"
     case console = "控台模式"

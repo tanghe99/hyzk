@@ -42,6 +42,10 @@ struct LightingControlView: View {
     @State private var speedCue: CueItem?
     @State private var speedValue: Double = 100
 
+    /// 亮度/速度防抖发送任务（拖动时只更新本地，停顿 250ms 后才真正下发）
+    @State private var brightnessSendTask: Task<Void, Never>?
+    @State private var speedSendTask: Task<Void, Never>?
+
     /// 连接设置弹窗
     @State private var showConnect = false
     @State private var hostInput = ""
@@ -122,7 +126,7 @@ struct LightingControlView: View {
         Button {
             filter = value
             if value == .followSpot {
-                ws.setFollowSpot(!ws.followSpot)
+                // 原版：进入追光管理界面时拉取配置
                 ws.requestFollowSpot()
             }
         } label: {
@@ -155,7 +159,10 @@ struct LightingControlView: View {
     private var mainPanel: some View {
         ZStack(alignment: .topTrailing) {
 
-            if visibleCues.isEmpty {
+            if filter == .followSpot {
+                // 手动追光完整面板（对照原版 followspot 组件）
+                FollowSpotPanel()
+            } else if visibleCues.isEmpty {
                 VStack(spacing: 10) {
                     Image(systemName: ws.connected ? "lightbulb.slash" : "wifi.slash")
                         .font(.system(size: 34))
@@ -334,7 +341,7 @@ struct LightingControlView: View {
                     Spacer(minLength: 2)
 
                     Button {
-                        ws.resetFader(no: cue.no)
+                        ws.resetFader(no: cue.no, running: cue.running)
                     } label: {
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .font(.system(size: 12))
@@ -377,7 +384,7 @@ struct LightingControlView: View {
                 speedCue = cue
                 speedValue = Double(cue.speedPercent)
             }
-            Button("重置推杆") { ws.resetFader(no: cue.no) }
+            Button("重置推杆") { ws.resetFader(no: cue.no, running: cue.running) }
             Divider()
             Button("独显") { ws.soloDisplay(no: cue.no) }
             Button("停止", role: .destructive) { ws.stop(no: cue.no) }
@@ -455,9 +462,10 @@ struct LightingControlView: View {
             Slider(value: $brightnessValue, in: 0...100, step: 1)
                 .tint(Theme.accent)
                 .padding(.horizontal, 4)
+                // 防抖下发：拖动过程中不立即发送，停止 250ms 后才下发，
+                // 避免频繁发送命令导致 WS 拥塞、弹窗关闭按钮点击不灵敏
                 .onChange(of: brightnessValue) { v in
-                    // 实时下发（val = 255 * push / 100）
-                    ws.setBrightness(no: cue.no, percent: Int(v))
+                    sendBrightnessDebounced(cue: cue, value: Int(v))
                 }
 
             HStack(spacing: 12) {
@@ -465,14 +473,16 @@ struct LightingControlView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
                     .background(RoundedRectangle(cornerRadius: 6).fill(Theme.chip))
+                    .contentShape(Rectangle())
 
                 Button("重置推杆") {
-                    ws.resetFader(no: cue.no)
+                    ws.resetFader(no: cue.no, running: cue.running)
                     brightnessValue = 0
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 9)
                 .background(RoundedRectangle(cornerRadius: 6).fill(Theme.chip))
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .foregroundStyle(Theme.text)
@@ -504,8 +514,9 @@ struct LightingControlView: View {
             Slider(value: $speedValue, in: 0...100, step: 1)
                 .tint(Theme.accent)
                 .padding(.horizontal, 4)
+                // 防抖下发：停止 250ms 后才发送，避免弹窗关闭不灵敏
                 .onChange(of: speedValue) { v in
-                    ws.setSpeed(no: cue.no, percent: Int(v))
+                    sendSpeedDebounced(cue: cue, value: Int(v))
                 }
 
             Text("100% = 原速（控制台 speed 1.0）")
@@ -516,6 +527,7 @@ struct LightingControlView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 9)
                 .background(RoundedRectangle(cornerRadius: 6).fill(Theme.chip))
+                .contentShape(Rectangle())
                 .buttonStyle(.plain)
                 .foregroundStyle(Theme.text)
                 .font(.system(size: 14))
@@ -586,6 +598,26 @@ struct LightingControlView: View {
 
     // MARK: - 逻辑
 
+    /// 防抖发送亮度：拖动停止 250ms 后才真正下发，避免 WS 拥塞
+    private func sendBrightnessDebounced(cue: CueItem, value: Int) {
+        brightnessSendTask?.cancel()
+        brightnessSendTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            guard !Task.isCancelled else { return }
+            ws.setBrightness(no: cue.no, percent: value)
+        }
+    }
+
+    /// 防抖发送速度：拖动停止 250ms 后才真正下发，避免 WS 拥塞
+    private func sendSpeedDebounced(cue: CueItem, value: Int) {
+        speedSendTask?.cancel()
+        speedSendTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            guard !Task.isCancelled else { return }
+            ws.setSpeed(no: cue.no, percent: value)
+        }
+    }
+
     private func onAppear() {
         // 自动连接当前场地
         if !ws.connected {
@@ -618,4 +650,290 @@ enum LightFilter: String, CaseIterable {
     case all        = "全部"
     case playing    = "正在播放"
     case followSpot = "手动追光"
+}
+
+// MARK: - 手动追光面板（对照原版 followspot 组件）
+
+/// 手动追光管理：每条追光 = 起点/终点场景 + 滑块调终点亮度 + 起止开关。
+/// 原版协议（对照 3a3ad385 的 followspot）：
+///  - 添加/修改/删除 → webdata/write followSpot = JSON.stringify({RecordID,data:[...]})
+///  - 起点开关      → playback act:0 val:255/0 no:startingpoint
+///  - 终点开关      → playback act:0 val:255/0 no:endpoint
+///  - 滑块调亮度    → playback act:0 val:SliderValue/100*255 no:endpoint
+struct FollowSpotPanel: View {
+    @ObservedObject private var ws = WSService.shared
+
+    /// 编辑弹窗（添加/修改）
+    @State private var editingItem: FollowSpotItem?
+    @State private var showEdit = false
+    @State private var editName = ""
+    @State private var editStart = ""
+    @State private var editEnd = ""
+
+    /// 删除确认
+    @State private var deletingItem: FollowSpotItem?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // 顶部：标题 + 添加按钮
+            HStack {
+                Text("手动追光")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(Theme.text)
+                Spacer()
+                Button {
+                    editingItem = FollowSpotItem()
+                    showEdit = true
+                    editName = ""
+                    editStart = ""
+                    editEnd = ""
+                } label: {
+                    Label("添加追光", systemImage: "plus")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(RoundedRectangle(cornerRadius: 7).fill(Theme.accent))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+
+            Divider().background(Color.white.opacity(0.08))
+
+            if ws.followSpotData.data.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: "scope")
+                        .font(.system(size: 34))
+                        .foregroundStyle(Theme.textDim)
+                    Text("暂无追光，点击右上角「添加追光」创建")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.textDim)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 10) {
+                        ForEach(ws.followSpotData.data) { item in
+                            FollowSpotRow(item: item) {
+                                // 编辑：把该追光填入编辑弹窗
+                                editingItem = item
+                                showEdit = true
+                                editName = item.name
+                                editStart = item.startingpoint
+                                editEnd = item.endpoint
+                            }
+                        }
+                    }
+                    .padding(14)
+                }
+            }
+        }
+        .sheet(isPresented: $showEdit) {
+            followSpotEditSheet
+        }
+        .sheet(item: $deletingItem) { item in
+            deleteFollowSpotSheet(item)
+        }
+    }
+
+    // MARK: - 单行追光
+
+    private struct FollowSpotRow: View {
+        @ObservedObject private var ws = WSService.shared
+        let item: FollowSpotItem
+        var onEdit: () -> Void = {}
+
+        @State private var sliderVal: Double = 0
+
+        var body: some View {
+            VStack(spacing: 8) {
+                HStack {
+                    // 名称
+                    Text(item.name.isEmpty ? "未命名追光" : item.name)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(1)
+                    Spacer()
+                    // 编辑 / 删除
+                    Button(action: onEdit) {
+                        Image(systemName: "pencil")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.textDim)
+                    }
+                    .buttonStyle(.plain)
+                    Button {
+                        ws.deleteFollowSpot(id: item.id)
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Color(hex: 0xFF4D4F))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // 起点 / 终点 场景编号 + 开关
+                HStack(spacing: 12) {
+                    followSpotToggle(
+                        label: "起点 #\(item.startingpoint)",
+                        isOn: item.rise,
+                        color: Color(hex: 0x17DDA2)
+                    ) {
+                        ws.toggleFollowSpotRise(item)
+                    }
+                    followSpotToggle(
+                        label: "终点 #\(item.endpoint)",
+                        isOn: item.end,
+                        color: Theme.accent
+                    ) {
+                        ws.toggleFollowSpotEnd(item)
+                    }
+                    Spacer()
+                }
+
+                // 滑块：调终点亮度
+                HStack(spacing: 8) {
+                    Image(systemName: "sun.min")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.textDim)
+                    Slider(value: Binding(
+                        get: { Double(item.sliderValue) },
+                        set: { v in
+                            sliderVal = v
+                            ws.setFollowSpotSlider(item, value: Int(v))
+                        }
+                    ), in: 0...100, step: 1)
+                    .tint(Theme.accent)
+                    Text("\(item.sliderValue)%")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.textDim)
+                        .frame(width: 34, alignment: .trailing)
+                }
+            }
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 9).fill(Theme.panel))
+        }
+
+        private func followSpotToggle(label: String, isOn: Bool, color: Color,
+                                      action: @escaping () -> Void) -> some View {
+            Button(action: action) {
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(isOn ? color : Color.white.opacity(0.18))
+                        .frame(width: 8, height: 8)
+                    Text(label)
+                        .font(.system(size: 12))
+                        .foregroundStyle(isOn ? color : Theme.textDim)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(RoundedRectangle(cornerRadius: 6).fill(isOn ? color.opacity(0.15) : Theme.chip))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: - 编辑弹窗（添加 / 修改）
+
+    private var followSpotEditSheet: some View {
+        VStack(spacing: 14) {
+            Text((editingItem?.id ?? 0) == 0 ? "添加追光" : "修改追光")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(Theme.text)
+                .padding(.top, 18)
+
+            TextField("追光名称", text: $editName)
+                .textFieldStyle(.roundedBorder)
+                .padding(.horizontal, 2)
+
+            HStack(spacing: 8) {
+                Text("起点场景：")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.textDim)
+                TextField("如 1", text: $editStart)
+                    .textFieldStyle(.roundedBorder)
+                    #if os(iOS)
+                    .keyboardType(.numberPad)
+                    #endif
+                Text("终点场景：")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.textDim)
+                TextField("如 2", text: $editEnd)
+                    .textFieldStyle(.roundedBorder)
+                    #if os(iOS)
+                    .keyboardType(.numberPad)
+                    #endif
+            }
+
+            HStack(spacing: 12) {
+                Button("取消") { showEdit = false }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Theme.chip))
+                Button("确定") {
+                    let item = FollowSpotItem(
+                        id: editingItem?.id ?? 0,
+                        name: editName,
+                        startingpoint: editStart,
+                        endpoint: editEnd,
+                        sliderValue: editingItem?.sliderValue ?? 0,
+                        rise: editingItem?.rise ?? false,
+                        end: editingItem?.end ?? false
+                    )
+                    if (editingItem?.id ?? 0) == 0 {
+                        ws.addFollowSpot(item)
+                    } else {
+                        ws.updateFollowSpot(item)
+                    }
+                    showEdit = false
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 9)
+                .background(RoundedRectangle(cornerRadius: 6).fill(Theme.accent))
+                .foregroundStyle(.black)
+            }
+            .buttonStyle(.plain)
+            .font(.system(size: 14))
+
+            Spacer()
+        }
+        .padding(18)
+        .frame(width: 420, height: 250)
+        .background(Theme.panelDeep)
+    }
+
+    // MARK: - 删除确认
+
+    private func deleteFollowSpotSheet(_ item: FollowSpotItem) -> some View {
+        VStack(spacing: 16) {
+            Text("删除追光")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(Theme.text)
+                .padding(.top, 18)
+            Text("确定删除「\(item.name.isEmpty ? "未命名追光" : item.name)」吗？")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+            HStack(spacing: 12) {
+                Button("取消") { deletingItem = nil }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Theme.chip))
+                Button("删除", role: .destructive) {
+                    ws.deleteFollowSpot(id: item.id)
+                    deletingItem = nil
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 9)
+                .background(RoundedRectangle(cornerRadius: 6).fill(Color(hex: 0xFF4D4F)))
+                .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+            .font(.system(size: 14))
+            Spacer()
+        }
+        .padding(18)
+        .frame(width: 360, height: 220)
+        .background(Theme.panelDeep)
+    }
 }

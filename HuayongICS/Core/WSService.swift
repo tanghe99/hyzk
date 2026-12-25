@@ -32,8 +32,13 @@ final class WSService: NSObject, ObservableObject {
     /// 正在播放的场景编号（cuesctrl/getplayscene）
     @Published var playingScene: [Int] = []
 
-    /// 手动追光开关（webdata/followSpot）
-    @Published var followSpot: Bool = false
+    /// 手动追光配置（webdata/followSpot）。
+    /// 原版 data 是 JSON 字符串 `{RecordID:0, data:[{id,name,startingpoint,endpoint,SliderValue,rise,end}]}`。
+    /// 旧版误当作 Bool，现按完整追光数据模型解析。
+    @Published var followSpotData: FollowSpotData = FollowSpotData()
+
+    /// 手动追光是否开启（原版 ChasingLightState.flag，任一追光项存在即视为开启）
+    var followSpot: Bool { !followSpotData.data.isEmpty }
 
     /// 隐藏显示（webdata/HideDisplayData）
     @Published var hideDisplay: Bool = false
@@ -242,11 +247,31 @@ final class WSService: NSObject, ObservableObject {
         send(["cmd": "playback", "act": -1, "val": 1, "no": no])
     }
 
-    /// 重置推杆（原版 ResetRotation：act:-2 → act:0）
-    func resetFader(no: Int) {
-        send(["cmd": "playback", "act": -2, "val": 0, "no": no])
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-            self?.send(["cmd": "playback", "act": 0, "val": 0, "no": no])
+    /// 重置推杆（对照原版 ResetRotation 完整逻辑）：
+    /// - 空闲（running==0）：act:-2 → 50ms 后 act:0,val:0（push=0）→ 100ms 后 act:-8,val:63.75（speed=1.0）
+    /// - 播放中（running>=1）：50ms 后 act:0,val:255（push=1）→ 100ms 后 act:-8,val:63.75（speed=1.0）
+    func resetFader(no: Int, running: Int = 0) {
+        if running == 0 {
+            send(["cmd": "playback", "act": -2, "val": 0, "no": no])
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                self?.send(["cmd": "playback", "act": 0, "val": 0, "no": no])
+                if let idx = self?.cues.firstIndex(where: { $0.no == no }) {
+                    self?.cues[idx].push = 0
+                }
+            }
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                self?.send(["cmd": "playback", "act": 0, "val": 255, "no": no])
+                if let idx = self?.cues.firstIndex(where: { $0.no == no }) {
+                    self?.cues[idx].push = 255
+                }
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            self?.send(["cmd": "playback", "act": -8, "val": 63.75, "no": no])
+            if let idx = self?.cues.firstIndex(where: { $0.no == no }) {
+                self?.cues[idx].speed = 1.0
+            }
         }
     }
 
@@ -255,9 +280,79 @@ final class WSService: NSObject, ObservableObject {
         send(["cmd": "webdata", "opt": "read", "name": "followSpot"])
     }
 
-    /// 切换手动追光（webdata/write）
-    func setFollowSpot(_ on: Bool) {
-        send(["cmd": "webdata", "opt": "write", "name": "followSpot", "data": on ? "1" : "0"])
+    /// 写入完整追光数据（原版 webdata/write，data = JSON.stringify(FollowSpotData)）
+    func saveFollowSpotData() {
+        guard let data = try? JSONEncoder().encode(followSpotData),
+              let json = String(data: data, encoding: .utf8) else { return }
+        send(["cmd": "webdata", "opt": "write", "name": "followSpot", "data": json])
+    }
+
+    // MARK: - 追光 CRUD（对照原版 followspot 组件 X/U/N 方法）
+
+    /// 添加追光（原版 X：RecordID+=1, data.push, write + read）
+    func addFollowSpot(_ item: FollowSpotItem) {
+        followSpotData.recordID += 1
+        var it = item
+        it.id = followSpotData.recordID
+        followSpotData.data.append(it)
+        saveFollowSpotData()
+        requestFollowSpot()
+    }
+
+    /// 修改追光（原版 U：splice 替换，write + read）
+    func updateFollowSpot(_ item: FollowSpotItem) {
+        if let idx = followSpotData.data.firstIndex(where: { $0.id == item.id }) {
+            followSpotData.data[idx] = item
+        }
+        saveFollowSpotData()
+        requestFollowSpot()
+    }
+
+    /// 删除追光（原版 N：splice 删除，write + read）
+    func deleteFollowSpot(id: Int) {
+        followSpotData.data.removeAll { $0.id == id }
+        saveFollowSpotData()
+        requestFollowSpot()
+    }
+
+    /// 起点开关（原版：rise 切换 → playback act:0 val:255/0 no:startingpoint）
+    func toggleFollowSpotRise(_ item: FollowSpotItem) {
+        guard let idx = followSpotData.data.firstIndex(where: { $0.id == item.id }) else { return }
+        followSpotData.data[idx].rise.toggle()
+        let rise = followSpotData.data[idx].rise
+        if let no = Int(item.startingpoint) {
+            send(["cmd": "playback", "act": 0, "val": rise ? 255 : 0, "no": no])
+        }
+        // 原版：100ms 后写回（防抖）
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            self?.saveFollowSpotData()
+        }
+    }
+
+    /// 终点开关（原版：end 切换 → playback act:0 val:255/0 no:endpoint）
+    func toggleFollowSpotEnd(_ item: FollowSpotItem) {
+        guard let idx = followSpotData.data.firstIndex(where: { $0.id == item.id }) else { return }
+        followSpotData.data[idx].end.toggle()
+        let end = followSpotData.data[idx].end
+        if let no = Int(item.endpoint) {
+            send(["cmd": "playback", "act": 0, "val": end ? 255 : 0, "no": no])
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            self?.saveFollowSpotData()
+        }
+    }
+
+    /// 滑块调终点亮度（原版：playback act:0 val:SliderValue/100*255 no:endpoint）
+    func setFollowSpotSlider(_ item: FollowSpotItem, value: Int) {
+        guard let idx = followSpotData.data.firstIndex(where: { $0.id == item.id }) else { return }
+        followSpotData.data[idx].sliderValue = max(0, min(100, value))
+        if let no = Int(item.endpoint) {
+            let val = Int(Double(followSpotData.data[idx].sliderValue) / 100.0 * 255.0)
+            send(["cmd": "playback", "act": 0, "val": val, "no": no])
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            self?.saveFollowSpotData()
+        }
     }
 
     /// 读取隐藏显示（webdata/HideDisplayData）
@@ -308,6 +403,8 @@ final class WSService: NSObject, ObservableObject {
 
         let opt = obj["opt"] as? String ?? ""
 
+        // JSON 解析已在后台线程（receiveLoop 的 URLSession delegate queue）。
+        // 这里只做轻量分支判断，重的数组构建放后台，仅 @Published 赋值切主线程。
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             switch cmd {
@@ -315,34 +412,45 @@ final class WSService: NSObject, ObservableObject {
             // 灯光程序列表
             case "cues":
                 if let arr = obj["palyback"] as? [[String: Any]] {
-                    let fresh = arr.compactMap { CueItem(json: $0) }
-                    // 保留已下载过的图片，避免刷新时闪白
-                    var old: [Int: Data] = [:]
-                    for c in self.cues { if let d = c.imageData { old[c.no] = d } }
-                    self.cues = fresh.map { c in
-                        var x = c
-                        if let d = old[c.no] { x.imageData = d }
-                        return x
+                    // 数组构建放后台线程，避免主线程卡顿
+                    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                        guard let self else { return }
+                        let fresh = arr.compactMap { CueItem(json: $0) }
+                        DispatchQueue.main.async {
+                            // 保留已下载过的图片，避免刷新时闪白
+                            var old: [Int: Data] = [:]
+                            for c in self.cues { if let d = c.imageData { old[c.no] = d } }
+                            self.cues = fresh.map { c in
+                                var x = c
+                                if let d = old[c.no] { x.imageData = d }
+                                return x
+                            }
+                            // 逐条拉取手写标注图（节流，避免一次性打爆连接）
+                            self.fetchCueImages()
+                            // 总亮度 / 总速度（控制台在 cues 消息里附带）
+                            if let d = obj["dimmer"] as? Int { self.dimmer = d }
+                            if let s = obj["allspeed"] as? Int { self.allSpeed = s }
+                        }
                     }
-                    // 逐条拉取手写标注图（节流，避免一次性打爆连接）
-                    self.fetchCueImages()
-                    // 总亮度 / 总速度（控制台在 cues 消息里附带）
-                    if let d = obj["dimmer"] as? Int { self.dimmer = d }
-                    if let s = obj["allspeed"] as? Int { self.allSpeed = s }
                 }
 
             // 灯光控制页数据（无 opt 参数时为整表）
             case "cuesctrl":
                 if let arr = obj["palyback"] as? [[String: Any]] {
-                    let fresh = arr.compactMap { CueItem(json: $0) }
-                    var old: [Int: Data] = [:]
-                    for c in self.cues { if let d = c.imageData { old[c.no] = d } }
-                    self.cues = fresh.map { c in
-                        var x = c
-                        if let d = old[c.no] { x.imageData = d }
-                        return x
+                    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                        guard let self else { return }
+                        let fresh = arr.compactMap { CueItem(json: $0) }
+                        DispatchQueue.main.async {
+                            var old: [Int: Data] = [:]
+                            for c in self.cues { if let d = c.imageData { old[c.no] = d } }
+                            self.cues = fresh.map { c in
+                                var x = c
+                                if let d = old[c.no] { x.imageData = d }
+                                return x
+                            }
+                            self.fetchCueImages()
+                        }
                     }
-                    self.fetchCueImages()
                 } else if let arr = obj["playing"] as? [Int] {
                     self.playingScene = arr
                     for i in self.cues.indices {
@@ -391,7 +499,19 @@ final class WSService: NSObject, ObservableObject {
                 if opt == "read" {
                     let name = obj["name"] as? String ?? ""
                     let val = obj["data"] as? String ?? ""
-                    if name == "followSpot" { self.followSpot = (val == "1" || val == "true") }
+                    if name == "followSpot" {
+                        // 原版 data 是 JSON 字符串 {RecordID, data:[...]}
+                        if let d = val.data(using: .utf8),
+                           let decoded = try? JSONDecoder().decode(FollowSpotData.self, from: d) {
+                            self.followSpotData = decoded
+                        } else if val == "1" || val == "true" {
+                            // 兼容旧版布尔值：视为开启一条空追光
+                            self.followSpotData = FollowSpotData(recordID: 1,
+                                data: [FollowSpotItem(id: 1, name: "手动追光", rise: true)])
+                        } else {
+                            self.followSpotData = FollowSpotData()
+                        }
+                    }
                     if name == "HideDisplayData" { self.hideDisplay = (val == "1" || val == "true") }
                 }
 
@@ -409,7 +529,8 @@ final class WSService: NSObject, ObservableObject {
     ///   → 控制台回 {cmd:"download",no:编号} 文本帧 + 二进制帧
     ///   → new Blob([data]) → ObjectURL → 赋给 cue.img
     ///
-    /// 这里改为主动请求（不等 onError），并做节流避免一次性打爆连接。
+    /// 调度延迟放**后台队列**（避免主线程被几十个 asyncAfter 占满导致界面停顿），
+    /// 但 pendingImageRequests 与 send 回主线程执行，避免与 handleBinaryImage 竞争。
     private func fetchCueImages() {
         // img 可能已是 URL（直接渲染），也可能是文件名（需要 download）
         let missing = cues.filter {
@@ -418,10 +539,15 @@ final class WSService: NSObject, ObservableObject {
         guard !missing.isEmpty else { return }
 
         for (i, cue) in missing.enumerated() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.12) { [weak self] in
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + Double(i) * 0.12) { [weak self] in
                 guard let self, self.connected else { return }
-                self.pendingImageRequests.append(cue.no)
-                self.send(["cmd": "download", "file": cue.imgFile, "no": cue.no])
+                DispatchQueue.main.async {
+                    guard self.connected else { return }
+                    // 已请求过的不重复请求
+                    if self.pendingImageRequests.contains(cue.no) { return }
+                    self.pendingImageRequests.append(cue.no)
+                    self.send(["cmd": "download", "file": cue.imgFile, "no": cue.no])
+                }
             }
         }
     }

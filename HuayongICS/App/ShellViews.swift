@@ -376,10 +376,11 @@ struct LogoDropdownMenu: View {
             router.showVenuePage = true
             return
 
-        // 0001 切换SPU → 跳转 show 页面（原版 window.location.href = "/#/show"）
+        // 0001 切换SPU → 直接跳转灯光控制页（原版 window.location.href = "/#/show"）
         case .switchSPU:
             router.logoMenuOpen = false
-            prompt = .switchSPU
+            router.tab = .lights
+            router.showVenuePage = false
             return
 
         // 0002 刷新 → 重新拉取灯光列表（原版 window.ICSAPP.init() / 刷新页面）
@@ -388,14 +389,14 @@ struct LogoDropdownMenu: View {
             wsRefresh()
             return
 
-        // 0006 调试模式 → 进入调试模式
+        // 0006 调试模式 → 进入调试模式（原版 currentModeChange("hydebugmode")）
         case .debugMode:
             router.controlMode = .smart
             router.logoMenuOpen = false
             prompt = .debugMode
             return
 
-        // 0007 退出调试 → 切回用户模式
+        // 0007 退出调试 → 切回用户模式（原版 currentModeChange("hyusermode")）
         case .exitDebug:
             router.controlMode = .smart
             router.logoMenuOpen = false
@@ -484,7 +485,8 @@ struct SideMenuPanel: View {
             return
         case .switchSPU:
             router.sideMenuExpanded = false
-            prompt = .switchSPU
+            router.tab = .lights
+            router.showVenuePage = false
             return
         case .debugMode:
             router.controlMode = .smart
@@ -689,12 +691,10 @@ struct MenuPromptSheet: View {
                 ))
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.text)
-                Toggle("手动追光", isOn: Binding(
-                    get: { WSService.shared.followSpot },
-                    set: { WSService.shared.setFollowSpot($0) }
-                ))
-                .font(.system(size: 14))
-                .foregroundStyle(Theme.text)
+                // 手动追光已改为完整面板（对照原版 followspot），此处不再用 Bool 开关
+                Text("手动追光请在灯光控制页左侧「手动追光」入口管理")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textDim)
             }
             .frame(width: 380)
             dialogButton("确定", filled: true) {
