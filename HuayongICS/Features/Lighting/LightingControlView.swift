@@ -745,7 +745,13 @@ struct FollowSpotPanel: View {
         let item: FollowSpotItem
         var onEdit: () -> Void = {}
 
-        @State private var sliderVal: Double = 0
+        /// 实时从 ws 取滑块值（item 是值类型副本，直接读 item 会滞后）
+        private var currentSliderValue: Int {
+            if let cur = ws.followSpotData.data.first(where: { $0.id == item.id }) {
+                return cur.sliderValue
+            }
+            return item.sliderValue
+        }
 
         var body: some View {
             VStack(spacing: 8) {
@@ -798,14 +804,19 @@ struct FollowSpotPanel: View {
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.textDim)
                     Slider(value: Binding(
-                        get: { Double(item.sliderValue) },
+                        get: {
+                            // 实时从 ws 取最新值（item 是值类型副本，直接读会滞后）
+                            if let cur = ws.followSpotData.data.first(where: { $0.id == item.id }) {
+                                return Double(cur.sliderValue)
+                            }
+                            return Double(item.sliderValue)
+                        },
                         set: { v in
-                            sliderVal = v
-                            ws.setFollowSpotSlider(item, value: Int(v))
+                            ws.setFollowSpotSlider(item, value: Int(v.rounded()))
                         }
                     ), in: 0...100, step: 1)
                     .tint(Theme.accent)
-                    Text("\(item.sliderValue)%")
+                    Text("\(currentSliderValue)%")
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.textDim)
                         .frame(width: 34, alignment: .trailing)
