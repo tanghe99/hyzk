@@ -121,10 +121,10 @@ struct TopBarView: View {
 
             ModeButton()
         }
-        // 右侧内边距与底栏一致（Theme.barHorizontal），保证右上「智控模式」按钮
-        // 的右边缘与底栏右端对齐；左侧保持 12pt
+        // 「智控模式」再向外拓展 2mm（≈12pt）：
+        // 用负内边距抵消容器右边距并继续往外推；顶栏整体仍铺满宽度
         .padding(.leading, 12)
-        .padding(.trailing, Theme.barHorizontal)
+        .padding(.trailing, Theme.barHorizontal - 12)
         .padding(.top, 4)
         .background(Theme.bg)
     }
