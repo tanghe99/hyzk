@@ -359,8 +359,8 @@ struct VenueManageView: View {
                 .buttonStyle(.plain)
 
                 Button {
-                    let idx = state.venues.count + 1
-                    state.venues.append(VenueInfo(name: "场地 \(idx)", ip: "192.168.1.88"))
+                    // 走 addVenue 以持久化（重启不丢）
+                    state.addVenue()
                 } label: {
                     Text("新建场地")
                         .font(.system(size: 15)).foregroundStyle(.black)
@@ -510,9 +510,8 @@ struct VenueEditSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
-                        if let i = state.venues.firstIndex(where: { $0.id == venue.id }) {
-                            state.venues[i] = venue
-                        }
+                        // 走 updateVenue 以持久化（重启不丢）
+                        state.updateVenue(venue)
                         dismiss()
                     }
                 }

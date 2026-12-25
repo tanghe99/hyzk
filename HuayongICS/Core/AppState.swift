@@ -71,23 +71,35 @@ final class AppState: ObservableObject {
             ResourceItem(kind: .video, name: "视频 3", ip: "192.168.1.88", online: false),
         ]
 
-        venues = [
-            VenueInfo(name: "Patio露台", ip: "192.168.1.88", inUse: true, online: false),
-            VenueInfo(name: "未知", ip: "192.168.11.88", inUse: false, online: false),
-        ]
+        // 场地：优先取持久化数据（用户增删改后重启不恢复默认），否则用默认
+        if let saved = store.get("venues", as: [VenueInfo].self), !saved.isEmpty {
+            venues = saved
+        } else {
+            venues = [
+                VenueInfo(name: "Patio露台", ip: "192.168.1.88", inUse: true, online: false),
+                VenueInfo(name: "未知", ip: "192.168.11.88", inUse: false, online: false),
+            ]
+        }
 
-        programs = [
-            Program(
-                name: "节目 1",
-                duration: 120,
-                scenes: ["节目1", "节目2", "节目3"],
-                actions: [
-                    TimelineAction(track: .music,     targetName: "音乐 00",  startTime: 0,  duration: 30),
-                    TimelineAction(track: .lightShow, targetName: "灯光秀 1", startTime: 10, duration: 22),
-                    TimelineAction(track: .video,     targetName: "视频 1",   startTime: 10, duration: 22),
-                ]
-            )
-        ]
+        // 节目：优先取持久化数据，否则用默认
+        if let saved = store.get("programs", as: [Program].self), !saved.isEmpty {
+            programs = saved
+            currentProgramName = programs.first?.name ?? "节目 1"
+        } else {
+            programs = [
+                Program(
+                    name: "节目 1",
+                    duration: 120,
+                    scenes: ["节目1", "节目2", "节目3"],
+                    actions: [
+                        TimelineAction(track: .music,     targetName: "音乐 00",  startTime: 0,  duration: 30),
+                        TimelineAction(track: .lightShow, targetName: "灯光秀 1", startTime: 10, duration: 22),
+                        TimelineAction(track: .video,     targetName: "视频 1",   startTime: 10, duration: 22),
+                    ]
+                )
+            ]
+            currentProgramName = "节目 1"
+        }
 
         tasks = [
             TaskItem(name: "任务 1", startTime: "00:00", playTime: 0,
@@ -99,10 +111,21 @@ final class AppState: ObservableObject {
 
     // MARK: 场地管理
 
+    /// 持久化场地列表（增删改后调用，重启不丢失）
+    func saveVenues() {
+        store.set(venues, forKey: "venues")
+    }
+
+    /// 持久化节目列表（改名/另存后调用，重启不丢失）
+    func savePrograms() {
+        store.set(programs, forKey: "programs")
+    }
+
     /// 新建场地
     func addVenue() {
         let idx = venues.count + 1
         venues.append(VenueInfo(name: "场地 \(idx)", ip: "192.168.1.88"))
+        saveVenues()
     }
 
     /// 删除场地。若删的是当前使用中的场地，自动把 activeVenue 让给下一个。
@@ -116,6 +139,7 @@ final class AppState: ObservableObject {
                 activeVenue = nil
             }
         }
+        saveVenues()
     }
 
     /// 保存场地设置
@@ -124,6 +148,7 @@ final class AppState: ObservableObject {
             venues[i] = v
         }
         if v.inUse { activeVenue = v }
+        saveVenues()
     }
 
     // MARK: 主机在线自动识别（原版：WebSocket onopen 时 networkstatus=true）

@@ -628,6 +628,7 @@ struct MenuPromptSheet: View {
                                         scenes: state.programs.first?.scenes ?? [],
                                         actions: state.programs.first?.actions ?? [])
                         state.programs.append(p)
+                        state.savePrograms()
                         message = "已另存为「\(text)」"
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
                     }
@@ -635,7 +636,7 @@ struct MenuPromptSheet: View {
                 dialogButton("取消", filled: false) { dismiss() }
             }
 
-        // 0004 修改工程名：真实重命名当前节目（原版 RenameModify typesOf:2）
+        // 0004 修改工程名：真实重命名当前节目（原版 renamefile / typesOf:2）
         case .renameProject:
             fieldRow("重命名", placeholder: "请输入更改命名：")
             HStack(spacing: 40) {
@@ -643,10 +644,16 @@ struct MenuPromptSheet: View {
                     if text.isEmpty {
                         message = "名称不能为空"
                     } else {
-                        state.currentProgramName = text
-                        if let i = state.programs.firstIndex(where: { $0.name == state.currentProgramName }) {
+                        // 先记下旧名，避免改 currentProgramName 后找不到匹配项
+                        let oldName = state.currentProgramName
+                        if let i = state.programs.firstIndex(where: { $0.name == oldName }) {
                             state.programs[i].name = text
                         }
+                        state.currentProgramName = text
+                        // 真实下发到控制台（原版 cmd:"renamefile" + cmd:"show"）
+                        WSService.shared.renameProjectFile(text)
+                        // 同步本地持久化
+                        state.savePrograms()
                         message = "已重命名为「\(text)」"
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
                     }

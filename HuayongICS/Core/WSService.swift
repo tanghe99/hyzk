@@ -167,6 +167,19 @@ final class WSService: NSObject, ObservableObject {
         send(["cmd": "cuesctrl", "opt": "getplayscene"])
     }
 
+    /// 重命名控制台上的工程文件（原版 typesOf:2）
+    /// 原版：`{cmd:"renamefile", name:"新名"}` → 再发 `{cmd:"show"}` 刷新
+    func renameProjectFile(_ name: String) {
+        send(["cmd": "renamefile", "name": name])
+        send(["cmd": "show"])
+    }
+
+    /// 重命名某个灯光场景（原版 typesOf:1）
+    /// 原版：`{cmd:"cuesctrl", opt:"rename", no:N, name:"新名"}`
+    func renameCue(no: Int, name: String) {
+        send(["cmd": "cuesctrl", "opt": "rename", "no": no, "name": name])
+    }
+
     /// 播放 / 停止某个灯光程序（原版 playTap）
     ///
     /// 原版逻辑：
