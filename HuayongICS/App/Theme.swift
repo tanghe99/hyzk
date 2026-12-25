@@ -29,6 +29,10 @@ enum Theme {
     /// 左侧面板宽度：收窄到刚好容纳「正在播放」四个字
     static let leftPanelWidth: CGFloat = 84
     static let corner: CGFloat = 12
+    /// 左右各向外拓展的宽度 ≈ 4mm。
+    /// iPhone Air 横屏：显示 1260×2736 px @3x → 420pt 宽，对应物理宽度约 69.6mm，
+    /// 1mm ≈ 6.03pt → 4mm ≈ 24pt。用负 padding 把内容推进原本的黑色安全区。
+    static let sideExpand: CGFloat = 24
 }
 
 extension Color {

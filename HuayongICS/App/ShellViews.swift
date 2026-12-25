@@ -35,8 +35,9 @@ struct MainShell: View {
             BottomBarView()
                 .frame(height: Theme.bottomBarHeight)
         }
-        // 黑底铺满整屏（含灵动岛区域），内容留在安全区内，
-        // 因此横屏时左侧内容正好从灵动岛右边缘开始，岛区为纯黑。
+        // 左右各向外拓展 ≈4mm（22pt）：把内容推进原本的黑色安全区，
+        // 更好利用横屏空间；黑底铺满整屏（含灵动岛），岛区保持纯黑。
+        .padding(.horizontal, -Theme.sideExpand)
         .background(Color.black.ignoresSafeArea())
         // logo 下拉菜单：贴在顶栏 logo 下方
         .overlay(alignment: .topLeading) {
