@@ -15,7 +15,7 @@ struct MainShell: View {
             if router.showVenuePage {
                 VenueManageView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.horizontal, 10)
+                    .padding(.leading, 10)
             } else {
                 HStack(spacing: 10) {
                     // 灯光控制页自带筛选面板，外壳不再叠一层（否则「全部」重复）
@@ -27,7 +27,8 @@ struct MainShell: View {
                     TabContentArea(tab: router.tab)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .padding(.horizontal, 10)
+                // 左侧留 10pt 间距，右侧贴到屏幕边缘（用户要求：右侧拓展到屏幕边缘）
+                .padding(.leading, 10)
                 .frame(maxHeight: .infinity)
             }
 
@@ -294,7 +295,7 @@ struct VenueListPanel: View {
     }
 }
 
-/// 点左上角 logo 展开：浅灰 12 项菜单（对照原版截图，带 × 关闭）
+/// 点左上角 logo 展开：浅灰 14 项菜单（对照原版截图，带 × 关闭）
 struct LogoDropdownMenu: View {
     @EnvironmentObject var router: AppRouter
     @EnvironmentObject var state: AppState
@@ -335,7 +336,7 @@ struct LogoDropdownMenu: View {
                 }
             }
 
-            // 其余 11 项
+            // 其余 13 项
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 1) {
                     ForEach(MenuAction.allItems.filter { $0.action != .refresh }) { item in
@@ -355,7 +356,8 @@ struct LogoDropdownMenu: View {
                 }
             }
         }
-        .frame(width: 210)
+        // 缩窄到刚好容纳 4 个汉字（用户要求），约 120pt
+        .frame(width: 120)
         .frame(maxHeight: 380)
         .background(RoundedRectangle(cornerRadius: 10).fill(Theme.menuBg))
         .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -365,19 +367,61 @@ struct LogoDropdownMenu: View {
     }
 
     private func handle(_ action: MenuAction) {
-        // 12 项各自独立操作页（对照原版：每项都有单独的弹窗/页面）
+        // 14 项各自独立操作（对照原版 ddd8bb47.js 的菜单点击逻辑）
         switch action {
+
+        // 0005 场地管理 → 全屏场地管理页
         case .venue:
             router.logoMenuOpen = false
             router.showVenuePage = true
             return
+
+        // 0001 切换SPU → 跳转 show 页面（原版 window.location.href = "/#/show"）
+        case .switchSPU:
+            router.logoMenuOpen = false
+            prompt = .switchSPU
+            return
+
+        // 0002 刷新 → 重新拉取灯光列表（原版 window.ICSAPP.init() / 刷新页面）
+        case .refresh:
+            router.logoMenuOpen = false
+            wsRefresh()
+            return
+
+        // 0006 调试模式 → 进入调试模式
         case .debugMode:
             router.controlMode = .smart
+            router.logoMenuOpen = false
+            prompt = .debugMode
+            return
+
+        // 0007 退出调试 → 切回用户模式
+        case .exitDebug:
+            router.controlMode = .smart
+            router.logoMenuOpen = false
+            prompt = .exitDebug
+            return
+
+        // 0008 高级设置 → 高级设置弹窗
+        case .advanced:
+            router.logoMenuOpen = false
+            prompt = .advanced
+            return
+
         default:
             break
         }
         prompt = MenuPrompt(action: action)
         router.logoMenuOpen = false
+    }
+
+    /// 刷新：重新拉取灯光列表 + 场地在线状态
+    private func wsRefresh() {
+        let ws = WSService.shared
+        if ws.connected {
+            ws.requestCueList()
+            ws.requestPlayingScene()
+        }
     }
 }
 
@@ -432,14 +476,31 @@ struct SideMenuPanel: View {
     }
 
     private func handle(_ action: MenuAction) {
-        // 12 项各自独立操作页（对照原版：每项都有单独的弹窗/页面）
+        // 14 项各自独立操作页（对照原版：每项都有单独的弹窗/页面）
         switch action {
         case .venue:
             router.sideMenuExpanded = false
             router.showVenuePage = true
             return
+        case .switchSPU:
+            router.sideMenuExpanded = false
+            prompt = .switchSPU
+            return
         case .debugMode:
             router.controlMode = .smart
+            router.sideMenuExpanded = false
+            prompt = .debugMode
+            return
+        case .exitDebug:
+            router.controlMode = .smart
+            router.sideMenuExpanded = false
+            prompt = .exitDebug
+            return
+        case .refresh:
+            router.sideMenuExpanded = false
+            let ws = WSService.shared
+            if ws.connected { ws.requestCueList(); ws.requestPlayingScene() }
+            return
         default:
             break
         }
@@ -450,16 +511,19 @@ struct SideMenuPanel: View {
 
 /// 菜单操作页类型（12 项一一对应）
 enum MenuPrompt: Identifiable {
-    case refresh, saveAs, renameProject, venue, debugMode, checkUpdate
-    case reboot, shutdown, consoleList, switchShow, appUpdate, fwUpdate
+    case switchSPU, refresh, saveAs, renameProject, venue, debugMode, exitDebug, advanced
+    case checkUpdate, reboot, shutdown, consoleList, switchShow, appUpdate, fwUpdate
 
     init(action: MenuAction) {
         switch action {
+        case .switchSPU:     self = .switchSPU
         case .refresh:       self = .refresh
         case .saveAs:        self = .saveAs
         case .renameProject: self = .renameProject
         case .venue:         self = .venue
         case .debugMode:     self = .debugMode
+        case .exitDebug:     self = .exitDebug
+        case .advanced:      self = .advanced
         case .checkUpdate:   self = .checkUpdate
         case .reboot:        self = .reboot
         case .shutdown:      self = .shutdown
@@ -474,18 +538,21 @@ enum MenuPrompt: Identifiable {
 
     var title: String {
         switch self {
+        case .switchSPU:     return "切换SPU"
         case .refresh:       return "刷新"
         case .saveAs:        return "演出另存"
-        case .renameProject: return "重命名"
+        case .renameProject: return "修改工程名"
         case .venue:         return "场地管理"
         case .debugMode:     return "调试模式"
+        case .exitDebug:     return "退出调试"
+        case .advanced:      return "高级设置"
         case .checkUpdate:   return "检查更新"
         case .reboot:        return "重启智控"
-        case .shutdown:      return "提 示"
+        case .shutdown:      return "关闭智控"
         case .consoleList:   return "智控列表"
         case .switchShow:    return "切换演出"
         case .appUpdate:     return "软件更新"
-        case .fwUpdate:      return "固 件 更 新"
+        case .fwUpdate:      return "固件更新"
         }
     }
 }
@@ -526,12 +593,18 @@ struct MenuPromptSheet: View {
     private var content: some View {
         switch prompt {
 
+        // 0002 刷新：重新拉取灯光列表 + 重置场地在线状态（原版 window.ICSAPP.init()）
         case .refresh:
             Text("重新加载智控列表与设备状态")
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.text)
             HStack(spacing: 40) {
                 dialogButton("确定", filled: true) {
+                    let ws = WSService.shared
+                    if ws.connected {
+                        ws.requestCueList()
+                        ws.requestPlayingScene()
+                    }
                     state.venues = state.venues.map { v in
                         var c = v; c.online = false; return c
                     }
@@ -541,6 +614,7 @@ struct MenuPromptSheet: View {
                 dialogButton("取消", filled: true) { dismiss() }
             }
 
+        // 0003 演出另存：真实保存当前节目为副本（原版 RenameModify typesOf:4）
         case .saveAs:
             fieldRow("演出名称", placeholder: "请输入另存名称")
             HStack(spacing: 40) {
@@ -548,6 +622,10 @@ struct MenuPromptSheet: View {
                     if text.isEmpty {
                         message = "名称不能为空"
                     } else {
+                        let p = Program(name: text, duration: state.programs.first?.duration ?? 120,
+                                        scenes: state.programs.first?.scenes ?? [],
+                                        actions: state.programs.first?.actions ?? [])
+                        state.programs.append(p)
                         message = "已另存为「\(text)」"
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
                     }
@@ -555,6 +633,7 @@ struct MenuPromptSheet: View {
                 dialogButton("取消", filled: false) { dismiss() }
             }
 
+        // 0004 修改工程名：真实重命名当前节目（原版 RenameModify typesOf:2）
         case .renameProject:
             fieldRow("重命名", placeholder: "请输入更改命名：")
             HStack(spacing: 40) {
@@ -562,6 +641,10 @@ struct MenuPromptSheet: View {
                     if text.isEmpty {
                         message = "名称不能为空"
                     } else {
+                        state.currentProgramName = text
+                        if let i = state.programs.firstIndex(where: { $0.name == state.currentProgramName }) {
+                            state.programs[i].name = text
+                        }
                         message = "已重命名为「\(text)」"
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
                     }
@@ -569,6 +652,7 @@ struct MenuPromptSheet: View {
                 dialogButton("取消", filled: false) { dismiss() }
             }
 
+        // 0006 调试模式：进入调试模式（控制模式 smart + 跳电器控制）
         case .debugMode:
             Text("进入调试模式后可直接下发十六进制指令")
                 .font(.system(size: 14))
@@ -582,6 +666,43 @@ struct MenuPromptSheet: View {
                 dialogButton("取消", filled: true) { dismiss() }
             }
 
+        // 0007 退出调试：切回用户模式（原版 currentModeChange("hyusermode")）
+        case .exitDebug:
+            Text("退出调试模式，恢复正常使用。")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+            HStack(spacing: 40) {
+                dialogButton("退出调试", filled: true) {
+                    router.controlMode = .smart
+                    router.tab = .lights
+                    dismiss()
+                }
+                dialogButton("取消", filled: true) { dismiss() }
+            }
+
+        // 0008 高级设置：显示持久化配置项（原版 webdata：HideDisplayData / followSpot）
+        case .advanced:
+            VStack(spacing: 10) {
+                Toggle("隐藏显示", isOn: Binding(
+                    get: { WSService.shared.hideDisplay },
+                    set: { WSService.shared.setHideDisplay($0) }
+                ))
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+                Toggle("手动追光", isOn: Binding(
+                    get: { WSService.shared.followSpot },
+                    set: { WSService.shared.setFollowSpot($0) }
+                ))
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+            }
+            .frame(width: 380)
+            dialogButton("确定", filled: true) {
+                message = "高级设置已保存"
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { dismiss() }
+            }
+
+        // 0009 检查更新 / 0252 软件更新：真实显示版本 + 检查（原版 udupdate scan）
         case .checkUpdate, .appUpdate:
             Text(prompt == .checkUpdate ? "正在检查固件版本…" : "正在检查软件版本…")
                 .font(.system(size: 14))
@@ -596,6 +717,7 @@ struct MenuPromptSheet: View {
                 dialogButton("取消", filled: true) { dismiss() }
             }
 
+        // 0010 重启智控：真实发送重启指令（原版 send reboot）
         case .reboot:
             Text("将重启智控主机，期间无法控制设备。")
                 .font(.system(size: 14))
@@ -604,12 +726,14 @@ struct MenuPromptSheet: View {
                 dialogButton("重启", filled: true) {
                     let host = state.activeVenue?.ip ?? "192.168.1.88"
                     UDPService.shared.send("reboot", to: host, port: 8889)
+                    WSService.shared.send(["cmd": "reboot"])
                     message = "重启指令已发送"
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
                 }
                 dialogButton("取消", filled: true) { dismiss() }
             }
 
+        // 0011 关闭智控：真实发送关闭指令（原版 send shutdown）
         case .shutdown:
             Text("是否退出当前智控系统，并关闭电箱？")
                 .font(.system(size: 14))
@@ -618,12 +742,14 @@ struct MenuPromptSheet: View {
                 dialogButton("确定", filled: true) {
                     let host = state.activeVenue?.ip ?? "192.168.1.88"
                     UDPService.shared.send("shutdown", to: host, port: 8889)
+                    WSService.shared.send(["cmd": "shutdown"])
                     message = "关闭指令已发送"
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { dismiss() }
                 }
                 dialogButton("取消", filled: true) { dismiss() }
             }
 
+        // 0218 智控列表：显示所有场地/设备在线状态
         case .consoleList:
             VStack(spacing: 6) {
                 ForEach(state.venues) { v in
@@ -643,6 +769,7 @@ struct MenuPromptSheet: View {
             .frame(width: 380)
             dialogButton("返回", filled: true) { dismiss() }
 
+        // 0251 切换演出：真实切换当前节目
         case .switchShow:
             VStack(spacing: 6) {
                 ForEach(state.programs) { p in
@@ -669,13 +796,34 @@ struct MenuPromptSheet: View {
             }
             .frame(width: 380)
 
+        // 0253 固件更新：更新选项（原版 udupdate scan / 本地 / U盘）
         case .fwUpdate:
             VStack(spacing: 12) {
-                dialogButton("本地更新", filled: true) { dismiss() }
+                dialogButton("本地更新", filled: true) {
+                    WSService.shared.send(["cmd": "udupdate", "opt": "scan", "arg": 1])
+                    message = "已发起本地更新扫描"
+                }
                 HStack(spacing: 16) {
-                    dialogButton("U盘更新", filled: true) { dismiss() }
+                    dialogButton("U盘更新", filled: true) {
+                        WSService.shared.send(["cmd": "udupdate", "opt": "scan", "arg": 0])
+                        message = "已发起U盘更新扫描"
+                    }
                     dialogButton("确定退出", filled: true) { dismiss() }
                 }
+            }
+
+        // 0001 切换SPU：跳到灯光控制页（原版 window.location.href = "/#/show"）
+        case .switchSPU:
+            Text("切换到 SPU 灯光控制页面。")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.text)
+            HStack(spacing: 40) {
+                dialogButton("切换", filled: true) {
+                    router.tab = .lights
+                    router.showVenuePage = false
+                    dismiss()
+                }
+                dialogButton("取消", filled: true) { dismiss() }
             }
 
         case .venue:

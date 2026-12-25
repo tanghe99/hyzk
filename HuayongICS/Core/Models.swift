@@ -101,17 +101,25 @@ struct SideMenuItem: Identifiable, Equatable {
     let action: MenuAction
 }
 
+/// logo 下拉菜单 14 项（对照原版 ddd8bb47.js 的 la 数组 0001-0013 + 0218/0251/0252/0253）。
+/// 顺序与原版一致：
+///   0001 切换SPU / 0002 刷新 / 0003 演出另存 / 0004 修改工程名 / 0005 场地管理
+///   0006 调试模式 / 0007 退出调试 / 0008 高级设置 / 0009 检查更新 / 0010 重启智控
+///   0011 关闭智控 / 0218 智控列表 / 0251 切换演出 / 0252 软件更新 / 0253 固件更新
 enum MenuAction: Equatable, CaseIterable {
-    case refresh, saveAs, renameProject, venue, debugMode, checkUpdate
-    case reboot, shutdown, consoleList, switchShow, appUpdate, fwUpdate
+    case switchSPU, refresh, saveAs, renameProject, venue, debugMode, exitDebug, advanced
+    case checkUpdate, reboot, shutdown, consoleList, switchShow, appUpdate, fwUpdate
 
     var title: String {
         switch self {
+        case .switchSPU:      return "切换SPU"
         case .refresh:        return "刷新"
         case .saveAs:         return "演出另存"
         case .renameProject:  return "修改工程名"
         case .venue:          return "场地管理"
         case .debugMode:      return "调试模式"
+        case .exitDebug:      return "退出调试"
+        case .advanced:       return "高级设置"
         case .checkUpdate:    return "检查更新"
         case .reboot:         return "重启智控"
         case .shutdown:       return "关闭智控"
@@ -119,6 +127,17 @@ enum MenuAction: Equatable, CaseIterable {
         case .switchShow:     return "切换演出"
         case .appUpdate:      return "软件更新"
         case .fwUpdate:       return "固件更新"
+        }
+    }
+
+    /// 是否属于「打开独立弹窗」的操作（与「直接执行」区分）
+    var opensDialog: Bool {
+        switch self {
+        case .saveAs, .renameProject, .debugMode, .exitDebug, .advanced,
+             .checkUpdate, .reboot, .shutdown, .consoleList, .switchShow, .appUpdate, .fwUpdate:
+            return true
+        default:
+            return false
         }
     }
 

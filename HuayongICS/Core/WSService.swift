@@ -548,9 +548,16 @@ struct CueItem: Identifiable, Equatable {
     /// 是否已熄灭输出
     var isBlackout: Bool { running == 2 }
 
-    /// 亮度百分比（0..100），原版：100 * push / 255
+    /// 程序块默认亮度（用户要求：所有程序块默认亮度 30%）。
+    /// 控制台未启动时 push 为 0，此时按默认 30% 显示与下发。
+    static let defaultBrightnessPercent = 30
+
+    /// 亮度百分比（0..100），原版：100 * push / 255。
+    /// push 为 0（未启动）时返回默认 30%，其余按实际推杆值换算。
     var brightnessPercent: Int {
-        Int((Double(push) / 255.0 * 100.0).rounded())
+        push == 0
+            ? Self.defaultBrightnessPercent
+            : Int((Double(push) / 255.0 * 100.0).rounded())
     }
 
     /// 速度百分比（0..100），原版：100 * speed / 4
