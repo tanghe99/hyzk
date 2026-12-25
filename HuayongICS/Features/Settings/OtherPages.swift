@@ -320,6 +320,8 @@ struct VenueManageView: View {
     @EnvironmentObject var state: AppState
     @State private var editing: VenueInfo?
     @State private var pendingDelete: VenueInfo?
+    /// 自动识别主机状态定时器（每 5 秒刷新一次在线状态）
+    @State private var probeTimer: Timer?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -366,6 +368,12 @@ struct VenueManageView: View {
         }
         .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.content))
         .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
+        .onAppear {
+            // 进入场地管理时自动识别主机在线状态
+            state.probeVenues()
+            startProbeTimer()
+        }
+        .onDisappear { probeTimer?.invalidate() }
         .sheet(item: $editing) { v in
             VenueEditSheet(venue: v)
         }
@@ -383,6 +391,14 @@ struct VenueManageView: View {
             }
         } message: {
             Text("确定要删除「\(pendingDelete?.name ?? "")」吗？此操作不可恢复。")
+        }
+    }
+
+    /// 启动自动识别定时器（每 5 秒刷新所有场地主机在线状态）
+    private func startProbeTimer() {
+        probeTimer?.invalidate()
+        probeTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { _ in
+            state.probeVenues()
         }
     }
 
@@ -467,7 +483,16 @@ struct VenueEditSheet: View {
                         SecureField("密码", text: $password)
                             .textFieldStyle(.roundedBorder)
                     }
-                    Toggle("主机在线", isOn: $venue.online)
+                    // 主机状态改为自动识别（原版：WebSocket 握手判断），不再手动点选
+                    HStack {
+                        Text("主机状态")
+                            .font(.system(size: 15))
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text("自动识别")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.accent)
+                    }
                     Toggle("正在使用", isOn: $venue.inUse)
                 }
                 .padding(18)

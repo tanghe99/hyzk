@@ -1,5 +1,8 @@
 import Foundation
 import Combine
+#if canImport(Network)
+import Network
+#endif
 
 /// 应用全局状态（对应 window.ICSAPP.getUserData / setUserData 持久化）
 final class AppState: ObservableObject {
@@ -121,6 +124,63 @@ final class AppState: ObservableObject {
             venues[i] = v
         }
         if v.inUse { activeVenue = v }
+    }
+
+    // MARK: 主机在线自动识别（原版：WebSocket onopen 时 networkstatus=true）
+
+    /// 自动探测所有场地主机是否在线。
+    /// 原版通过 WebSocket 连接 `ws://ip:25663`，能握手 = 在线。
+    /// 这里用 TCP 连接 25663 端口判断（最快且贴近 WS 握手，不依赖协议细节）。
+    func probeVenues() {
+        for i in venues.indices {
+            let ip = venues[i].ip
+            let id = venues[i].id
+            probe(ip: ip, id: id)
+        }
+    }
+
+    /// 探测单个场地（TCP 连接 25663，超时 1.2s）
+    private func probe(ip: String, id: UUID) {
+        #if canImport(Network)
+        let host = NWEndpoint.Host(ip)
+        let port = NWEndpoint.Port(rawValue: 25663) ?? 25663
+        let conn = NWConnection(host: host, port: port, using: .tcp)
+        let done = DispatchSemaphore(value: 0)
+        var isUp = false
+        conn.stateUpdateHandler = { state in
+            switch state {
+            case .ready:
+                isUp = true
+                conn.cancel()
+                done.signal()
+            case .failed, .cancelled:
+                conn.cancel()
+                done.signal()
+            case .waiting(let err):
+                _ = err
+                conn.cancel()
+                done.signal()
+            default:
+                break
+            }
+        }
+        conn.start(queue: DispatchQueue.global(qos: .utility))
+        // 超时保护
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1.2) {
+            if done.wait(timeout: .now()) == .timedOut {
+                conn.cancel()
+                done.signal()
+            }
+        }
+        DispatchQueue.global(qos: .utility).async {
+            _ = done.wait(timeout: .now() + 2)
+            DispatchQueue.main.async {
+                if let i = self.venues.firstIndex(where: { $0.id == id }) {
+                    self.venues[i].online = isUp
+                }
+            }
+        }
+        #endif
     }
 
     // MARK: 按类型取/存列表
