@@ -73,7 +73,8 @@ final class AppState: ObservableObject {
 
         // 场地：优先取持久化数据（用户增删改后重启不恢复默认），否则用默认
         if let saved = store.get("venues", as: [VenueInfo].self), !saved.isEmpty {
-            venues = saved
+            // 在线状态是运行时状态，重启后一律先置离线，等 probeVenues 重新识别
+            venues = saved.map { v in var c = v; c.online = false; return c }
         } else {
             venues = [
                 VenueInfo(name: "Patio露台", ip: "192.168.1.88", inUse: true, online: false),
