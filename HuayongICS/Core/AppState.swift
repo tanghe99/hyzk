@@ -135,13 +135,20 @@ final class AppState: ObservableObject {
         for i in venues.indices {
             let ip = venues[i].ip
             let id = venues[i].id
+            // 已连接的主机直接判定在线，无需再探测
+            if WSService.shared.connected, WSService.shared.currentHost == ip {
+                venues[i].online = true
+                continue
+            }
             probe(ip: ip, id: id)
         }
     }
 
-    /// 探测单个场地（TCP 连接 25663，超时 1.2s）
+    /// 探测单个场地主机（TCP 连接 25663，超时 1.5s）。
+    /// 结果回主线程写入 `venues[i].online`，供场地管理列表实时显示。
     private func probe(ip: String, id: UUID) {
         #if canImport(Network)
+        guard !ip.isEmpty else { return }
         let host = NWEndpoint.Host(ip)
         let port = NWEndpoint.Port(rawValue: 25663) ?? 25663
         let conn = NWConnection(host: host, port: port, using: .tcp)
@@ -156,8 +163,8 @@ final class AppState: ObservableObject {
             case .failed, .cancelled:
                 conn.cancel()
                 done.signal()
-            case .waiting(let err):
-                _ = err
+            case .waiting:
+                // 等待网络路径（IP 不可达时通常几秒内转 .failed）
                 conn.cancel()
                 done.signal()
             default:
@@ -165,19 +172,16 @@ final class AppState: ObservableObject {
             }
         }
         conn.start(queue: DispatchQueue.global(qos: .utility))
-        // 超时保护
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1.2) {
-            if done.wait(timeout: .now()) == .timedOut {
-                conn.cancel()
-                done.signal()
-            }
-        }
-        DispatchQueue.global(qos: .utility).async {
-            _ = done.wait(timeout: .now() + 2)
+
+        // 探测在后台队列等待结果，超时 1.5s；不阻塞主线程
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            _ = done.wait(timeout: .now() + 1.5)
+            let up = isUp
+            conn.cancel()
             DispatchQueue.main.async {
-                if let i = self.venues.firstIndex(where: { $0.id == id }) {
-                    self.venues[i].online = isUp
-                }
+                guard let self,
+                      let i = self.venues.firstIndex(where: { $0.id == id }) else { return }
+                self.venues[i].online = up
             }
         }
         #endif

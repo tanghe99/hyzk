@@ -325,13 +325,19 @@ struct VenueManageView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("我的场地")
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.text)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 18)
-                .padding(.top, 12)
-                .padding(.bottom, 10)
+            HStack(spacing: 8) {
+                Text("我的场地")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.text)
+                Spacer()
+                Text("主机状态自动识别 · 每 5 秒刷新")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.accent.opacity(0.85))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18)
+            .padding(.top, 12)
+            .padding(.bottom, 10)
 
             ScrollView {
                 LazyVStack(spacing: 8) {
