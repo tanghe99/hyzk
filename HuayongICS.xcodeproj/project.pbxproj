@@ -19,6 +19,7 @@
 		F13691DEDEB0145D4C80E276 /* ElectricalControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99805E0691A5766242204C6E /* ElectricalControlView.swift */; };
 		00862407F33320D936B15CCE /* ResourceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7829AA123B9EF893118503A /* ResourceListView.swift */; };
 		30307BA84F0EB615C6EB4213 /* OtherPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BD2B3DE5623D11E22D53EDA /* OtherPages.swift */; };
+		4E733C4FD6EAA33067A7DE5E /* DebugConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EA2E698F8DC56B360544589 /* DebugConsoleView.swift */; };
 		A5FFA1E3FCF65D49596B7B0C /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 634CE3C214CB01AB16DF00AA /* TimelineView.swift */; };
 		DA4B381DD24C0DAAB1FA3E60 /* DeviceLibrary.json in Resources */ = {isa = PBXBuildFile; fileRef = A6B87FB8260804220B028053 /* DeviceLibrary.json */; };
 		2E2643DD317AC44BFC47D7A0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 377E6231352350A81C148235 /* Assets.xcassets */; };
@@ -39,6 +40,7 @@
 		99805E0691A5766242204C6E /* ElectricalControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElectricalControlView.swift; sourceTree = "<group>"; };
 		A7829AA123B9EF893118503A /* ResourceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceListView.swift; sourceTree = "<group>"; };
 		4BD2B3DE5623D11E22D53EDA /* OtherPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherPages.swift; sourceTree = "<group>"; };
+		0EA2E698F8DC56B360544589 /* DebugConsoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugConsoleView.swift; sourceTree = "<group>"; };
 		634CE3C214CB01AB16DF00AA /* TimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineView.swift; sourceTree = "<group>"; };
 		A6B87FB8260804220B028053 /* DeviceLibrary.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = DeviceLibrary.json; sourceTree = "<group>"; };
 		377E6231352350A81C148235 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -103,6 +105,7 @@
 			isa = PBXGroup;
 			children = (
 				4BD2B3DE5623D11E22D53EDA /* OtherPages.swift */,
+				0EA2E698F8DC56B360544589 /* DebugConsoleView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -256,6 +259,7 @@
 				F13691DEDEB0145D4C80E276 /* ElectricalControlView.swift in Sources */,
 				00862407F33320D936B15CCE /* ResourceListView.swift in Sources */,
 				30307BA84F0EB615C6EB4213 /* OtherPages.swift in Sources */,
+				4E733C4FD6EAA33067A7DE5E /* DebugConsoleView.swift in Sources */,
 				A5FFA1E3FCF65D49596B7B0C /* TimelineView.swift in Sources */,
 				D832B1B43EA70F0EBBBD67A5 /* WSService.swift in Sources */,
 				925224D5766D8261DCBE57C6 /* LightingControlView.swift in Sources */,

@@ -72,6 +72,11 @@ struct TopBarView: View {
     @StateObject private var clock = ClockTicker()
     @ObservedObject private var ws = WSService.shared
 
+    // 隐藏调试页：连点场地名 5 次
+    @State private var tapCount = 0
+    @State private var showDebug = false
+    @State private var lastTapAt = Date.distantPast
+
     var body: some View {
         HStack(spacing: 10) {
 
@@ -95,16 +100,20 @@ struct TopBarView: View {
 
             Spacer(minLength: 8)
 
-            // 中：当前场地名
-            if router.showVenuePage {
-                Text("场地管理")
-                    .font(.system(size: 18))
-                    .foregroundStyle(Theme.text)
-            } else {
-                Text(state.activeVenue?.name ?? "未选择场地")
-                    .font(.system(size: 18))
-                    .foregroundStyle(Theme.text)
+            // 中：当前场地名（连点 5 次 → 调试页）
+            Group {
+                if router.showVenuePage {
+                    Text("场地管理")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Theme.text)
+                } else {
+                    Text(state.activeVenue?.name ?? "未选择场地")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Theme.text)
+                }
             }
+            .contentShape(Rectangle())
+            .onTapGesture { registerDebugTap() }
 
             Spacer(minLength: 8)
 
@@ -127,6 +136,22 @@ struct TopBarView: View {
         .padding(.trailing, Theme.barHorizontal - 12)
         .padding(.top, 4)
         .background(Theme.bg)
+        .sheet(isPresented: $showDebug) {
+            DebugConsoleView()
+        }
+    }
+
+    /// 连点场地名 5 次打开调试页（1.5 秒内间隔才算连击）
+    private func registerDebugTap() {
+        let now = Date()
+        if now.timeIntervalSince(lastTapAt) > 1.5 { tapCount = 0 }
+        lastTapAt = now
+        tapCount += 1
+        if tapCount >= 5 {
+            tapCount = 0
+            WSService.shared.debugReadWebdata("arrallIndex")
+            showDebug = true
+        }
     }
 }
 

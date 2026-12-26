@@ -60,6 +60,28 @@ final class WSService: NSObject, ObservableObject {
     /// 为空时保持控制台返回的原始顺序。
     @Published var arrallIndex: [Int] = []
 
+    /// arrallIndex 的**原始字符串**（未经解析），供调试页原样显示
+    @Published var arrallIndexRaw: String = ""
+
+    /// 最近一次收到的原始 webdata 响应（调试页显示）
+    @Published var lastWebdataDebug: String = ""
+
+    /// 调试用：收到过的最后若干条原始消息（调试页显示）
+    @Published var debugLog: [String] = []
+    private let debugLogMax = 30
+    private func appendDebugLog(_ line: String) {
+        debugLog.append(line)
+        if debugLog.count > debugLogMax {
+            debugLog.removeFirst(debugLog.count - debugLogMax)
+        }
+    }
+
+    /// 调试用：强制重新拉一遍 cues + arrallIndex（并刷新）
+    func debugRefetch() {
+        send(["cmd": "cues"])
+        requestArrallIndex()
+    }
+
     /// 应用推子顺序（对照原版 arrallIndex watcher）：
     /// 先按 arrallIndex 里的 no 顺序取卡片，剩余未在顺序里的卡片追加到末尾（保持原顺序）。
     private func applyArrallIndex() {
@@ -194,6 +216,11 @@ final class WSService: NSObject, ObservableObject {
     /// 请求推子顺序（webdata/arrallIndex）—— 原版在 cues 返回后立刻读它
     func requestArrallIndex() {
         send(["cmd": "webdata", "opt": "read", "name": "arrallIndex"])
+    }
+
+    /// 调试页用：读任意 webdata 键的原始值
+    func debugReadWebdata(_ name: String) {
+        send(["cmd": "webdata", "opt": "read", "name": name])
     }
 
     /// 当前连接连续 ping 失败次数。单次失败不断开（部分控制台不响应 ping 帧），
@@ -553,6 +580,11 @@ final class WSService: NSObject, ObservableObject {
             // 灯光程序列表
             case "cues":
                 if let arr = obj["palyback"] as? [[String: Any]] {
+                    // 调试页：记录控制台返回的原始顺序（用于对照推子顺序）
+                    let rawNos = arr.compactMap { $0["no"] as? Int }
+                    let rawKeys = Set(arr.flatMap { $0.keys })
+                        .sorted().joined(separator: ",")
+                    self.appendDebugLog("cues ← 原始顺序 \(rawNos.map { "#\($0)" }.joined(separator: ","))  字段[\(rawKeys)]")
                     // 数组构建放后台线程，避免主线程卡顿
                     DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                         guard let self else { return }
@@ -659,6 +691,7 @@ final class WSService: NSObject, ObservableObject {
                     if name == "HideDisplayData" { self.hideDisplay = (val == "1" || val == "true") }
                     if name == "arrallIndex" {
                         // 推子顺序：data 是 JSON 数组字符串，如 "[3,1,2]"
+                        self.arrallIndexRaw = val
                         if let d = val.data(using: .utf8),
                            let arr = try? JSONDecoder().decode([Int].self, from: d) {
                             self.arrallIndex = arr
@@ -670,6 +703,14 @@ final class WSService: NSObject, ObservableObject {
                             if !arr.isEmpty { self.arrallIndex = arr }
                         }
                         self.applyArrallIndex()
+                        self.appendDebugLog("arrallIndex ← \(val.isEmpty ? "(空)" : val)")
+                    }
+                    // 记录所有 webdata 响应，方便调试页排查字段格式
+                    if !name.isEmpty {
+                        self.lastWebdataDebug = "name=\(name)  data=\(val.isEmpty ? "(空)" : val)"
+                        if name != "arrallIndex" {
+                            self.appendDebugLog("webdata[\(name)] ← \(val.isEmpty ? "(空)" : val)")
+                        }
                     }
                 }
 
