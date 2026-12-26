@@ -57,8 +57,30 @@ final class WSService: NSObject, ObservableObject {
 
     /// 推子顺序（webdata/arrallIndex，原版里用户在控制台上拖拽推子后的排列）。
     /// 元素为 cue 的 no。卡片应按此顺序排列（按推子号），而非按场景号。
-    /// 为空时保持控制台返回的原始顺序。
+    /// 为空时回退到 `faderOrderFromPhotos`（现场照片抄录的对应关系）。
     @Published var arrallIndex: [Int] = []
+
+    /// 现场抄录的「推子顺序」（控制台 arrallIndex 读不到时的兜底）。
+    ///
+    /// 来源：2026-12-26 拍摄的调光台推子页照片（4 页共 40 个推子），
+    /// 2026-12-27 由用户逐格核对确认。
+    /// 白色小字 = 推子号，绿色小字 = 场景号（cue.no）。
+    /// 数组 = 按推子号 1→40 依次排列的场景号；空推子（无场景）已跳过。
+    static let faderOrderFromPhotos: [Int] = [
+        // 第 1 页：推子 1…8（推子 9、10 为空）
+        23, 24, 25, 26, 27, 29, 30, 1,
+        // 第 2 页：推子 11…20
+        34, 35, 36, 37, 38, 42, 41, 40, 33, 39,
+        // 第 3 页：推子 21…30
+        43, 44, 45, 46, 8, 7, 32, 28, 2, 3,
+        // 第 4 页：推子 32、38、39（推子 31/33/34/35/36/37/40 为空）
+        6, 5, 4,
+    ]
+
+    /// 实际生效的排列顺序：优先用控制台 arrallIndex，读不到则用照片抄录表
+    var effectiveOrder: [Int] {
+        arrallIndex.isEmpty ? Self.faderOrderFromPhotos : arrallIndex
+    }
 
     /// arrallIndex 的**原始字符串**（未经解析），供调试页原样显示
     @Published var arrallIndexRaw: String = ""
@@ -83,21 +105,28 @@ final class WSService: NSObject, ObservableObject {
     }
 
     /// 应用推子顺序（对照原版 arrallIndex watcher）：
-    /// 先按 arrallIndex 里的 no 顺序取卡片，剩余未在顺序里的卡片追加到末尾（保持原顺序）。
+    /// 先按推子顺序里的 no 取卡片，剩余未在顺序里的卡片追加到末尾（保持原顺序）。
+    /// 顺序来源：控制台 arrallIndex 优先，读不到时用照片抄录的 `faderOrderFromPhotos`。
     private func applyArrallIndex() {
-        guard !arrallIndex.isEmpty else { return }
+        let order = effectiveOrder
+        guard !order.isEmpty else { return }
+
         var ordered: [CueItem] = []
         ordered.reserveCapacity(cues.count)
         var seen = Set<Int>()
-        for no in arrallIndex {
+        for no in order {
             guard !seen.contains(no) else { continue }
             if let c = cues.first(where: { $0.no == no }) {
                 ordered.append(c)
                 seen.insert(no)
             }
         }
-        // 未在顺序里的（新增的推子）追加在后，保持控制台返回的原始顺序
-        ordered.append(contentsOf: cues.filter { !seen.contains($0.no) })
+        // 未在顺序里的（新增的推子/新场景）追加在后，保持控制台返回的原始顺序
+        for c in cues where !seen.contains(c.no) {
+            ordered.append(c)
+            seen.insert(c.no)
+        }
+        // 用 no 去重，防止控制台返回重复项导致卡片重复
         if ordered.count == cues.count { cues = ordered }
     }
 

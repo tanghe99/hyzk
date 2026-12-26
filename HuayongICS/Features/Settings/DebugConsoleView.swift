@@ -36,6 +36,12 @@ struct DebugConsoleView: View {
                         kv("解析结果", ws.arrallIndex.isEmpty
                            ? "空（未解析出数组）"
                            : ws.arrallIndex.map { String($0) }.joined(separator: ", "))
+
+                        kv("实际生效", ws.arrallIndex.isEmpty
+                           ? "照片兜底表（\(ws.effectiveOrder.count) 项）"
+                           : "控制台 arrallIndex")
+
+                        kv("生效顺序", ws.effectiveOrder.map { String($0) }.joined(separator: ", "))
                     }
 
                     // 卡片顺序对照
@@ -131,6 +137,7 @@ struct DebugConsoleView: View {
         s += "连接: \(ws.connected ? "已连接" : "未连接")  主机: \(ws.currentHost)\n"
         s += "arrallIndex 原始: \(ws.arrallIndexRaw.isEmpty ? "(未收到)" : ws.arrallIndexRaw)\n"
         s += "arrallIndex 解析: \(ws.arrallIndex.map { String($0) }.joined(separator: ","))\n"
+        s += "实际生效顺序: \(ws.effectiveOrder.map { String($0) }.joined(separator: ","))\n"
         s += "卡片顺序: \(ws.cues.map { "#\($0.no)" }.joined(separator: " → "))\n"
         s += "\n--- 最近数据 ---\n"
         s += ws.debugLog.joined(separator: "\n")
