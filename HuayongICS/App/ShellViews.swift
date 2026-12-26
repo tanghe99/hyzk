@@ -611,10 +611,10 @@ struct MenuPromptSheet: View {
                     if ws.connected {
                         ws.requestCueList()
                         ws.requestPlayingScene()
+                        ws.requestArrallIndex()
                     }
-                    state.venues = state.venues.map { v in
-                        var c = v; c.online = false; return c
-                    }
+                    // 主机状态是运行时自动识别的，刷新时重新探测而不是直接置离线
+                    state.probeVenues()
                     message = "已刷新"
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { dismiss() }
                 }

@@ -154,63 +154,60 @@ final class AppState: ObservableObject {
 
     // MARK: 主机在线自动识别（原版：WebSocket onopen 时 networkstatus=true）
 
+    /// 是否正在进行一轮探测（避免定时器叠加造成请求风暴）
+    private var probing = false
+
     /// 自动探测所有场地主机是否在线。
-    /// 原版通过 WebSocket 连接 `ws://ip:25663`，能握手 = 在线。
-    /// 这里用 TCP 连接 25663 端口判断（最快且贴近 WS 握手，不依赖协议细节）。
+    ///
+    /// 原版判定方式：能打开 `ws://ip:25663`（onopen）即为在线。
+    /// 这里同样用 **WebSocket 握手探测**（`WSService.probeHost`），
+    /// 而不是只看 `connected` 标志——WS 是「僵尸连接」（TCP 已断但 URLSession 还没报错）
+    /// 时 `connected` 仍为 true，会导致「没连接却显示在线」。
     func probeVenues() {
-        for i in venues.indices {
-            let ip = venues[i].ip
-            let id = venues[i].id
-            // 已连接的主机直接判定在线，无需再探测
-            if WSService.shared.connected, WSService.shared.currentHost == ip {
-                venues[i].online = true
-                continue
-            }
-            probe(ip: ip, id: id)
-        }
-    }
+        guard !probing else { return }
+        probing = true
 
-    /// 探测单个场地主机（TCP 连接 25663，超时 1.5s）。
-    /// 结果回主线程写入 `venues[i].online`，供场地管理列表实时显示。
-    private func probe(ip: String, id: UUID) {
-        #if canImport(Network)
-        guard !ip.isEmpty else { return }
-        let host = NWEndpoint.Host(ip)
-        let port = NWEndpoint.Port(rawValue: 25663) ?? 25663
-        let conn = NWConnection(host: host, port: port, using: .tcp)
-        let done = DispatchSemaphore(value: 0)
-        var isUp = false
-        conn.stateUpdateHandler = { state in
-            switch state {
-            case .ready:
-                isUp = true
-                conn.cancel()
-                done.signal()
-            case .failed, .cancelled:
-                conn.cancel()
-                done.signal()
-            case .waiting:
-                // 等待网络路径（IP 不可达时通常几秒内转 .failed）
-                conn.cancel()
-                done.signal()
-            default:
-                break
-            }
-        }
-        conn.start(queue: DispatchQueue.global(qos: .utility))
+        let ws = WSService.shared
+        let targets = venues.map { ($0.id, $0.ip) }
+        guard !targets.isEmpty else { probing = false; return }
 
-        // 探测在后台队列等待结果，超时 1.5s；不阻塞主线程
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            _ = done.wait(timeout: .now() + 1.5)
-            let up = isUp
-            conn.cancel()
-            DispatchQueue.main.async {
-                guard let self,
-                      let i = self.venues.firstIndex(where: { $0.id == id }) else { return }
-                self.venues[i].online = up
+        let group = DispatchGroup()
+        var result: [UUID: Bool] = [:]
+        let lock = NSLock()
+
+        func record(_ id: UUID, _ ok: Bool) {
+            lock.lock(); result[id] = ok; lock.unlock()
+            group.leave()
+        }
+
+        for (id, ip) in targets {
+            guard !ip.isEmpty else { continue }
+            group.enter()
+            // 当前已连接的那台：用协议级 ping（能识别僵尸连接）；
+            // 其余：新建临时 WS 握手探测
+            if ws.connected && ws.currentHost == ip {
+                ws.isCurrentConnectionAlive { ok in record(id, ok) }
+            } else {
+                ws.probeHost(ip) { ok in record(id, ok) }
             }
         }
-        #endif
+
+        group.notify(queue: .main) { [weak self] in
+            guard let self else { return }
+            for i in self.venues.indices {
+                if let ok = result[self.venues[i].id] {
+                    self.venues[i].online = ok
+                } else if self.venues[i].ip.isEmpty {
+                    self.venues[i].online = false
+                }
+            }
+            self.probing = false
+        }
+
+        // 兜底：万一某个探测的回调没回来，别让 probing 永久为 true（否则状态再也不刷新）
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            self?.probing = false
+        }
     }
 
     // MARK: 按类型取/存列表

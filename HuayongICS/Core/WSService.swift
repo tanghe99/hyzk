@@ -55,6 +55,30 @@ final class WSService: NSObject, ObservableObject {
     /// 全局速度 0..255（底栏右侧，对应原版 Sed / solltype "G"）
     @Published var allSpeed: Int = 255
 
+    /// 推子顺序（webdata/arrallIndex，原版里用户在控制台上拖拽推子后的排列）。
+    /// 元素为 cue 的 no。卡片应按此顺序排列（按推子号），而非按场景号。
+    /// 为空时保持控制台返回的原始顺序。
+    @Published var arrallIndex: [Int] = []
+
+    /// 应用推子顺序（对照原版 arrallIndex watcher）：
+    /// 先按 arrallIndex 里的 no 顺序取卡片，剩余未在顺序里的卡片追加到末尾（保持原顺序）。
+    private func applyArrallIndex() {
+        guard !arrallIndex.isEmpty else { return }
+        var ordered: [CueItem] = []
+        ordered.reserveCapacity(cues.count)
+        var seen = Set<Int>()
+        for no in arrallIndex {
+            guard !seen.contains(no) else { continue }
+            if let c = cues.first(where: { $0.no == no }) {
+                ordered.append(c)
+                seen.insert(no)
+            }
+        }
+        // 未在顺序里的（新增的推子）追加在后，保持控制台返回的原始顺序
+        ordered.append(contentsOf: cues.filter { !seen.contains($0.no) })
+        if ordered.count == cues.count { cues = ordered }
+    }
+
     /// 全局亮度百分比（原版：sollTip = dimmer / 255）
     var dimmerPercent: Int { Int((Double(dimmer) / 255.0 * 100.0).rounded()) }
 
@@ -165,6 +189,79 @@ final class WSService: NSObject, ObservableObject {
     /// 请求「正在播放」列表（cuesctrl/getplayscene）
     func requestPlayingScene() {
         send(["cmd": "cuesctrl", "opt": "getplayscene"])
+    }
+
+    /// 请求推子顺序（webdata/arrallIndex）—— 原版在 cues 返回后立刻读它
+    func requestArrallIndex() {
+        send(["cmd": "webdata", "opt": "read", "name": "arrallIndex"])
+    }
+
+    /// 检测**当前连接**是否真的还活着（WS 协议级 ping）。
+    ///
+    /// 为什么需要它：`connected` 只是个标志，TCP 已断但 URLSession 还没回调失败时
+    /// 它仍然是 true（僵尸连接）——这正是「没连接却显示在线」的根因。
+    /// 只有 ping 得到回执才能证明控制台还在响应。
+    /// 探测失败会自动标记断开并触发重连，让状态自愈。
+    func isCurrentConnectionAlive(timeout: TimeInterval = 2,
+                                  completion: @escaping (Bool) -> Void) {
+        guard connected, let task else {
+            DispatchQueue.main.async { completion(false) }
+            return
+        }
+        let lock = NSLock()
+        var done = false
+        func finish(_ ok: Bool) {
+            lock.lock(); let already = done; done = true; lock.unlock()
+            if already { return }
+            if !ok { self.markDisconnected() }
+            DispatchQueue.main.async { completion(ok) }
+        }
+        task.sendPing { err in finish(err == nil) }
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + timeout) {
+            finish(false)
+        }
+    }
+
+    /// 用**真实 WebSocket 握手**探测某台主机是否在线。
+    ///
+    /// 与 TCP 探测的区别：只有真正完成 WS 握手（控制台服务在跑、协议对得上）才算在线。
+    /// 原版就是把「能打开 ws://ip:25663」当作在线依据（onopen 时 networkstatus=true）。
+    ///
+    /// - 完成回调在主线程；true = 在线。
+    func probeHost(_ host: String, port: Int = 25663, timeout: TimeInterval = 3,
+                   completion: @escaping (Bool) -> Void) {
+        guard !host.isEmpty, let url = URL(string: "ws://\(host):\(port)") else {
+            DispatchQueue.main.async { completion(false) }
+            return
+        }
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.timeoutIntervalForRequest = timeout
+        cfg.waitsForConnectivity = false
+        let sess = URLSession(configuration: cfg)
+        let task = sess.webSocketTask(with: url)
+
+        let lock = NSLock()
+        var finished = false
+        func finish(_ ok: Bool) {
+            lock.lock()
+            let already = finished
+            finished = true
+            lock.unlock()
+            if already { return }
+            task.cancel(with: .goingAway, reason: nil)
+            sess.invalidateAndCancel()
+            DispatchQueue.main.async { completion(ok) }
+        }
+
+        task.resume()
+        // 能发出首帧 = 握手成功（send 的 completion 在帧真正写出后回调）
+        task.send(.string("{\"cmd\":\"alive\"}")) { err in
+            finish(err == nil)
+        }
+        // 超时保护：控制台不在/端口不通时 send 会一直挂着
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + timeout) {
+            finish(false)
+        }
     }
 
     /// 重命名控制台上的工程文件（原版 typesOf:2）
@@ -460,6 +557,8 @@ final class WSService: NSObject, ObservableObject {
                                 if let d = old[c.no] { x.imageData = d }
                                 return x
                             }
+                            // 按推子顺序（arrallIndex）重排
+                            self.applyArrallIndex()
                             // 逐条拉取手写标注图（节流，避免一次性打爆连接）
                             self.fetchCueImages()
                             // 总亮度 / 总速度（控制台在 cues 消息里附带）
@@ -483,6 +582,7 @@ final class WSService: NSObject, ObservableObject {
                                 if let d = old[c.no] { x.imageData = d }
                                 return x
                             }
+                            self.applyArrallIndex()
                             self.fetchCueImages()
                         }
                     }
@@ -548,6 +648,20 @@ final class WSService: NSObject, ObservableObject {
                         }
                     }
                     if name == "HideDisplayData" { self.hideDisplay = (val == "1" || val == "true") }
+                    if name == "arrallIndex" {
+                        // 推子顺序：data 是 JSON 数组字符串，如 "[3,1,2]"
+                        if let d = val.data(using: .utf8),
+                           let arr = try? JSONDecoder().decode([Int].self, from: d) {
+                            self.arrallIndex = arr
+                        } else {
+                            // 容错：逗号分隔
+                            let arr = val.split(separator: ",").compactMap {
+                                Int($0.trimmingCharacters(in: .whitespaces))
+                            }
+                            if !arr.isEmpty { self.arrallIndex = arr }
+                        }
+                        self.applyArrallIndex()
+                    }
                 }
 
             default:
@@ -651,6 +765,7 @@ extension WSService: URLSessionWebSocketDelegate {
             self.receiveLoop()
             self.sendAlive()
             self.requestCueList()
+            self.requestArrallIndex()
             self.requestPlayingScene()
             self.requestFollowSpot()
             self.requestHideDisplay()
