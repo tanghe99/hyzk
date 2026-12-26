@@ -196,12 +196,15 @@ final class WSService: NSObject, ObservableObject {
         send(["cmd": "webdata", "opt": "read", "name": "arrallIndex"])
     }
 
+    /// 当前连接连续 ping 失败次数。单次失败不断开（部分控制台不响应 ping 帧），
+    /// 连续 2 次才判定为僵尸连接并断开重连。
+    private var pingFailStreak = 0
+
     /// 检测**当前连接**是否真的还活着（WS 协议级 ping）。
     ///
     /// 为什么需要它：`connected` 只是个标志，TCP 已断但 URLSession 还没回调失败时
     /// 它仍然是 true（僵尸连接）——这正是「没连接却显示在线」的根因。
     /// 只有 ping 得到回执才能证明控制台还在响应。
-    /// 探测失败会自动标记断开并触发重连，让状态自愈。
     func isCurrentConnectionAlive(timeout: TimeInterval = 2,
                                   completion: @escaping (Bool) -> Void) {
         guard connected, let task else {
@@ -213,7 +216,13 @@ final class WSService: NSObject, ObservableObject {
         func finish(_ ok: Bool) {
             lock.lock(); let already = done; done = true; lock.unlock()
             if already { return }
-            if !ok { self.markDisconnected() }
+            if ok {
+                self.pingFailStreak = 0
+            } else {
+                self.pingFailStreak += 1
+                // 连续 2 次 ping 无回执才断开，避免误伤不响应 ping 的控制台
+                if self.pingFailStreak >= 2 { self.markDisconnected() }
+            }
             DispatchQueue.main.async { completion(ok) }
         }
         task.sendPing { err in finish(err == nil) }
