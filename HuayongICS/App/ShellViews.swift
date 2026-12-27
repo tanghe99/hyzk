@@ -56,7 +56,7 @@ struct MainShell: View {
         .animation(.easeOut(duration: 0.16), value: router.logoMenuOpen)
         // 方案 B：点左侧 tab 弹出的资源列表
         .sheet(isPresented: $router.resourcePickerOpen) {
-            ResourcePickerSheet()
+            ResourcePickerSheet().appSheet(.medium)
         }
     }
 }
@@ -77,7 +77,9 @@ struct SideRailView: View {
     var body: some View {
         GeometryReader { geo in
             // 10 项 + 1 条分隔线，等分可用高度（iPhone Air 竖屏 ≈ 79pt/项）
-            let itemH = max(48, (geo.size.height - 1) / 10)
+            // 高度不足时按 10 项均分保证不溢出（竖栏永久固定、不滚动）
+            let avail = max(0, geo.size.height - 1)
+            let itemH = min(96, avail / 10)
 
             VStack(spacing: 0) {
                 ForEach(Array(BottomTab.visibleCases.enumerated()), id: \.offset) { _, tab in
@@ -131,7 +133,7 @@ struct SideRailView: View {
                 maxValue: 100,
                 maxLabel: "拉满",
                 hint: "0% = 全黑，100% = 满亮度"
-            )
+            ).appSheet(.small)
         }
         .sheet(isPresented: $showSpeed) {
             GlobalSliderSheet(
@@ -144,7 +146,7 @@ struct SideRailView: View {
                 maxValue: 200,
                 maxLabel: "2 倍速",
                 hint: "100% = 原速，200% = 2 倍速"
-            )
+            ).appSheet(.small)
         }
     }
 
@@ -288,7 +290,7 @@ struct ResourcePickerSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        // 高度由调用方 .appSheet(.large) 统一指定
     }
 }
 
@@ -369,7 +371,7 @@ struct TopBarView: View {
         .padding(.top, 2)
         .background(Theme.bg)
         .sheet(isPresented: $showDebug) {
-            DebugConsoleView()
+            DebugConsoleView().appSheet(.large)
         }
     }
 
@@ -624,7 +626,7 @@ struct LogoDropdownMenu: View {
         .background(RoundedRectangle(cornerRadius: 10).fill(Theme.menuBg))
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .sheet(item: $prompt) { p in
-            MenuPromptSheet(prompt: p)
+            MenuPromptSheet(prompt: p).appSheet(.medium)
         }
     }
 
@@ -734,7 +736,7 @@ struct SideMenuPanel: View {
             .buttonStyle(.plain)
         }
         .sheet(item: $prompt) { p in
-            MenuPromptSheet(prompt: p)
+            MenuPromptSheet(prompt: p).appSheet(.medium)
         }
     }
 
@@ -849,8 +851,8 @@ struct MenuPromptSheet: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 20)
-        .frame(width: min(560, Theme.screenWidth - 40), height: 280)
-        .background(Theme.panelDeep)
+        .padding(.top, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     @ViewBuilder
@@ -965,7 +967,7 @@ struct MenuPromptSheet: View {
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textDim)
             }
-            .frame(width: min(380, Theme.screenWidth - 40))
+            .frame(maxWidth: .infinity)
             dialogButton("确定", filled: true) {
                 message = "高级设置已保存"
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { dismiss() }
@@ -1035,7 +1037,7 @@ struct MenuPromptSheet: View {
                     .background(RoundedRectangle(cornerRadius: 6).fill(Theme.panel))
                 }
             }
-            .frame(width: min(380, Theme.screenWidth - 40))
+            .frame(maxWidth: .infinity)
             dialogButton("返回", filled: true) { dismiss() }
 
         // 0251 切换演出：真实切换当前节目
@@ -1063,7 +1065,7 @@ struct MenuPromptSheet: View {
                     .buttonStyle(.plain)
                 }
             }
-            .frame(width: min(380, Theme.screenWidth - 40))
+            .frame(maxWidth: .infinity)
 
         // 0253 固件更新：更新选项（原版 udupdate scan / 本地 / U盘）
         case .fwUpdate:
@@ -1188,7 +1190,7 @@ struct BottomBarView: View {
                 maxValue: 100,
                 maxLabel: "拉满",
                 hint: "0% = 全黑，100% = 满亮度"
-            )
+            ).appSheet(.small)
         }
         .sheet(isPresented: $showSpeed) {
             GlobalSliderSheet(
@@ -1201,7 +1203,7 @@ struct BottomBarView: View {
                 maxValue: 200,
                 maxLabel: "2 倍速",
                 hint: "100% = 原速，200% = 2 倍速"
-            )
+            ).appSheet(.small)
         }
     }
 }
@@ -1279,8 +1281,7 @@ struct GlobalSliderSheet: View {
             Spacer()
         }
         .padding(20)
-        .frame(width: min(460, Theme.screenWidth - 40), height: 280)
-        .background(Theme.panelDeep)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 

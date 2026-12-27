@@ -92,16 +92,16 @@ struct LightingControlView: View {
         .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
         .onAppear(perform: onAppear)
         .sheet(item: $renamingCue) { cue in
-            renameSheet(cue)
+            renameSheet(cue).appSheet(.small)
         }
         .sheet(item: $brightnessCue) { cue in
-            brightnessSheet(cue)
+            brightnessSheet(cue).appSheet(.small)
         }
         .sheet(item: $speedCue) { cue in
-            speedSheet(cue)
+            speedSheet(cue).appSheet(.small)
         }
         .sheet(isPresented: $showConnect) {
-            connectSheet
+            connectSheet.appSheet(.medium)
         }
     }
 
@@ -491,8 +491,7 @@ struct LightingControlView: View {
             Spacer()
         }
         .padding(18)
-        .frame(width: min(360, Theme.screenWidth - 40), height: 270)
-        .background(Theme.panelDeep)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     /// 速度调节
@@ -535,8 +534,7 @@ struct LightingControlView: View {
             Spacer()
         }
         .padding(18)
-        .frame(width: min(360, Theme.screenWidth - 40), height: 280)
-        .background(Theme.panelDeep)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     /// 连接控制台
@@ -615,8 +613,7 @@ struct LightingControlView: View {
             Spacer()
         }
         .padding(18)
-        .frame(width: min(400, Theme.screenWidth - 40), height: 300)
-        .background(Theme.panelDeep)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     // MARK: - 逻辑
@@ -754,10 +751,10 @@ struct FollowSpotPanel: View {
             }
         }
         .sheet(isPresented: $showEdit) {
-            followSpotEditSheet
+            followSpotEditSheet.appSheet(.medium)
         }
         .sheet(item: $deletingItem) { item in
-            deleteFollowSpotSheet(item)
+            deleteFollowSpotSheet(item).appSheet(.small)
         }
     }
 
@@ -933,8 +930,7 @@ struct FollowSpotPanel: View {
             Spacer()
         }
         .padding(18)
-        .frame(width: min(420, Theme.screenWidth - 40), height: 250)
-        .background(Theme.panelDeep)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     // MARK: - 删除确认

@@ -95,7 +95,7 @@ struct TaskListView: View {
         .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.content))
         .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
         .sheet(item: $editing) { t in
-            TaskEditSheet(task: t)
+            TaskEditSheet(task: t).appSheet(.medium)
         }
     }
 
@@ -381,7 +381,7 @@ struct VenueManageView: View {
         }
         .onDisappear { probeTimer?.invalidate() }
         .sheet(item: $editing) { v in
-            VenueEditSheet(venue: v)
+            VenueEditSheet(venue: v).appSheet(.medium)
         }
         // 删除确认
         .alert("删除场地", isPresented: Binding(

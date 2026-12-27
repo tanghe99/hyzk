@@ -71,7 +71,7 @@ struct ResourceListView: View {
             }
         }
         .sheet(item: $editing) { item in
-            ResourceEditSheet(item: item, kind: kind)
+            ResourceEditSheet(item: item, kind: kind).appSheet(.large)
         }
     }
 

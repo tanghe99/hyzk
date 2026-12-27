@@ -65,3 +65,44 @@ extension Color {
         )
     }
 }
+
+// MARK: - 统一弹窗规范（所有弹窗共用，自动适配窗口）
+
+/// 弹窗尺寸档位。全部用**屏高比例**而非固定像素，
+/// 因此任何机型 / 任何窗口大小下都会自动适配。
+enum SheetSize {
+    /// 小：确认、单行输入（约 1/3 屏高）
+    case small
+    /// 中：滑块、单字段编辑（约 1/2 屏高）
+    case medium
+    /// 大：多字段表单、列表（约 4/5 屏高）
+    case large
+
+    /// 屏高比例（夹在安全范围内，避免超出可用高度）
+    var fraction: CGFloat {
+        switch self {
+        case .small:  return 0.34
+        case .medium: return 0.52
+        case .large:  return 0.82
+        }
+    }
+
+    /// 允许用户拖到的高度档位（当前档 + 全屏）
+    var detents: Set<PresentationDetent> {
+        [.fraction(fraction), .large]
+    }
+}
+
+extension View {
+    /// 所有弹窗统一外观：屏高比例高度 + 拖拽条 + 统一底色/圆角。
+    /// 用比例而非固定像素，保证不同窗口尺寸下都协调。
+    func appSheet(_ size: SheetSize = .medium) -> some View {
+        self
+            .presentationDetents(size.detents)
+            .presentationDragIndicator(.visible)
+            #if os(iOS)
+            .presentationBackground(Theme.panelDeep)
+            .presentationCornerRadius(Theme.corner)
+            #endif
+    }
+}
