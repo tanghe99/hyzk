@@ -17,9 +17,9 @@ struct HuayongICSApp: App {
     @ViewBuilder
     private var rootView: some View {
         #if os(iOS)
+        // 竖版：显示系统状态栏（灵动岛 / 时间 / 电量），内容自动避开安全区。
+        // 横版时代是 statusBarHidden(true) + 负 padding 外扩，竖版不需要。
         MainShell()
-            .statusBarHidden(true)
-            .persistentSystemOverlays(.hidden)
         #else
         MainShell()
         #endif

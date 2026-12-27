@@ -409,55 +409,58 @@ struct VenueManageView: View {
     }
 
     private func venueRow(_ v: VenueInfo) -> some View {
-        HStack(spacing: 14) {
-            Text(v.name)
-                .font(.system(size: 16))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 110, alignment: .leading)
+        // 竖版宽度 430：原 110 + 170 + 状态 + 胶囊 一行放不下，
+        // 改为「名称 + 状态胶囊」一行，IP/主机状态另起一行
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Text(v.name)
+                    .font(.system(size: 16))
+                    .foregroundStyle(Theme.accent)
+                    .lineLimit(1)
 
-            HStack(spacing: 3) {
-                Text("场地IP:").font(.system(size: 13)).foregroundStyle(Theme.text.opacity(0.8))
-                Text(v.ip).font(.system(size: 13)).foregroundStyle(Theme.textDim)
+                Spacer(minLength: 6)
+
+                Text(v.inUse ? "正在使用" : "未使用")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
+                    .background(
+                        Capsule().fill(v.inUse ? Color(hex: 0x3ECF5A) : Color(hex: 0x8E8E93))
+                    )
+
+                Button { editing = v } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Theme.text.opacity(0.92))
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    pendingDelete = v
+                } label: {
+                    Image(systemName: "trash.fill")
+                        .font(.system(size: 17))
+                        .foregroundStyle(Color(hex: 0xFF5A2B))
+                }
+                .buttonStyle(.plain)
             }
-            .frame(width: 170, alignment: .leading)
 
-            HStack(spacing: 3) {
-                Text("主机状态:").font(.system(size: 13)).foregroundStyle(Theme.text.opacity(0.8))
-                Text(v.online ? "在线" : "离线")
-                    .font(.system(size: 13))
+            HStack(spacing: 10) {
+                Text("IP: \(v.ip)")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textDim)
+                    .lineLimit(1)
+
+                Text("主机状态: \(v.online ? "在线" : "离线")")
+                    .font(.system(size: 12))
                     .foregroundStyle(v.online ? Theme.accent : Theme.textDim)
+
+                Spacer(minLength: 0)
             }
-
-            Spacer(minLength: 6)
-
-            Text(v.inUse ? "正在使用" : "未使用")
-                .font(.system(size: 13))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 5)
-                .background(
-                    Capsule().fill(v.inUse ? Color(hex: 0x3ECF5A) : Color(hex: 0x8E8E93))
-                )
-
-            Button { editing = v } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(Theme.text.opacity(0.92))
-            }
-            .buttonStyle(.plain)
-
-            // 删除场地
-            Button {
-                pendingDelete = v
-            } label: {
-                Image(systemName: "trash.fill")
-                    .font(.system(size: 17))
-                    .foregroundStyle(Color(hex: 0xFF5A2B))
-            }
-            .buttonStyle(.plain)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
         .background(RoundedRectangle(cornerRadius: 8).fill(Theme.panel))
     }
 }

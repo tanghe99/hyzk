@@ -38,6 +38,20 @@ enum Theme {
     static let sideExpandLeft: CGFloat = 18
     /// 顶栏 / 底栏横向内边距（两者一致，保证顶栏右上按钮与底栏右端对齐）
     static let barHorizontal: CGFloat = 8
+
+    /// 竖版左侧固定栏宽度（10 项：8 个功能 tab + 总亮度 + 总速度）
+    static let railWidth: CGFloat = 88
+    /// 竖版左侧栏单项高度（栏高 ÷ 10，运行时由 GeometryReader 计算）
+    static let railItemHeight: CGFloat = 79
+
+    /// 当前屏幕宽度（弹窗自适应用：竖版 430，横版 932）
+    static var screenWidth: CGFloat {
+        #if os(iOS)
+        return UIScreen.main.bounds.width
+        #else
+        return 430
+        #endif
+    }
 }
 
 extension Color {

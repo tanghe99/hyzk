@@ -86,9 +86,32 @@ final class AppRouter: ObservableObject {
     /// 场地管理页是否全屏显示
     @Published var showVenuePage = false
 
+    /// 竖版：点左侧 tab 后弹出的资源列表（方案 B，替代横版的左侧 84pt 面板）
+    @Published var resourcePickerOpen = false
+
     func select(_ t: BottomTab) {
         tab = t
         sideMenuExpanded = false
         selectedItemName = nil
+    }
+}
+
+// MARK: - 资源列表名称（横版左面板与竖版弹窗共用）
+
+/// 当前 tab 对应的可选资源名称。
+/// 对照原版截图：场景 / 灯光秀 / 节目 / 定时任务各有自己的列表，
+/// 灯光控制、电器控制、设置等回落到场地列表。
+func resourceNames(for tab: BottomTab, state: AppState) -> [String] {
+    switch tab {
+    case .scene:
+        return state.scenes.map(\.name)
+    case .lightShow:
+        return state.lightShows.map(\.name)
+    case .programs, .timeline:
+        return state.programs.map(\.name)
+    case .scheduled:
+        return state.tasks.map(\.name)
+    default:
+        return state.venues.map(\.name)
     }
 }

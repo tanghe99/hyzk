@@ -2,7 +2,13 @@ import SwiftUI
 
 // MARK: - 主外壳
 
-/// 顶栏 + 左面板 + 内容区 + 底栏（横屏）
+/// 竖版外壳：顶栏 + 左侧固定竖栏（10 项）+ 内容区
+///
+/// 竖版相对横版的差异：
+/// - 原底部 68pt 的 tab 栏整体移到**左侧竖排**，排在 logo 之下
+/// - 原底栏两侧的「总亮度 / 总速度」一并移入左侧栏底部
+/// - 左侧栏 10 项**固定显示、不滚动**（8 个功能 + 亮度 + 速度）
+/// - 原左侧 84pt 资源列表面板改为**点左侧 tab 后弹出**（方案 B）
 struct MainShell: View {
     @EnvironmentObject var router: AppRouter
     @EnvironmentObject var state: AppState
@@ -15,30 +21,17 @@ struct MainShell: View {
             if router.showVenuePage {
                 VenueManageView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.leading, 10)
             } else {
-                HStack(spacing: 10) {
-                    // 灯光控制页自带筛选面板，外壳不再叠一层（否则「全部」重复）
-                    if router.tab != .lights {
-                        LeftPanelView()
-                            .frame(width: Theme.leftPanelWidth)
-                    }
+                HStack(spacing: 0) {
+                    // 左侧固定竖栏：8 个功能 + 总亮度 + 总速度
+                    SideRailView()
 
                     TabContentArea(tab: router.tab)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                // 左侧留 10pt 间距，右侧贴到屏幕边缘（用户要求：右侧拓展到屏幕边缘）
-                .padding(.leading, 10)
                 .frame(maxHeight: .infinity)
             }
-
-            BottomBarView()
-                .frame(height: Theme.bottomBarHeight)
         }
-        // 左右向外拓展：左 18pt（右侧 4mm=24pt 减 1mm）、右 24pt（4mm），
-        // 把内容推进原本的黑色安全区；黑底铺满整屏（含灵动岛），岛区保持纯黑。
-        .padding(.leading, -Theme.sideExpandLeft)
-        .padding(.trailing, -Theme.sideExpand)
         .background(Color.black.ignoresSafeArea())
         // logo 下拉菜单：贴在顶栏 logo 下方
         .overlay(alignment: .topLeading) {
@@ -61,6 +54,241 @@ struct MainShell: View {
             }
         }
         .animation(.easeOut(duration: 0.16), value: router.logoMenuOpen)
+        // 方案 B：点左侧 tab 弹出的资源列表
+        .sheet(isPresented: $router.resourcePickerOpen) {
+            ResourcePickerSheet()
+        }
+    }
+}
+
+// MARK: - 左侧固定竖栏（竖版）
+
+/// 竖版左侧竖栏：8 个功能 tab + 总亮度 + 总速度，共 10 项，**固定显示不滚动**。
+///
+/// 对应横版：原底部 68pt tab 栏（8 项）+ 底栏两侧的亮度/速度。
+/// 方案 B：点有资源列表的 tab（场景/灯光秀/节目/定时）时顺带弹出列表选择。
+struct SideRailView: View {
+    @EnvironmentObject var router: AppRouter
+    @ObservedObject private var ws = WSService.shared
+
+    @State private var showBrightness = false
+    @State private var showSpeed = false
+
+    var body: some View {
+        GeometryReader { geo in
+            // 10 项 + 1 条分隔线，等分可用高度（iPhone Air 竖屏 ≈ 79pt/项）
+            let itemH = max(48, (geo.size.height - 1) / 10)
+
+            VStack(spacing: 0) {
+                ForEach(Array(BottomTab.visibleCases.enumerated()), id: \.offset) { _, tab in
+                    Button {
+                        handleTap(tab)
+                    } label: {
+                        railItem(icon: tab.icon,
+                                 title: tab.title,
+                                 value: nil,
+                                 selected: !router.showVenuePage && router.tab == tab,
+                                 itemH: itemH,
+                                 showsChevron: hasResourceList(tab))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // 分隔线：功能 tab 与亮度/速度之间
+                Rectangle()
+                    .fill(Theme.divider)
+                    .frame(height: 1)
+                    .padding(.horizontal, 12)
+
+                Button { showBrightness = true } label: {
+                    railItem(icon: "sun.min",
+                             title: "总亮度",
+                             value: "\(ws.dimmerPercent)%",
+                             selected: false, itemH: itemH, showsChevron: false)
+                }
+                .buttonStyle(.plain)
+
+                Button { showSpeed = true } label: {
+                    railItem(icon: "figure.walk",
+                             title: "总速度",
+                             value: "\(ws.allSpeedPercent)%",
+                             selected: false, itemH: itemH, showsChevron: false)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(width: Theme.railWidth)
+        .background(Theme.panelDeep)
+        // 总亮度弹窗（与横版底栏同一套）
+        .sheet(isPresented: $showBrightness) {
+            GlobalSliderSheet(
+                title: "总亮度",
+                subtitle: "作用于所有正在播放的程序",
+                value: Binding(
+                    get: { Double(ws.dimmerPercent) },
+                    set: { ws.setGlobalBrightness(percent: Int($0)) }
+                ),
+                maxValue: 100,
+                maxLabel: "拉满",
+                hint: "0% = 全黑，100% = 满亮度"
+            )
+        }
+        .sheet(isPresented: $showSpeed) {
+            GlobalSliderSheet(
+                title: "总速度",
+                subtitle: "作用于所有正在播放的程序",
+                value: Binding(
+                    get: { Double(ws.allSpeedPercent) },
+                    set: { ws.setGlobalSpeed(percent: Int($0)) }
+                ),
+                maxValue: 200,
+                maxLabel: "2 倍速",
+                hint: "100% = 原速，200% = 2 倍速"
+            )
+        }
+    }
+
+    /// 单个竖栏项：图标 22pt + 标题 10.5pt（+ 可选数值 10pt）
+    private func railItem(icon: String, title: String, value: String?,
+                          selected: Bool, itemH: CGFloat, showsChevron: Bool) -> some View {
+        ZStack(alignment: .leading) {
+            // 选中底色
+            if selected {
+                Rectangle().fill(Theme.panelSel)
+            }
+            // 左侧选中竖条
+            if selected {
+                Rectangle().fill(Theme.accent).frame(width: 3)
+            }
+
+            VStack(spacing: 5) {
+                Image(systemName: icon)
+                    .font(.system(size: 22, weight: .regular))
+                    .foregroundStyle(selected ? Theme.accent : Theme.text.opacity(0.92))
+                    .frame(height: 24)
+
+                Text(title)
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(selected ? Theme.accent : Theme.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+
+                if let value {
+                    Text(value)
+                        .font(.system(size: 10))
+                        .foregroundStyle(Theme.textDim)
+                        .monospacedDigit()
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 4)
+
+            // 右侧小箭头：提示该 tab 有资源列表可弹
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 8, weight: .semibold))
+                    .foregroundStyle(Theme.textDim.opacity(0.7))
+                    .padding(.leading, Theme.railWidth - 14)
+            }
+        }
+        .frame(height: itemH)
+        .contentShape(Rectangle())
+    }
+
+    /// 这些 tab 有资源列表（横版靠左侧面板选，竖版改为弹窗）
+    private func hasResourceList(_ tab: BottomTab) -> Bool {
+        switch tab {
+        case .scene, .lightShow, .programs, .timeline, .scheduled:
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// 点 tab：切换页面；有资源列表的同时弹出列表（方案 B）
+    private func handleTap(_ tab: BottomTab) {
+        router.showVenuePage = false
+        router.tab = tab
+        router.selectedItemName = nil
+        router.sideMenuExpanded = false
+        if hasResourceList(tab) {
+            router.resourcePickerOpen = true
+        }
+    }
+}
+
+// MARK: - 资源列表弹窗（方案 B）
+
+/// 竖版里替代横版左侧 84pt 面板：点左侧 tab 后弹出，选一个资源名。
+struct ResourcePickerSheet: View {
+    @EnvironmentObject var router: AppRouter
+    @EnvironmentObject var state: AppState
+    @Environment(\.dismiss) private var dismiss
+
+    private var names: [String] {
+        resourceNames(for: router.tab, state: state)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if names.isEmpty {
+                    VStack(spacing: 8) {
+                        Image(systemName: "tray")
+                            .font(.system(size: 32))
+                            .foregroundStyle(Theme.textDim)
+                        Text("暂无\(router.tab.title)列表")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.textDim)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List {
+                        ForEach(names, id: \.self) { name in
+                            Button {
+                                router.selectedItemName = name
+                                dismiss()
+                            } label: {
+                                HStack {
+                                    Text(name)
+                                        .font(.system(size: 15))
+                                        .foregroundStyle(router.selectedItemName == name
+                                                         ? Theme.accent : Theme.text)
+                                    Spacer()
+                                    if router.selectedItemName == name {
+                                        Image(systemName: "checkmark")
+                                            .font(.system(size: 12, weight: .semibold))
+                                            .foregroundStyle(Theme.accent)
+                                    }
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .listRowBackground(Theme.panel)
+                        }
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                }
+            }
+            .background(Theme.bg)
+            .navigationTitle(router.tab.title)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("关闭") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("全部") {
+                        router.selectedItemName = nil
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 
@@ -78,7 +306,8 @@ struct TopBarView: View {
     @State private var lastTapAt = Date.distantPast
 
     var body: some View {
-        HStack(spacing: 10) {
+        // 竖版：宽度只有 430pt，字号与间距都比横版收紧
+        HStack(spacing: 6) {
 
             // 左：品牌 logo（点击展开下拉菜单）+ 系统名
             Button {
@@ -86,55 +315,58 @@ struct TopBarView: View {
                     router.logoMenuOpen.toggle()
                 }
             } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     BrandLogo()
-                        .frame(width: 42, height: 36)
+                        .frame(width: 34, height: 30)
 
                     Text("华用智控系统")
-                        .font(.system(size: 18))
+                        .font(.system(size: 15))
                         .foregroundStyle(Theme.text)
+                        .lineLimit(1)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 4)
 
             // 中：当前场地名（连点 5 次 → 调试页）
             Group {
                 if router.showVenuePage {
                     Text("场地管理")
-                        .font(.system(size: 18))
+                        .font(.system(size: 15))
                         .foregroundStyle(Theme.text)
                 } else {
                     Text(state.activeVenue?.name ?? "未选择场地")
-                        .font(.system(size: 18))
+                        .font(.system(size: 15))
                         .foregroundStyle(Theme.text)
                 }
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .contentShape(Rectangle())
             .onTapGesture { registerDebugTap() }
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 4)
 
             // 右：日期时间 + 控制台 IP（两行）
             VStack(alignment: .trailing, spacing: 1) {
                 Text("\(clock.dateText) \(clock.timeText)")
-                    .font(.system(size: 17))
+                    .font(.system(size: 12))
                     .foregroundStyle(Theme.text)
                 Text(ws.connected ? ws.currentHost : (state.activeVenue?.ip ?? "—"))
-                    .font(.system(size: 14))
+                    .font(.system(size: 11))
                     .foregroundStyle(ws.connected ? Color(hex: 0x17DDA2) : Theme.text.opacity(0.85))
             }
             .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
 
             ModeButton()
         }
-        // 「智控模式」再向外拓展 2mm（≈12pt）：
-        // 用负内边距抵消容器右边距并继续往外推；顶栏整体仍铺满宽度
-        .padding(.leading, 12)
-        .padding(.trailing, Theme.barHorizontal - 12)
-        .padding(.top, 4)
+        .padding(.leading, 10)
+        .padding(.trailing, 8)
+        .padding(.top, 2)
         .background(Theme.bg)
         .sheet(isPresented: $showDebug) {
             DebugConsoleView()
@@ -617,7 +849,7 @@ struct MenuPromptSheet: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 20)
-        .frame(width: 560, height: 280)
+        .frame(width: min(560, Theme.screenWidth - 40), height: 280)
         .background(Theme.panelDeep)
     }
 
@@ -733,7 +965,7 @@ struct MenuPromptSheet: View {
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textDim)
             }
-            .frame(width: 380)
+            .frame(width: min(380, Theme.screenWidth - 40))
             dialogButton("确定", filled: true) {
                 message = "高级设置已保存"
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { dismiss() }
@@ -803,7 +1035,7 @@ struct MenuPromptSheet: View {
                     .background(RoundedRectangle(cornerRadius: 6).fill(Theme.panel))
                 }
             }
-            .frame(width: 380)
+            .frame(width: min(380, Theme.screenWidth - 40))
             dialogButton("返回", filled: true) { dismiss() }
 
         // 0251 切换演出：真实切换当前节目
@@ -831,7 +1063,7 @@ struct MenuPromptSheet: View {
                     .buttonStyle(.plain)
                 }
             }
-            .frame(width: 380)
+            .frame(width: min(380, Theme.screenWidth - 40))
 
         // 0253 固件更新：更新选项（原版 udupdate scan / 本地 / U盘）
         case .fwUpdate:
@@ -1047,7 +1279,7 @@ struct GlobalSliderSheet: View {
             Spacer()
         }
         .padding(20)
-        .frame(width: 460, height: 280)
+        .frame(width: min(460, Theme.screenWidth - 40), height: 280)
         .background(Theme.panelDeep)
     }
 }

@@ -77,37 +77,78 @@ struct ResourceListView: View {
 
     // MARK: 行卡片（名称 / xxxIP / 端口 / 设备编号 / 主机状态 / 齿轮）
 
+    /// 竖版（宽度 < 500）时行内字段放不下，改为两行排布
+    private var isPortrait: Bool { Theme.screenWidth < 500 }
+
     private func rowCard(_ item: ResourceItem) -> some View {
         let selected = router.selectedItemName == item.name
-        return HStack(spacing: 14) {
-            Text(item.name)
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 84, alignment: .leading)
-                .lineLimit(1)
+        return Group {
+            if isPortrait {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        Text(item.name)
+                            .font(.system(size: 15))
+                            .foregroundStyle(Theme.accent)
+                            .lineLimit(1)
 
-            fieldPair(kind.ipPrefix, item.ip, width: 150)
-            fieldPair("端口", "\(item.port)", width: 84)
+                        Spacer(minLength: 4)
 
-            if kind == .scene {
-                // 智能场景行：额外显示场景序号 / 场景时长
-                fieldPair("场景序号", "\(item.orderIndex)", width: 96)
-                fieldPair("场景时长", "\(Int(item.duration))s", width: 96)
+                        Button {
+                            editing = item
+                        } label: {
+                            Image(systemName: "gearshape.fill")
+                                .font(.system(size: 16))
+                                .foregroundStyle(Theme.text.opacity(0.92))
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    HStack(spacing: 10) {
+                        fieldPair(kind.ipPrefix, item.ip, width: 110)
+                        fieldPair("端口", "\(item.port)", width: 56)
+                        Spacer(minLength: 0)
+                    }
+                    HStack(spacing: 10) {
+                        if kind == .scene {
+                            fieldPair("序号", "\(item.orderIndex)", width: 56)
+                            fieldPair("时长", "\(Int(item.duration))s", width: 56)
+                        }
+                        fieldPair("主机状态", item.online ? "在线" : "离线", width: 78)
+                        Spacer(minLength: 0)
+                    }
+                }
+            } else {
+                HStack(spacing: 14) {
+                    Text(item.name)
+                        .font(.system(size: 15))
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 84, alignment: .leading)
+                        .lineLimit(1)
+
+                    fieldPair(kind.ipPrefix, item.ip, width: 150)
+                    fieldPair("端口", "\(item.port)", width: 84)
+
+                    if kind == .scene {
+                        // 智能场景行：额外显示场景序号 / 场景时长
+                        fieldPair("场景序号", "\(item.orderIndex)", width: 96)
+                        fieldPair("场景时长", "\(Int(item.duration))s", width: 96)
+                    }
+
+                    fieldPair("设备编号", item.serial.isEmpty ? "—" : item.serial, width: 132)
+                    fieldPair("主机状态", item.online ? "在线" : "离线", width: 104)
+
+                    Spacer(minLength: 4)
+
+                    Button {
+                        editing = item
+                    } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 18))
+                            .foregroundStyle(Theme.text.opacity(0.92))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-
-            fieldPair("设备编号", item.serial.isEmpty ? "—" : item.serial, width: 132)
-            fieldPair("主机状态", item.online ? "在线" : "离线", width: 104)
-
-            Spacer(minLength: 4)
-
-            Button {
-                editing = item
-            } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(Theme.text.opacity(0.92))
-            }
-            .buttonStyle(.plain)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)

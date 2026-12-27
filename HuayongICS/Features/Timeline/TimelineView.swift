@@ -138,7 +138,9 @@ struct TimelineView: View {
 
             Spacer(minLength: 0)
         }
-        .frame(width: 150)
+        // 竖版内容区只有 342pt，150pt 的属性面板会把时间轴挤到 150pt 以下，
+        // 因此按屏宽收窄（竖版 104pt）
+        .frame(width: Theme.screenWidth < 500 ? 104 : 150)
     }
 
     private func propRow(_ l: String, _ v: String) -> some View {

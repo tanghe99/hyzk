@@ -64,30 +64,29 @@ struct LightingControlView: View {
         }
     }
 
+    /// 竖版：内容区宽度 = 430 − 88（左侧竖栏）= 342pt，
+    /// 5 列每列只有约 60pt 放不下卡片文字，改成 3 列（每列约 106pt）。
     private let columns = [
-        GridItem(.flexible(), spacing: 8),
-        GridItem(.flexible(), spacing: 8),
         GridItem(.flexible(), spacing: 8),
         GridItem(.flexible(), spacing: 8),
         GridItem(.flexible(), spacing: 8),
     ]
 
     /// 卡片高度。
-    /// 横屏内容区约 269pt，100pt + 8pt 间距 → 一屏可见约 2.5 行（与原版一致）。
-    /// 宽度由 5 列均分决定（约 139pt），图片按 .fit 完整显示。
+    /// 竖版内容区高约 790pt，100pt + 8pt 间距 → 一屏可见约 7 行。
     private var cardHeight: CGFloat { 100 }
 
     // MARK: - Body
 
     var body: some View {
-        HStack(spacing: 0) {
+        // 竖版：宽度只有 342pt，原 86pt 竖排筛选栏会让卡片只剩 2 列，
+        // 因此改成顶部横排筛选条（全部 / 正在播放 / 手动追光）
+        VStack(spacing: 0) {
 
-            // 左侧筛选面板（收窄到刚好容纳「正在播放」）
-            filterPanel
-                .frame(width: 86)
+            filterBar
 
-            // 右侧卡片网格
             mainPanel
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Theme.content)
         .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
@@ -106,23 +105,21 @@ struct LightingControlView: View {
         }
     }
 
-    // MARK: - 左侧筛选面板（全部 / 正在播放 / 手动追光）
+    // MARK: - 顶部筛选条（全部 / 正在播放 / 手动追光）
 
-    private var filterPanel: some View {
-        VStack(alignment: .leading, spacing: 0) {
-
-            filterRow("全部", .all)
-            filterRow("正在播放", .playing)
-            filterRow("手动追光", .followSpot)
-
+    private var filterBar: some View {
+        HStack(spacing: 8) {
+            ForEach(LightFilter.allCases, id: \.self) { f in
+                filterChip(f)
+            }
             Spacer(minLength: 0)
         }
-        .frame(maxHeight: .infinity)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
         .background(Theme.panelDeep)
     }
 
-    /// 单个筛选项（选中项青色 + 略亮的底）
-    private func filterRow(_ title: String, _ value: LightFilter) -> some View {
+    private func filterChip(_ value: LightFilter) -> some View {
         Button {
             filter = value
             if value == .followSpot {
@@ -131,24 +128,27 @@ struct LightingControlView: View {
             }
         } label: {
             HStack(spacing: 3) {
-                Text(title)
-                    .font(.system(size: 14))
+                Text(value.rawValue)
+                    .font(.system(size: 12))
                     .foregroundStyle(filter == value ? Theme.accent : Theme.text)
                     .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
 
                 if value == .followSpot && ws.followSpot {
                     Circle()
                         .fill(Color(hex: 0xFF4D4F))
                         .frame(width: 5, height: 5)
                 }
-
-                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 12)
-            .background(filter == value ? Color.white.opacity(0.06) : Color.clear)
+            .padding(.horizontal, 12)
+            .frame(height: 26)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Theme.panel)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6)
+                    .stroke(Theme.accent, lineWidth: filter == value ? 1 : 0)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -491,7 +491,7 @@ struct LightingControlView: View {
             Spacer()
         }
         .padding(18)
-        .frame(width: 360, height: 270)
+        .frame(width: min(360, Theme.screenWidth - 40), height: 270)
         .background(Theme.panelDeep)
     }
 
@@ -535,7 +535,7 @@ struct LightingControlView: View {
             Spacer()
         }
         .padding(18)
-        .frame(width: 360, height: 280)
+        .frame(width: min(360, Theme.screenWidth - 40), height: 280)
         .background(Theme.panelDeep)
     }
 
@@ -615,7 +615,7 @@ struct LightingControlView: View {
             Spacer()
         }
         .padding(18)
-        .frame(width: 400, height: 300)
+        .frame(width: min(400, Theme.screenWidth - 40), height: 300)
         .background(Theme.panelDeep)
     }
 
@@ -933,7 +933,7 @@ struct FollowSpotPanel: View {
             Spacer()
         }
         .padding(18)
-        .frame(width: 420, height: 250)
+        .frame(width: min(420, Theme.screenWidth - 40), height: 250)
         .background(Theme.panelDeep)
     }
 
