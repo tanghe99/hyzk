@@ -115,14 +115,31 @@ final class WSService: NSObject, ObservableObject {
         (Self.faderSlots100.count + Self.fadersPerPage - 1) / Self.fadersPerPage
     }
 
-    /// 取某页（0 起）的 10 格槽位：(推子号, 场景号?)
-    static func faderSlots(page: Int) -> [(fader: Int, sceneNo: Int?)] {
+    /// 取某页（0 起）的 10 格槽位：(推子号, 场景号?)。
+    /// 优先用控制台 **arrallIndex**（动态推子顺序，可覆盖第 5–10 页真实场景号），
+    /// 读不到时回退到照片抄录的固定 100 格表（第 5–10 页为空白）。
+    func faderSlots(page: Int) -> [(fader: Int, sceneNo: Int?)] {
+        // 动态槽位：arrallIndex 非空时按它构建（下标 i 对应推子 i+1）
+        if !arrallIndex.isEmpty {
+            let order = arrallIndex
+            var slots = [Int?](repeating: nil, count: Self.faderSlots100.count)
+            for (i, no) in order.enumerated() where i < slots.count {
+                slots[i] = no
+            }
+            return slicePage(slots, page: page)
+        }
+        // 兜底：照片抄录固定表
+        return slicePage(Self.faderSlots100, page: page)
+    }
+
+    /// 从给定槽位数组切出某页的 10 格
+    private func slicePage(_ slots: [Int?], page: Int) -> [(fader: Int, sceneNo: Int?)] {
         let start = page * Self.fadersPerPage
-        guard start < Self.faderSlots100.count else { return [] }
-        let end = min(start + Self.fadersPerPage, Self.faderSlots100.count)
+        guard start < slots.count else { return [] }
+        let end = min(start + Self.fadersPerPage, slots.count)
         var out: [(Int, Int?)] = []
         for i in start..<end {
-            out.append((i + 1, Self.faderSlots100[i]))
+            out.append((i + 1, slots[i]))
         }
         return out
     }

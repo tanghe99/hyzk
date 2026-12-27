@@ -69,7 +69,7 @@ struct LightingControlView: View {
 
     /// 当前页的 10 个调音台槽位（推子号, 场景号?），空推子也占位
     private var currentFaderSlots: [(fader: Int, sceneNo: Int?)] {
-        WSService.faderSlots(page: faderPage)
+        ws.faderSlots(page: faderPage)
     }
 
     /// 当前页里非空场景号对应的卡片（用于点击触发）
