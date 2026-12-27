@@ -51,6 +51,9 @@ struct TaskListView: View {
     @EnvironmentObject var router: AppRouter
     @State private var editing: TaskItem?
 
+    /// 竖版（宽度 < 500）时行卡片改为两行排布，避免水平溢出挤压左侧栏
+    private var isPortrait: Bool { Theme.screenWidth < 500 }
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
@@ -65,31 +68,14 @@ struct TaskListView: View {
                 .padding(14)
             }
 
-            HStack(spacing: 40) {
-                Spacer()
-                Button { addTask() } label: {
-                    Text("新增")
-                        .font(.system(size: 15))
-                        .foregroundStyle(.black)
-                        .frame(width: 120)
-                        .padding(.vertical, 8)
-                        .background(RoundedRectangle(cornerRadius: 7).fill(Color.white))
-                }
-                .buttonStyle(.plain)
-
-                Button {
+            // 底部按钮：竖版等分铺满（同资源页），横版固定 120
+            HStack(spacing: isPortrait ? 8 : 40) {
+                actionButton("新增", filled: false) { addTask() }
+                actionButton("删除", filled: false) {
                     state.tasks.removeAll { $0.name == router.selectedItemName }
-                } label: {
-                    Text("删除")
-                        .font(.system(size: 15))
-                        .foregroundStyle(.black)
-                        .frame(width: 120)
-                        .padding(.vertical, 8)
-                        .background(RoundedRectangle(cornerRadius: 7).fill(Color.white))
                 }
-                .buttonStyle(.plain)
-                Spacer()
             }
+            .padding(.horizontal, isPortrait ? 14 : 0)
             .padding(.vertical, 12)
         }
         .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.content))
@@ -101,36 +87,69 @@ struct TaskListView: View {
 
     private func taskRow(_ t: TaskItem) -> some View {
         let selected = router.selectedItemName == t.name
-        return HStack(spacing: 14) {
-            Text(t.name)
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 84, alignment: .leading)
-
-            pair("开始时间", t.startTime, 96)
-            pair("播放", "\(Int(t.playTime))", 64)
-            pair("时长", "\(Int(t.duration))", 64)
-            pair("节目", t.programName, 100)
-
-            Spacer(minLength: 4)
-
-            Toggle("", isOn: Binding(
-                get: { t.enabled },
-                set: { v in
-                    if let i = state.tasks.firstIndex(where: { $0.id == t.id }) {
-                        state.tasks[i].enabled = v
+        return Group {
+            if isPortrait {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        Text(t.name)
+                            .font(.system(size: 15))
+                            .foregroundStyle(Theme.accent)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        Toggle("", isOn: Binding(
+                            get: { t.enabled },
+                            set: { v in
+                                if let i = state.tasks.firstIndex(where: { $0.id == t.id }) {
+                                    state.tasks[i].enabled = v
+                                }
+                            }
+                        ))
+                        .labelsHidden()
+                        .tint(Theme.accent)
+                        Button { editing = t } label: {
+                            Image(systemName: "gearshape.fill")
+                                .font(.system(size: 16))
+                                .foregroundStyle(Theme.text.opacity(0.92))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    HStack(spacing: 10) {
+                        pair("开始时间", t.startTime, 78)
+                        pair("播放", "\(Int(t.playTime))", 48)
+                        pair("时长", "\(Int(t.duration))", 48)
+                        pair("节目", t.programName, 92)
+                        Spacer(minLength: 0)
                     }
                 }
-            ))
-            .labelsHidden()
-            .tint(Theme.accent)
-
-            Button { editing = t } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(Theme.text.opacity(0.92))
+            } else {
+                HStack(spacing: 14) {
+                    Text(t.name)
+                        .font(.system(size: 15))
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 84, alignment: .leading)
+                    pair("开始时间", t.startTime, 96)
+                    pair("播放", "\(Int(t.playTime))", 64)
+                    pair("时长", "\(Int(t.duration))", 64)
+                    pair("节目", t.programName, 100)
+                    Spacer(minLength: 4)
+                    Toggle("", isOn: Binding(
+                        get: { t.enabled },
+                        set: { v in
+                            if let i = state.tasks.firstIndex(where: { $0.id == t.id }) {
+                                state.tasks[i].enabled = v
+                            }
+                        }
+                    ))
+                    .labelsHidden()
+                    .tint(Theme.accent)
+                    Button { editing = t } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 18))
+                            .foregroundStyle(Theme.text.opacity(0.92))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-            .buttonStyle(.plain)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -147,6 +166,22 @@ struct TaskListView: View {
             Text(v).font(.system(size: 12)).foregroundStyle(Theme.textDim).lineLimit(1)
         }
         .frame(width: w, alignment: .leading)
+    }
+
+    /// 底部按钮（竖版等分铺满，横版固定 120）
+    private func actionButton(_ title: String,
+                              filled: Bool,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: isPortrait ? 13 : 15))
+                .foregroundStyle(filled ? .white : .black)
+                .lineLimit(1)
+                .frame(maxWidth: isPortrait ? .infinity : 120)
+                .padding(.vertical, 8)
+                .background(RoundedRectangle(cornerRadius: 7).fill(filled ? Theme.accent : Color.white))
+        }
+        .buttonStyle(.plain)
     }
 
     private func addTask() {
@@ -219,6 +254,9 @@ struct ProgramListView: View {
     @EnvironmentObject var state: AppState
     @EnvironmentObject var router: AppRouter
 
+    /// 竖版（宽度 < 500）时行卡片改为两行排布，避免水平溢出挤压左侧栏
+    private var isPortrait: Bool { Theme.screenWidth < 500 }
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
@@ -233,29 +271,16 @@ struct ProgramListView: View {
                 .padding(14)
             }
 
-            HStack(spacing: 40) {
-                Spacer()
-                Button { addProgram() } label: {
-                    Text("新增")
-                        .font(.system(size: 15)).foregroundStyle(.black)
-                        .frame(width: 120).padding(.vertical, 8)
-                        .background(RoundedRectangle(cornerRadius: 7).fill(Color.white))
-                }
-                .buttonStyle(.plain)
-
-                Button {
+            // 底部按钮：竖版等分铺满（同资源页），横版固定 120
+            HStack(spacing: isPortrait ? 8 : 40) {
+                actionButton("新增", filled: false) { addProgram() }
+                actionButton("删除", filled: false) {
                     if let name = router.selectedItemName {
                         state.programs.removeAll { $0.name == name }
                     }
-                } label: {
-                    Text("删除")
-                        .font(.system(size: 15)).foregroundStyle(.black)
-                        .frame(width: 120).padding(.vertical, 8)
-                        .background(RoundedRectangle(cornerRadius: 7).fill(Color.white))
                 }
-                .buttonStyle(.plain)
-                Spacer()
             }
+            .padding(.horizontal, isPortrait ? 14 : 0)
             .padding(.vertical, 12)
         }
         .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.content))
@@ -264,28 +289,56 @@ struct ProgramListView: View {
 
     private func programRow(_ p: Program) -> some View {
         let selected = router.selectedItemName == p.name
-        return HStack(spacing: 14) {
-            Text(p.name)
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 84, alignment: .leading)
-
-            pair("场次", p.sceneLabel, 190)
-            pair("时长", "\(Int(p.duration))", 84)
-            pair("动作", "\(p.actions.count) 个", 96)
-
-            Spacer(minLength: 4)
-
-            Button {
-                router.selectedItemName = p.name
-                state.currentProgramName = p.name
-                router.tab = .timeline
-            } label: {
-                Image(systemName: "rectangle.split.3x1")
-                    .font(.system(size: 17))
-                    .foregroundStyle(Theme.accent)
+        return Group {
+            if isPortrait {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        Text(p.name)
+                            .font(.system(size: 15))
+                            .foregroundStyle(Theme.accent)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        // 进入时间轴
+                        Button {
+                            router.selectedItemName = p.name
+                            state.currentProgramName = p.name
+                            router.tab = .timeline
+                        } label: {
+                            Image(systemName: "rectangle.split.3x1")
+                                .font(.system(size: 17))
+                                .foregroundStyle(Theme.accent)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    HStack(spacing: 10) {
+                        pair("场次", p.sceneLabel, 118)
+                        pair("时长", "\(Int(p.duration))", 50)
+                        pair("动作", "\(p.actions.count)", 46)
+                        Spacer(minLength: 0)
+                    }
+                }
+            } else {
+                HStack(spacing: 14) {
+                    Text(p.name)
+                        .font(.system(size: 15))
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 84, alignment: .leading)
+                    pair("场次", p.sceneLabel, 190)
+                    pair("时长", "\(Int(p.duration))", 84)
+                    pair("动作", "\(p.actions.count) 个", 96)
+                    Spacer(minLength: 4)
+                    Button {
+                        router.selectedItemName = p.name
+                        state.currentProgramName = p.name
+                        router.tab = .timeline
+                    } label: {
+                        Image(systemName: "rectangle.split.3x1")
+                            .font(.system(size: 17))
+                            .foregroundStyle(Theme.accent)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-            .buttonStyle(.plain)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -305,6 +358,22 @@ struct ProgramListView: View {
             Text(v).font(.system(size: 12)).foregroundStyle(Theme.textDim).lineLimit(1)
         }
         .frame(width: w, alignment: .leading)
+    }
+
+    /// 底部按钮（竖版等分铺满，横版固定 120）
+    private func actionButton(_ title: String,
+                              filled: Bool,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: isPortrait ? 13 : 15))
+                .foregroundStyle(filled ? .white : .black)
+                .lineLimit(1)
+                .frame(maxWidth: isPortrait ? .infinity : 120)
+                .padding(.vertical, 8)
+                .background(RoundedRectangle(cornerRadius: 7).fill(filled ? Theme.accent : Color.white))
+        }
+        .buttonStyle(.plain)
     }
 
     private func addProgram() {

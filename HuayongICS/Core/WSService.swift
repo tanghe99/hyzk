@@ -82,6 +82,13 @@ final class WSService: NSObject, ObservableObject {
         arrallIndex.isEmpty ? Self.faderOrderFromPhotos : arrallIndex
     }
 
+    /// 某个场景号（cue.no）对应的**推子号**。
+    /// `effectiveOrder` 的下标 i 对应推子 (i+1)，元素是该推子上的场景号。
+    /// 与调音台单元格「白色推子号 + 绿色场景号」一一对应；找不到返回 nil。
+    func faderNumber(for no: Int) -> Int? {
+        effectiveOrder.firstIndex(of: no).map { $0 + 1 }
+    }
+
     /// arrallIndex 的**原始字符串**（未经解析），供调试页原样显示
     @Published var arrallIndexRaw: String = ""
 

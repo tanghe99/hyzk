@@ -263,18 +263,27 @@ struct LightingControlView: View {
             // 卡片内容
             VStack(alignment: .leading, spacing: 0) {
 
-                // 场景名（白色）+ 编号（青色）
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                // 场景名（白）+ 推子号（白，F 前缀）+ 场景号（青）。
+                // 与调音台单元格「白色推子号 + 绿色场景号」一一对应
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(cue.name.isEmpty ? "新场景" : cue.name)
                         .font(.system(size: 12, weight: .regular))
                         .foregroundStyle(.white)
                         .lineLimit(1)
 
+                    Spacer(minLength: 0)
+
+                    // 推子号（对应调音台每个格子的白色小字）
+                    if let fn = ws.faderNumber(for: cue.no) {
+                        Text("F\(fn)")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.95))
+                    }
+
+                    // 场景号（对应调音台绿色小字）
                     Text("\(cue.no)")
                         .font(.system(size: 10))
                         .foregroundStyle(Color(hex: 0x00E5E5))
-
-                    Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 5)
                 .padding(.top, 4)
