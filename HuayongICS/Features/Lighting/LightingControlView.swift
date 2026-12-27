@@ -50,6 +50,9 @@ struct LightingControlView: View {
     @State private var showConnect = false
     @State private var hostInput = ""
 
+    /// 当前分页页码（0 起，调音台 4 页 × 10 推子）
+    @State private var faderPage = 0
+
     // MARK: - 计算属性
 
     /// 当前筛选后的卡片
@@ -62,6 +65,17 @@ struct LightingControlView: View {
         case .followSpot:
             return ws.cues
         }
+    }
+
+    /// 当前页的 10 个调音台槽位（推子号, 场景号?），空推子也占位
+    private var currentFaderSlots: [(fader: Int, sceneNo: Int?)] {
+        WSService.faderSlots(page: faderPage)
+    }
+
+    /// 当前页里非空场景号对应的卡片（用于点击触发）
+    private func cue(for sceneNo: Int?) -> CueItem? {
+        guard let no = sceneNo else { return nil }
+        return ws.cues.first { $0.no == no }
     }
 
     /// 竖版：内容区宽度 = 430 − 88（左侧竖栏）= 342pt，
@@ -185,14 +199,35 @@ struct LightingControlView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
+            } else if filter == .playing {
+                // 正在播放：普通卡片网格（无分页，只显示正在播放的）
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVGrid(columns: columns, spacing: 10) {
                         ForEach(visibleCues) { cue in
-                            cueCard(cue)
+                            cueCard(cue, fader: ws.faderNumber(for: cue.no) ?? cue.no)
                         }
                     }
                     .padding(10)
+                }
+            } else {
+                // 全部：调音台分页网格，每页 10 格（对应一页 10 个推子），空推子也占位
+                VStack(spacing: 0) {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        LazyVGrid(columns: columns, spacing: 10) {
+                            ForEach(currentFaderSlots, id: \.fader) { slot in
+                                // 空推子：显示灰色空槽（与调音台对齐）
+                                if let cue = cue(for: slot.sceneNo) {
+                                    cueCard(cue, fader: slot.fader)
+                                } else {
+                                    emptyFaderCard(fader: slot.fader)
+                                }
+                            }
+                        }
+                        .padding(10)
+                    }
+
+                    // 底部翻页：‹ 推子 n–m ›
+                    pagerBar
                 }
             }
 
@@ -227,9 +262,66 @@ struct LightingControlView: View {
         }
     }
 
+    // MARK: - 底部翻页条（调音台 4 页 × 10 推子）
+
+    private var pagerBar: some View {
+        HStack(spacing: 12) {
+            Button {
+                if faderPage > 0 { faderPage -= 1 }
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(faderPage > 0 ? Theme.accent : Theme.textDim.opacity(0.4))
+            }
+            .buttonStyle(.plain)
+
+            Spacer(minLength: 0)
+
+            Text("推子 \(faderPage * WSService.fadersPerPage + 1)–\(min((faderPage + 1) * WSService.fadersPerPage, WSService.faderSlots40.count))")
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textDim)
+
+            Spacer(minLength: 0)
+
+            Button {
+                if faderPage < WSService.faderPageCount - 1 { faderPage += 1 }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(faderPage < WSService.faderPageCount - 1 ? Theme.accent : Theme.textDim.opacity(0.4))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(Theme.panelDeep)
+    }
+
+    // MARK: - 空推子占位卡（与调音台空格对齐）
+
+    private func emptyFaderCard(fader: Int) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 7)
+                .fill(Theme.panel.opacity(0.5))
+            VStack(spacing: 6) {
+                Text("F\(fader)")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Theme.textDim.opacity(0.5))
+                Text("空推子")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.textDim.opacity(0.55))
+            }
+        }
+        .frame(height: cardHeight)
+        .overlay(
+            RoundedRectangle(cornerRadius: 7)
+                .stroke(Color.white.opacity(0.06), lineWidth: 0.7)
+        )
+    }
+
     // MARK: - 单张灯光卡片（对照截图）
 
-    private func cueCard(_ cue: CueItem) -> some View {
+    private func cueCard(_ cue: CueItem, fader: Int) -> some View {
         ZStack(alignment: .topLeading) {
 
             // 背景：调光台为每个程序画的手写标注图
@@ -274,11 +366,9 @@ struct LightingControlView: View {
                     Spacer(minLength: 0)
 
                     // 推子号（对应调音台每个格子的白色小字）
-                    if let fn = ws.faderNumber(for: cue.no) {
-                        Text("F\(fn)")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(.white.opacity(0.95))
-                    }
+                    Text("F\(fader)")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.95))
 
                     // 场景号（对应调音台绿色小字）
                     Text("\(cue.no)")
