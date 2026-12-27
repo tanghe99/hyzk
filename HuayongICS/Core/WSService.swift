@@ -82,46 +82,55 @@ final class WSService: NSObject, ObservableObject {
         arrallIndex.isEmpty ? Self.faderOrderFromPhotos : arrallIndex
     }
 
-    /// **调音台固定 40 格槽位表**（下标 i 对应推子 i+1，值为该推子上的场景号；nil = 空推子）。
+    /// **调音台固定 100 格槽位表**（下标 i 对应推子 i+1，值为该推子上的场景号；nil = 空推子）。
     ///
-    /// 来源：2026-12-27 用户逐格核对确认的照片抄录，对应调音台 4 页 × 10 推子：
+    /// 来源：2026-12-27 用户逐格核对确认的照片抄录，对应调音台 **10 页 × 10 推子 = 100 推子**。
+    /// 用户确认：调光台一共有 10 页、100 个推子。
     ///   第 1 页 推子 1–10：23,24,25,26,27,29,30,1,空,空
     ///   第 2 页 推子 11–20：34,35,36,37,38,42,41,40,33,39
     ///   第 3 页 推子 21–30：43,44,45,46,8,7,32,28,2,3
     ///   第 4 页 推子 31–40：空,6,空,空,空,空,空,5,4,空
+    ///   第 5–10 页 推子 41–100：用户未拍/为空白，全部空推子（nil），显示为空白页。
     /// 共 31 个非空推子。这张表是「程序块与调音台对齐」的基准：
     /// 分页时按 10 格/页切分，每格标注推子号，空推子也占位。
-    static let faderSlots40: [Int?] = [
+    static let faderSlots100: [Int?] = [
         23, 24, 25, 26, 27, 29, 30, 1,    nil, nil,            // 推子 1–10
         34, 35, 36, 37, 38, 42, 41, 40, 33, 39,                  // 推子 11–20
         43, 44, 45, 46,  8,  7, 32, 28,  2,  3,                 // 推子 21–30
          nil, 6, nil, nil, nil, nil, nil, 5, 4, nil,            // 推子 31–40
+        // 推子 41–100（第 5–10 页）：用户确认调光台共 100 推子，其余为空白
+        nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,       // 41–50
+        nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,       // 51–60
+        nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,       // 61–70
+        nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,       // 71–80
+        nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,       // 81–90
+        nil, nil, nil, nil, nil, nil, nil, nil, nil, nil,       // 91–100
     ]
 
     /// 调音台每页推子数
     static let fadersPerPage = 10
 
-    /// 总页数（40 格 ÷ 10 = 4 页）
+    /// 总页数（100 格 ÷ 10 = 10 页）
     static var faderPageCount: Int {
-        (Self.faderSlots40.count + Self.fadersPerPage - 1) / Self.fadersPerPage
+        (Self.faderSlots100.count + Self.fadersPerPage - 1) / Self.fadersPerPage
     }
 
     /// 取某页（0 起）的 10 格槽位：(推子号, 场景号?)
     static func faderSlots(page: Int) -> [(fader: Int, sceneNo: Int?)] {
         let start = page * Self.fadersPerPage
-        guard start < Self.faderSlots40.count else { return [] }
-        let end = min(start + Self.fadersPerPage, Self.faderSlots40.count)
+        guard start < Self.faderSlots100.count else { return [] }
+        let end = min(start + Self.fadersPerPage, Self.faderSlots100.count)
         var out: [(Int, Int?)] = []
         for i in start..<end {
-            out.append((i + 1, Self.faderSlots40[i]))
+            out.append((i + 1, Self.faderSlots100[i]))
         }
         return out
     }
 
-    /// 某个场景号（cue.no）对应的**推子号**（1–40）。
+    /// 某个场景号（cue.no）对应的**推子号**（1–100）。
     /// 以调音台固定槽位表为准，与「白色推子号 + 绿色场景号」一一对应；找不到返回 nil。
     func faderNumber(for no: Int) -> Int? {
-        Self.faderSlots40.firstIndex { $0 == no }.map { $0 + 1 }
+        Self.faderSlots100.firstIndex { $0 == no }.map { $0 + 1 }
     }
 
     /// arrallIndex 的**原始字符串**（未经解析），供调试页原样显示

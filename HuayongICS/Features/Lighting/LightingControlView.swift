@@ -275,7 +275,7 @@ struct LightingControlView: View {
     /// 可见快捷按钮窗口的起始页（0 基）。固定显示 5 个槽位。
     @State private var pagerWindowStart = 0
 
-    /// 每页显示 10 个推子，调音台共 4 页（40 推子）。按钮 = 页码快捷跳转。
+    /// 每页显示 10 个推子，调音台共 10 页（100 推子）。按钮 = 页码快捷跳转。
     private var pagerBar: some View {
         HStack(spacing: 6) {
             // 左箭头：窗口前移（显示更小的页码）
@@ -321,7 +321,7 @@ struct LightingControlView: View {
                     .font(.system(size: 13, weight: active ? .bold : .regular))
                     .foregroundStyle(active ? Theme.accent : (valid ? Theme.text : Theme.textDim.opacity(0.4)))
                 // 该页对应的推子范围（每个按钮 10 个推子）
-                Text("\(page * WSService.fadersPerPage + 1)–\(min((page + 1) * WSService.fadersPerPage, WSService.faderSlots40.count))")
+                Text("\(page * WSService.fadersPerPage + 1)–\(min((page + 1) * WSService.fadersPerPage, WSService.faderSlots100.count))")
                     .font(.system(size: 8))
                     .foregroundStyle(active ? Theme.accent.opacity(0.8) : Theme.textDim.opacity(0.5))
             }
