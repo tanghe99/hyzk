@@ -29,9 +29,9 @@ struct ResourceListView: View {
             }
 
             // 底部：新增 / 删除 + 发送智控 / 发送控台（对照原版按钮组）
-            HStack(spacing: 18) {
-                Spacer()
-
+            // 竖版内容区仅 342pt：4×120 + 3×18 = 534 放不下，
+            // 改为「等分 + 自适应间距」，任意宽度都不溢出
+            HStack(spacing: isPortrait ? 8 : 18) {
                 actionButton("新增", filled: false) {
                     state.addItem(kind: kind)
                 }
@@ -47,9 +47,8 @@ struct ResourceListView: View {
 
                 actionButton("发送智控", filled: false) { send(toConsole: false) }
                 actionButton("发送控台", filled: true) { send(toConsole: true) }
-
-                Spacer()
             }
+            .padding(.horizontal, 14)
             .padding(.vertical, 12)
         }
         .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.content))
@@ -187,17 +186,30 @@ struct ResourceListView: View {
                               filled: Bool,
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(.system(size: 15))
-                .foregroundStyle(filled ? .white : .black)
-                .frame(width: 120)
-                .padding(.vertical, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 7)
-                        .fill(filled ? Theme.accent : Color.white)
-                )
+            Group {
+                if isPortrait {
+                    // 竖版：等分铺满可用宽度（4 个按钮分 342-28 = 314pt）
+                    label(title, filled: filled).frame(maxWidth: .infinity)
+                } else {
+                    // 横版：固定 120（与原版一致）
+                    label(title, filled: filled).frame(width: 120)
+                }
+            }
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 7)
+                    .fill(filled ? Theme.accent : Color.white)
+            )
         }
         .buttonStyle(.plain)
+    }
+
+    private func label(_ title: String, filled: Bool) -> some View {
+        Text(title)
+            .font(.system(size: isPortrait ? 13 : 15))
+            .foregroundStyle(filled ? .white : .black)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 
     private func send(toConsole: Bool) {
