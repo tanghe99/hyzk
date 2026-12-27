@@ -105,6 +105,14 @@ struct LightingControlView: View {
         .background(Theme.content)
         .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
         .onAppear(perform: onAppear)
+        // 页码变化时，保证快捷按钮窗口（5 个可见）始终覆盖当前页
+        .onChange(of: faderPage) { p in
+            if p < pagerWindowStart {
+                pagerWindowStart = p
+            } else if p >= pagerWindowStart + 5 {
+                pagerWindowStart = max(0, p - 4)
+            }
+        }
         .sheet(item: $renamingCue) { cue in
             renameSheet(cue).appSheet(.small)
         }
@@ -262,39 +270,74 @@ struct LightingControlView: View {
         }
     }
 
-    // MARK: - 底部翻页条（调音台 4 页 × 10 推子）
+    // MARK: - 底部翻页条（5 个可见快捷按钮，每个=一页=10 个推子；超过 5 页用左右箭头滚动）
 
+    /// 可见快捷按钮窗口的起始页（0 基）。固定显示 5 个槽位。
+    @State private var pagerWindowStart = 0
+
+    /// 每页显示 10 个推子，调音台共 4 页（40 推子）。按钮 = 页码快捷跳转。
     private var pagerBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 6) {
+            // 左箭头：窗口前移（显示更小的页码）
             Button {
-                if faderPage > 0 { faderPage -= 1 }
+                if pagerWindowStart > 0 { pagerWindowStart -= 1 }
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(faderPage > 0 ? Theme.accent : Theme.textDim.opacity(0.4))
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(pagerWindowStart > 0 ? Theme.accent : Theme.textDim.opacity(0.35))
             }
             .buttonStyle(.plain)
 
-            Spacer(minLength: 0)
+            // 5 个可见页码快捷按钮
+            ForEach(0..<5, id: \.self) { k in
+                let page = pagerWindowStart + k
+                pageChip(page)
+            }
 
-            Text("推子 \(faderPage * WSService.fadersPerPage + 1)–\(min((faderPage + 1) * WSService.fadersPerPage, WSService.faderSlots40.count))")
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.textDim)
-
-            Spacer(minLength: 0)
-
+            // 右箭头：窗口后移（显示更大的页码，第 6-10 页）
             Button {
-                if faderPage < WSService.faderPageCount - 1 { faderPage += 1 }
+                if pagerWindowStart + 5 < WSService.faderPageCount { pagerWindowStart += 1 }
             } label: {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(faderPage < WSService.faderPageCount - 1 ? Theme.accent : Theme.textDim.opacity(0.4))
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(pagerWindowStart + 5 < WSService.faderPageCount ? Theme.accent : Theme.textDim.opacity(0.35))
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(Theme.panelDeep)
+    }
+
+    /// 单个页码快捷按钮（第 page+1 页；超出总页数则禁用）
+    private func pageChip(_ page: Int) -> some View {
+        let valid = page < WSService.faderPageCount
+        let active = page == faderPage
+        return Button {
+            if valid { faderPage = page }
+        } label: {
+            VStack(spacing: 1) {
+                Text("\(page + 1)")
+                    .font(.system(size: 13, weight: active ? .bold : .regular))
+                    .foregroundStyle(active ? Theme.accent : (valid ? Theme.text : Theme.textDim.opacity(0.4)))
+                // 该页对应的推子范围（每个按钮 10 个推子）
+                Text("\(page * WSService.fadersPerPage + 1)–\(min((page + 1) * WSService.fadersPerPage, WSService.faderSlots40.count))")
+                    .font(.system(size: 8))
+                    .foregroundStyle(active ? Theme.accent.opacity(0.8) : Theme.textDim.opacity(0.5))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 5)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(active ? Theme.accent.opacity(0.16) : (valid ? Theme.panel : Theme.panel.opacity(0.5)))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6)
+                    .stroke(active ? Theme.accent : Color.clear, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(!valid)
     }
 
     // MARK: - 空推子占位卡（与调音台空格对齐）
