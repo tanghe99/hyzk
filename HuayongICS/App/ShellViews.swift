@@ -54,10 +54,6 @@ struct MainShell: View {
             }
         }
         .animation(.easeOut(duration: 0.16), value: router.logoMenuOpen)
-        // 方案 B：点左侧 tab 弹出的资源列表
-        .sheet(isPresented: $router.resourcePickerOpen) {
-            ResourcePickerSheet().appSheet(.medium)
-        }
     }
 }
 
@@ -90,8 +86,7 @@ struct SideRailView: View {
                                  title: tab.title,
                                  value: nil,
                                  selected: !router.showVenuePage && router.tab == tab,
-                                 itemH: itemH,
-                                 showsChevron: hasResourceList(tab))
+                                 itemH: itemH)
                     }
                     .buttonStyle(.plain)
                 }
@@ -106,7 +101,7 @@ struct SideRailView: View {
                     railItem(icon: "sun.min",
                              title: "总亮度",
                              value: "\(ws.dimmerPercent)%",
-                             selected: false, itemH: itemH, showsChevron: false)
+                             selected: false, itemH: itemH)
                 }
                 .buttonStyle(.plain)
 
@@ -114,7 +109,7 @@ struct SideRailView: View {
                     railItem(icon: "figure.walk",
                              title: "总速度",
                              value: "\(ws.allSpeedPercent)%",
-                             selected: false, itemH: itemH, showsChevron: false)
+                             selected: false, itemH: itemH)
                 }
                 .buttonStyle(.plain)
             }
@@ -152,7 +147,7 @@ struct SideRailView: View {
 
     /// 单个竖栏项：图标 22pt + 标题 10.5pt（+ 可选数值 10pt）
     private func railItem(icon: String, title: String, value: String?,
-                          selected: Bool, itemH: CGFloat, showsChevron: Bool) -> some View {
+                          selected: Bool, itemH: CGFloat) -> some View {
         ZStack(alignment: .leading) {
             // 选中底色
             if selected {
@@ -185,112 +180,17 @@ struct SideRailView: View {
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 4)
 
-            // 右侧小箭头：提示该 tab 有资源列表可弹
-            if showsChevron {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 8, weight: .semibold))
-                    .foregroundStyle(Theme.textDim.opacity(0.7))
-                    .padding(.leading, Theme.railWidth - 14)
-            }
         }
         .frame(height: itemH)
         .contentShape(Rectangle())
     }
 
-    /// 这些 tab 有资源列表（横版靠左侧面板选，竖版改为弹窗）
-    private func hasResourceList(_ tab: BottomTab) -> Bool {
-        switch tab {
-        case .scene, .lightShow, .programs, .timeline, .scheduled:
-            return true
-        default:
-            return false
-        }
-    }
-
-    /// 点 tab：切换页面；有资源列表的同时弹出列表（方案 B）
+    /// 点 tab：直接切换页面（与电器控制 / 灯光控制一致，不弹任何窗口）
     private func handleTap(_ tab: BottomTab) {
         router.showVenuePage = false
         router.tab = tab
         router.selectedItemName = nil
         router.sideMenuExpanded = false
-        if hasResourceList(tab) {
-            router.resourcePickerOpen = true
-        }
-    }
-}
-
-// MARK: - 资源列表弹窗（方案 B）
-
-/// 竖版里替代横版左侧 84pt 面板：点左侧 tab 后弹出，选一个资源名。
-struct ResourcePickerSheet: View {
-    @EnvironmentObject var router: AppRouter
-    @EnvironmentObject var state: AppState
-    @Environment(\.dismiss) private var dismiss
-
-    private var names: [String] {
-        resourceNames(for: router.tab, state: state)
-    }
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if names.isEmpty {
-                    VStack(spacing: 8) {
-                        Image(systemName: "tray")
-                            .font(.system(size: 32))
-                            .foregroundStyle(Theme.textDim)
-                        Text("暂无\(router.tab.title)列表")
-                            .font(.system(size: 13))
-                            .foregroundStyle(Theme.textDim)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    List {
-                        ForEach(names, id: \.self) { name in
-                            Button {
-                                router.selectedItemName = name
-                                dismiss()
-                            } label: {
-                                HStack {
-                                    Text(name)
-                                        .font(.system(size: 15))
-                                        .foregroundStyle(router.selectedItemName == name
-                                                         ? Theme.accent : Theme.text)
-                                    Spacer()
-                                    if router.selectedItemName == name {
-                                        Image(systemName: "checkmark")
-                                            .font(.system(size: 12, weight: .semibold))
-                                            .foregroundStyle(Theme.accent)
-                                    }
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .listRowBackground(Theme.panel)
-                        }
-                    }
-                    .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
-                }
-            }
-            .background(Theme.bg)
-            .navigationTitle(router.tab.title)
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("关闭") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("全部") {
-                        router.selectedItemName = nil
-                        dismiss()
-                    }
-                }
-            }
-        }
-        // 高度由调用方 .appSheet(.large) 统一指定
     }
 }
 
