@@ -1,0 +1,74 @@
+name: Build Portrait APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Portrait APK (apktool)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK + apktool
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y openjdk-17-jdk unzip zip wget
+          wget -q https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar -O /tmp/apktool.jar
+          echo "apktool 就绪"
+
+      - name: 下载原版 APK（release asset 956733012）
+        run: |
+          curl -sL -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/octet-stream" \
+            "https://api.github.com/repos/tanghe99/hyzk/releases/assets/956733012" \
+            -o /tmp/original.apk -w "下载 HTTP %{http_code} 大小 %{size_download}B\n"
+          ls -la /tmp/original.apk
+          unzip -l /tmp/original.apk | grep "assets/dist/index.html" | head -1
+
+      - name: 反编译原版 APK
+        run: |
+          java -jar /tmp/apktool.jar d /tmp/original.apk -o /tmp/decoded -f
+          echo "=== 解包完成，检查 index.html ==="
+          ls -la /tmp/decoded/assets/dist/index.html
+
+      - name: 注入竖版布局（改 index.html）
+        run: |
+          python3 scripts/inject_portrait.py /tmp/decoded/assets/dist/index.html
+          echo "=== 注入后确认 ==="
+          grep -c "portrait-override" /tmp/decoded/assets/dist/index.html
+          grep -c "fixRoot" /tmp/decoded/assets/dist/index.html
+
+      - name: 重新打包 APK
+        run: |
+          java -jar /tmp/apktool.jar b /tmp/decoded -o /tmp/portrait-unsigned.apk -f
+          ls -la /tmp/portrait-unsigned.apk
+
+      - name: 签名 APK（生成自签密钥）
+        run: |
+          # 生成自签 keystore
+          keytool -genkeypair -v -keystore /tmp/debug.keystore \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" 2>&1 | tail -2
+          # 用 apksigner（下载 build-tools 里的 apksigner 或直接用 jarsigner+zipalign）
+          # 尝试 zipalign + apksigner（需 Android SDK build-tools）
+          if command -v apksigner >/dev/null 2>&1; then
+            apksigner sign --ks /tmp/debug.keystore --ks-pass pass:android \
+              --key-pass pass:android --out /tmp/portrait.apk /tmp/portrait-unsigned.apk
+          else
+            # 备用：jarsigner 签名
+            jarsigner -keystore /tmp/debug.keystore -storepass android -keypass android \
+              -signedjar /tmp/portrait.apk /tmp/portrait-unsigned.apk androiddebugkey 2>&1 | tail -2
+          fi
+          ls -la /tmp/portrait.apk 2>/dev/null || ls -la /tmp/portrait-unsigned.apk
+
+      - name: 上传 APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HuayongICS-portrait-apk
+          path: /tmp/portrait.apk
+          if-no-files-found: error
