@@ -376,6 +376,12 @@ final class AppState: ObservableObject {
               let h = Int(parts[0]), let m = Int(parts[1]) else { return 0 }
         return h * 3600 + m * 60
     }
+
+    /// 把 Date 换算成「当天 00:00 起的秒数」（用于停止时间比较）
+    private func secondsFromMidnight(_ date: Date) -> Int {
+        let comps = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
+        return (comps.hour ?? 0) * 3600 + (comps.minute ?? 0) * 60 + (comps.second ?? 0)
+    }
 }
 
 /// UserDefaults 封装（对应 Android SharedPreferences）
