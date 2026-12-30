@@ -299,7 +299,7 @@ struct TaskEditSheet: View {
                 Image(systemName: selected ? "checkmark.square.fill" : "square")
                     .font(.system(size: 14))
                     .foregroundStyle(selected ? Theme.accent : Theme.textDim)
-                Text("F\(WSService.faderNumber(for: cue.no) ?? cue.no)  #\(cue.no)  \(cue.name.isEmpty ? "新场景" : cue.name)")
+                Text("F\(ws.faderNumber(for: cue.no) ?? cue.no)  #\(cue.no)  \(cue.name.isEmpty ? "新场景" : cue.name)")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.text)
                     .lineLimit(1)
