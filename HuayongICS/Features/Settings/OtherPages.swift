@@ -92,7 +92,7 @@ struct TaskListView: View {
         .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.content))
         .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
         .sheet(item: $editing) { t in
-            TaskEditSheet(task: t).appSheet(.medium)
+            TaskEditSheet(task: t).appFullSheet()
         }
     }
 

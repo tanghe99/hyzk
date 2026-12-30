@@ -105,4 +105,15 @@ extension View {
             .presentationCornerRadius(Theme.corner)
             #endif
     }
+
+    /// 直接以「上拉到顶」的满屏形态呈现，不提供半屏档位（任务设置等字段较多的表单）
+    func appFullSheet() -> some View {
+        self
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+            #if os(iOS)
+            .presentationBackground(Theme.panelDeep)
+            .presentationCornerRadius(Theme.corner)
+            #endif
+    }
 }
