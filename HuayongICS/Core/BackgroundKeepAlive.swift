@@ -1,6 +1,9 @@
 import Foundation
 import AVFoundation
 import Combine
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// 后台保活服务：让 App 在切后台 / 锁屏时仍保持运行（含定时任务调度器）。
 ///

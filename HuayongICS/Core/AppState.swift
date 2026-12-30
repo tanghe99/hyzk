@@ -289,8 +289,8 @@ final class AppState: ObservableObject {
     // MARK: - 定时任务调度（到点播放灯光程序块，到结束时间自动停止）
 
     /// 每秒检查一次任务是否在播放窗口内。任务在 `startTime`（HH:mm）进入，
-    /// 通过 WSService 播放绑定的灯光程序块（cueNos）；到 `endTime`（HH:mm）自动停止。
-    /// 时长单位改为分钟（v3），结束时间优先，endTime 为空则按 startTime + duration(分钟)。
+    /// 通过 WSService 播放绑定的灯光程序块（cueNos）；到「开始 + 时长（分钟）」自动停止。
+    /// 结束时间 = startTime + duration（分钟），跨零点自动 +24h。
     private var taskSchedulerTimer: Timer?
     private var taskLastMinute = -1
 
