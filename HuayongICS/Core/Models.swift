@@ -79,11 +79,14 @@ struct TaskItem: Codable, Identifiable, Equatable {
     var id = UUID()
     var name: String              // 任务 1
     var startTime: String = "00:00"   // 开始时间（HH:mm）
+    /// 结束时间（HH:mm）。为空时用 startTime + duration（分钟）推算。
+    var endTime: String = ""
     var playTime: Double = 0          // 播放
-    var duration: Double = 9          // 时长（秒）
+    /// 时长（**分钟**）。v3 起单位由秒改为分钟；endTime 非空时以 endTime 为准。
+    var duration: Double = 10
     var programName: String = ""      // 绑定的节目
-    /// v2：要定时播放的灯光控制程序块编号（控台 cues 的 no，非推子号）。
-    /// 为空则回退到 programName（节目）。到点后逐个 play(no:)，duration 秒后 stop(no:)。
+    /// 要定时播放的灯光控制程序块编号（控台 cues 的 no，非推子号）。
+    /// 为空则回退到 programName（节目）。到点后逐个 play(no:)，到结束时间 stop(no:)。
     var cueNos: [Int] = []
     var enabled: Bool = true
 
@@ -95,30 +98,71 @@ struct TaskItem: Codable, Identifiable, Equatable {
     /// 是否绑定了灯光程序块
     var hasCueTargets: Bool { !cueNos.isEmpty }
 
-    /// 排除运行时标记字段（_triggered/_stopped 不参与持久化）
-    enum CodingKeys: String, CodingKey {
-        case id, name, startTime, playTime, duration, programName, cueNos, enabled
+    /// 开始时间换算为「当天 00:00 起的分钟数」（解析失败返回 0）
+    static func minutesOfDay(_ hhmm: String) -> Int {
+        let parts = hhmm.split(separator: ":")
+        guard parts.count == 2, let h = Int(parts[0]), let m = Int(parts[1]) else { return 0 }
+        return h * 60 + m
     }
 
-    /// 兼容旧数据：缺失 cueNos 时默认空数组（而非解码失败）
+    /// 结束时间（HH:mm）。endTime 为空则按 startTime + duration（分钟）推算。
+    var endHHmm: String {
+        let trimmed = endTime.trimmingCharacters(in: .whitespaces)
+        if !trimmed.isEmpty { return trimmed }
+        let total = Self.minutesOfDay(startTime) + max(0, Int(duration.rounded()))
+        let wrapped = ((total % 1440) + 1440) % 1440
+        return String(format: "%02d:%02d", wrapped / 60, wrapped % 60)
+    }
+
+    /// 实际时长（分钟）：endTime 非空按「结束 - 开始」算（跨零点自动 +24h），否则用 duration。
+    var durationMinutes: Int {
+        let trimmed = endTime.trimmingCharacters(in: .whitespaces)
+        if !trimmed.isEmpty {
+            let s = Self.minutesOfDay(startTime)
+            var e = Self.minutesOfDay(trimmed)
+            if e <= s { e += 1440 }
+            return max(0, e - s)
+        }
+        return max(0, Int(duration.rounded()))
+    }
+
+    /// 结束时刻（当天 00:00 起的分钟数，可能 >1440 表示跨零点）
+    var endMinutesOfDay: Int {
+        let s = Self.minutesOfDay(startTime)
+        return s + durationMinutes
+    }
+
+    /// 时间范围文案：08:00~09:30（30 分钟）
+    var timeRangeText: String {
+        "\(startTime)~\(endHHmm)"
+    }
+
+    /// 排除运行时标记字段（_triggered/_stopped 不参与持久化）
+    enum CodingKeys: String, CodingKey {
+        case id, name, startTime, endTime, playTime, duration, programName, cueNos, enabled
+    }
+
+    /// 兼容旧数据：缺失 cueNos / endTime 时给默认值（而非解码失败）
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id)
         name = try c.decode(String.self, forKey: .name)
         startTime = try c.decodeIfPresent(String.self, forKey: .startTime) ?? "00:00"
+        endTime = try c.decodeIfPresent(String.self, forKey: .endTime) ?? ""
         playTime = try c.decodeIfPresent(Double.self, forKey: .playTime) ?? 0
-        duration = try c.decodeIfPresent(Double.self, forKey: .duration) ?? 9
+        duration = try c.decodeIfPresent(Double.self, forKey: .duration) ?? 10
         programName = try c.decodeIfPresent(String.self, forKey: .programName) ?? ""
         cueNos = try c.decodeIfPresent([Int].self, forKey: .cueNos) ?? []
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
     }
 
     init(id: UUID = UUID(), name: String, startTime: String = "00:00",
-         playTime: Double = 0, duration: Double = 9,
+         endTime: String = "", playTime: Double = 0, duration: Double = 10,
          programName: String = "", cueNos: [Int] = [], enabled: Bool = true) {
         self.id = id
         self.name = name
         self.startTime = startTime
+        self.endTime = endTime
         self.playTime = playTime
         self.duration = duration
         self.programName = programName

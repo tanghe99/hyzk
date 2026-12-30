@@ -114,10 +114,9 @@ struct TaskListView: View {
                         .buttonStyle(.plain)
                     }
                     HStack(spacing: 10) {
-                        pair("开始时间", t.startTime, 78)
-                        pair("播放", "\(Int(t.playTime))", 48)
-                        pair("时长", "\(Int(t.duration))", 48)
-                        pair("程序块", cueSummary(t), 118)
+                        pair("时间", t.timeRangeText, 108)
+                        pair("时长", "\(t.durationMinutes) 分", 58)
+                        pair("程序块", cueSummary(t), 130)
                         Spacer(minLength: 0)
                     }
                 }
@@ -127,10 +126,9 @@ struct TaskListView: View {
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.accent)
                         .frame(width: 84, alignment: .leading)
-                    pair("开始时间", t.startTime, 96)
-                    pair("播放", "\(Int(t.playTime))", 64)
-                    pair("时长", "\(Int(t.duration))", 64)
-                    pair("程序块", cueSummary(t), 130)
+                    pair("时间", t.timeRangeText, 116)
+                    pair("时长", "\(t.durationMinutes) 分", 72)
+                    pair("程序块", cueSummary(t), 140)
                     Spacer(minLength: 4)
                     Toggle("", isOn: Binding(
                         get: { t.enabled },
@@ -213,15 +211,28 @@ struct TaskEditSheet: View {
                         TextField("任务名称", text: $task.name)
                             .textFieldStyle(.roundedBorder)
                     }
+                    // v3：开始 / 结束时间选择（几时到几时）
                     row("开始时间") {
-                        TextField("HH:mm", text: $task.startTime)
-                            .textFieldStyle(.roundedBorder)
+                        timePicker(selection: $task.startTime)
                     }
-                    row("时长（秒）") {
-                        TextField("秒", value: $task.duration, format: .number)
-                            .textFieldStyle(.roundedBorder)
+                    row("结束时间") {
+                        timePicker(selection: $task.endTime, placeholder: "自动：开始+时长")
                     }
-                    // v2：灯光程序块多选（到点逐个播放，duration 秒后自动停止）
+                    row("时长（分钟）") {
+                        TextField("分钟", value: $task.duration, format: .number)
+                            .textFieldStyle(.roundedBorder)
+                            .onChange(of: task.duration) { _ in
+                                // 改时长时清空手动结束时间，让 endTime 按 开始+时长 推算
+                                task.endTime = ""
+                            }
+                    }
+                    // 时间范围摘要
+                    HStack(spacing: 4) {
+                        Text("播放区间：").font(.system(size: 12)).foregroundStyle(Theme.text.opacity(0.72))
+                        Text("\(task.startTime) ~ \(task.endHHmm)（\(task.durationMinutes) 分钟）")
+                            .font(.system(size: 12)).foregroundStyle(Theme.accent)
+                    }
+                    // 灯光程序块多选（到点逐个播放，到结束时间自动停止）
                     row("灯光程序") {
                         cuePicker
                     }
@@ -251,6 +262,41 @@ struct TaskEditSheet: View {
                     }
                 }
             }
+        }
+    }
+
+    /// 时间选择器：把 HH:mm 字符串与 Date 互转，用 DatePicker 显示
+    private func timePicker(selection: Binding<String>, placeholder: String = "HH:mm") -> some View {
+        let bound = Binding<Date>(
+            get: {
+                let parts = selection.wrappedValue.split(separator: ":")
+                var cal = Calendar.current
+                let base = cal.startOfDay(for: Date())
+                if parts.count == 2, let h = Int(parts[0]), let m = Int(parts[1]) {
+                    return cal.date(bySettingHour: h, minute: m, second: 0, of: base) ?? base
+                }
+                return base
+            },
+            set: { newVal in
+                let comps = Calendar.current.dateComponents([.hour, .minute], from: newVal)
+                selection.wrappedValue = String(format: "%02d:%02d", comps.hour ?? 0, comps.minute ?? 0)
+            }
+        )
+        return HStack(spacing: 6) {
+            if !selection.wrappedValue.isEmpty {
+                Text(selection.wrappedValue)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 52, alignment: .leading)
+            } else {
+                Text(placeholder)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.textDim)
+                    .frame(width: 130, alignment: .leading)
+            }
+            DatePicker("", selection: bound, displayedComponents: .hourAndMinute)
+                .labelsHidden()
+                .environment(\.colorScheme, .dark)
         }
     }
 

@@ -286,10 +286,11 @@ final class AppState: ObservableObject {
         }
     }
 
-    // MARK: - 定时任务调度（到点播放灯光程序块，duration 秒后自动停止）
+    // MARK: - 定时任务调度（到点播放灯光程序块，到结束时间自动停止）
 
-    /// 每秒检查一次任务是否到点。任务在 `startTime`（HH:mm）到达时，
-    /// 通过 WSService 播放绑定的灯光程序块（cueNos），`duration` 秒后逐个停止。
+    /// 每秒检查一次任务是否在播放窗口内。任务在 `startTime`（HH:mm）进入，
+    /// 通过 WSService 播放绑定的灯光程序块（cueNos）；到 `endTime`（HH:mm）自动停止。
+    /// 时长单位改为分钟（v3），结束时间优先，endTime 为空则按 startTime + duration(分钟)。
     private var taskSchedulerTimer: Timer?
     private var taskLastMinute = -1
 
@@ -302,85 +303,51 @@ final class AppState: ObservableObject {
         taskSchedulerTimer?.tolerance = 0.5
     }
 
-    /// 当前时刻是否已到某个任务开始时间（比较 HH:mm，精确到分钟）
-    private func isDue(_ task: TaskItem, now: Date) -> Bool {
+    /// 当前分钟数（当天 00:00 起）
+    private func nowMinutes(_ date: Date) -> Int {
+        let comps = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
+    }
+
+    /// 任务是否处于播放窗口：开始分钟 ≤ 当前分钟 < 结束分钟（跨零点自动 +24h）
+    private func inPlayWindow(_ task: TaskItem, nowMin: Int) -> Bool {
         guard task.enabled, !task.startTime.isEmpty else { return false }
-        let parts = task.startTime.split(separator: ":")
-        guard parts.count == 2,
-              let h = Int(parts[0]), let m = Int(parts[1]),
-              (0...23).contains(h), (0...59).contains(m) else { return false }
-        let cal = Calendar.current
-        let comps = cal.dateComponents([.hour, .minute], from: now)
-        guard let curH = comps.hour, let curM = comps.minute else { return false }
-        // 到点：当前分钟 == 任务分钟（每分钟最多触发一次）
-        return curH == h && curM == m
+        let s = TaskItem.minutesOfDay(task.startTime)
+        let e = task.endMinutesOfDay
+        if e <= s { return nowMin >= s || nowMin < e }  // 跨零点（如 22:00~02:00）
+        return nowMin >= s && nowMin < e
     }
 
     private func tickTaskScheduler() {
         let now = Date()
-        let cal = Calendar.current
-        let comps = cal.dateComponents([.hour, .minute], from: now)
-        let minuteKey = (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
+        let nowMin = nowMinutes(now)
         // 同一分钟只处理一次（避免 Timer 抖动重复触发）
-        if minuteKey == taskLastMinute { return }
-        taskLastMinute = minuteKey
+        if nowMin == taskLastMinute { return }
+        taskLastMinute = nowMin
 
         for i in tasks.indices {
             let t = tasks[i]
-            guard t.enabled else { continue }
-            if t.hasCueTargets, isDue(t, now: now) {
-                // 到点：播放绑定程序块
+            guard t.enabled, t.hasCueTargets else {
+                // 未绑定程序块的任务不参与调度
+                continue
+            }
+            let playing = inPlayWindow(t, nowMin: nowMin)
+            if playing && !t._triggered {
+                // 进入窗口：播放绑定程序块
                 for no in t.cueNos {
                     WSService.shared.play(no: no)
                 }
-                // 标记已触发，等待 duration 秒后停止
                 tasks[i]._triggered = true
                 tasks[i]._stopped = false
-                scheduleStop(for: t.id, task: tasks[i])
-            } else if t._triggered, !t._stopped {
-                // 已触发但还没停止：检查是否到停止时间
-                // 用开始时间 + duration 计算停止时刻
-                let startSec = secondsFromMidnight(t.startTime)
-                let nowSec = secondsFromMidnight(now)
-                let stopSec = startSec + Int(t.duration)
-                if nowSec >= stopSec || nowSec < startSec {
-                    for no in t.cueNos {
-                        WSService.shared.stop(no: no)
-                    }
-                    if let idx = tasks.firstIndex(where: { $0.id == t.id }) {
-                        tasks[idx]._stopped = true
-                    }
+            } else if !playing && t._triggered && !t._stopped {
+                // 离开窗口：停止
+                for no in t.cueNos {
+                    WSService.shared.stop(no: no)
                 }
+                tasks[i]._stopped = true
+                tasks[i]._triggered = false
             }
         }
-    }
-
-    /// 到点后 delay 秒自动停止（用任务 id 定位，避免期间增删任务导致 index 错位）
-    private func scheduleStop(for taskId: UUID, task: TaskItem) {
-        let delay = max(0, task.duration)
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            guard let self else { return }
-            guard let idx = self.tasks.firstIndex(where: { $0.id == taskId }) else { return }
-            let cur = self.tasks[idx]
-            guard cur._triggered, !cur._stopped else { return }
-            for no in cur.cueNos {
-                WSService.shared.stop(no: no)
-            }
-            self.tasks[idx]._stopped = true
-        }
-    }
-
-    private func secondsFromMidnight(_ hhmm: String) -> Int {
-        let parts = hhmm.split(separator: ":")
-        guard parts.count == 2,
-              let h = Int(parts[0]), let m = Int(parts[1]) else { return 0 }
-        return h * 3600 + m * 60
-    }
-
-    /// 把 Date 换算成「当天 00:00 起的秒数」（用于停止时间比较）
-    private func secondsFromMidnight(_ date: Date) -> Int {
-        let comps = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
-        return (comps.hour ?? 0) * 3600 + (comps.minute ?? 0) * 60 + (comps.second ?? 0)
     }
 }
 
