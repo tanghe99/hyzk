@@ -117,7 +117,7 @@ struct TaskListView: View {
                         pair("开始时间", t.startTime, 78)
                         pair("播放", "\(Int(t.playTime))", 48)
                         pair("时长", "\(Int(t.duration))", 48)
-                        pair("节目", t.programName, 92)
+                        pair("程序块", cueSummary(t), 118)
                         Spacer(minLength: 0)
                     }
                 }
@@ -130,7 +130,7 @@ struct TaskListView: View {
                     pair("开始时间", t.startTime, 96)
                     pair("播放", "\(Int(t.playTime))", 64)
                     pair("时长", "\(Int(t.duration))", 64)
-                    pair("节目", t.programName, 100)
+                    pair("程序块", cueSummary(t), 130)
                     Spacer(minLength: 4)
                     Toggle("", isOn: Binding(
                         get: { t.enabled },
@@ -168,6 +168,14 @@ struct TaskListView: View {
         .frame(width: w, alignment: .leading)
     }
 
+    /// 任务绑定的灯光程序块摘要（v2：到点播放 cueNos；未选则显示绑定的节目）
+    private func cueSummary(_ t: TaskItem) -> String {
+        if t.hasCueTargets {
+            return t.cueNos.sorted().map(String.init).joined(separator: "、")
+        }
+        return t.programName
+    }
+
     /// 底部按钮（竖版等分铺满，横版固定 120）
     private func actionButton(_ title: String,
                               filled: Bool,
@@ -194,6 +202,8 @@ struct TaskEditSheet: View {
     @EnvironmentObject var state: AppState
     @Environment(\.dismiss) private var dismiss
     @State var task: TaskItem
+    /// 灯光控制台（用于选择要定时播放的灯光程序块）
+    @ObservedObject private var ws = WSService.shared
 
     var body: some View {
         NavigationStack {
@@ -210,6 +220,10 @@ struct TaskEditSheet: View {
                     row("时长（秒）") {
                         TextField("秒", value: $task.duration, format: .number)
                             .textFieldStyle(.roundedBorder)
+                    }
+                    // v2：灯光程序块多选（到点逐个播放，duration 秒后自动停止）
+                    row("灯光程序") {
+                        cuePicker
                     }
                     row("绑定节目") {
                         Picker("", selection: $task.programName) {
@@ -240,8 +254,66 @@ struct TaskEditSheet: View {
         }
     }
 
+    /// 灯光程序块多选（从控台已连接的 cues 列表选择；未连接则提示先连接控制台）
+    private var cuePicker: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if ws.cues.isEmpty {
+                Text(ws.connected ? "控制台暂无灯光程序" : "未连接灯光控制台，先到灯光控制页连接")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textDim)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                // 已选中的编号
+                Text(task.cueNos.isEmpty
+                     ? "未选择（到点不播放灯光）"
+                     : "已选 \(task.cueNos.count) 个：\(task.cueNos.sorted().map(String.init).joined(separator: "、"))")
+                    .font(.system(size: 12))
+                    .foregroundStyle(task.cueNos.isEmpty ? Theme.textDim : Theme.accent)
+                    .lineLimit(2)
+                // 多选列表
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 6) {
+                        ForEach(ws.cues) { cue in
+                            cueOption(cue)
+                        }
+                    }
+                }
+                .frame(maxHeight: 180)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.chip))
+    }
+
+    private func cueOption(_ cue: CueItem) -> some View {
+        let selected = task.cueNos.contains(cue.no)
+        return Button {
+            if selected {
+                task.cueNos.removeAll { $0 == cue.no }
+            } else {
+                task.cueNos.append(cue.no)
+            }
+        } label: {
+            HStack {
+                Image(systemName: selected ? "checkmark.square.fill" : "square")
+                    .font(.system(size: 14))
+                    .foregroundStyle(selected ? Theme.accent : Theme.textDim)
+                Text("F\(WSService.faderNumber(for: cue.no) ?? cue.no)  #\(cue.no)  \(cue.name.isEmpty ? "新场景" : cue.name)")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(1)
+                Spacer()
+            }
+            .padding(.vertical, 5)
+            .padding(.horizontal, 6)
+            .background(RoundedRectangle(cornerRadius: 6).fill(selected ? Theme.accent.opacity(0.14) : Color.clear))
+        }
+        .buttonStyle(.plain)
+    }
+
     private func row<C: View>(_ label: String, @ViewBuilder content: () -> C) -> some View {
-        HStack {
+        HStack(alignment: .top) {
             Text(label).frame(width: 84, alignment: .leading)
             content()
         }

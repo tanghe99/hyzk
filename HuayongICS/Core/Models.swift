@@ -78,11 +78,53 @@ struct Program: Codable, Identifiable, Equatable {
 struct TaskItem: Codable, Identifiable, Equatable {
     var id = UUID()
     var name: String              // 任务 1
-    var startTime: String = "00:00"   // 开始时间
+    var startTime: String = "00:00"   // 开始时间（HH:mm）
     var playTime: Double = 0          // 播放
-    var duration: Double = 9          // 时长
+    var duration: Double = 9          // 时长（秒）
     var programName: String = ""      // 绑定的节目
+    /// v2：要定时播放的灯光控制程序块编号（控台 cues 的 no，非推子号）。
+    /// 为空则回退到 programName（节目）。到点后逐个 play(no:)，duration 秒后 stop(no:)。
+    var cueNos: [Int] = []
     var enabled: Bool = true
+
+    /// 已到点且正在播放（用于调度器去重，不持久化）
+    var _triggered: Bool = false
+    /// 已触发本轮是否已停止
+    var _stopped: Bool = false
+
+    /// 是否绑定了灯光程序块
+    var hasCueTargets: Bool { !cueNos.isEmpty }
+
+    /// 排除运行时标记字段（_triggered/_stopped 不参与持久化）
+    enum CodingKeys: String, CodingKey {
+        case id, name, startTime, playTime, duration, programName, cueNos, enabled
+    }
+
+    /// 兼容旧数据：缺失 cueNos 时默认空数组（而非解码失败）
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        startTime = try c.decodeIfPresent(String.self, forKey: .startTime) ?? "00:00"
+        playTime = try c.decodeIfPresent(Double.self, forKey: .playTime) ?? 0
+        duration = try c.decodeIfPresent(Double.self, forKey: .duration) ?? 9
+        programName = try c.decodeIfPresent(String.self, forKey: .programName) ?? ""
+        cueNos = try c.decodeIfPresent([Int].self, forKey: .cueNos) ?? []
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+    }
+
+    init(id: UUID = UUID(), name: String, startTime: String = "00:00",
+         playTime: Double = 0, duration: Double = 9,
+         programName: String = "", cueNos: [Int] = [], enabled: Bool = true) {
+        self.id = id
+        self.name = name
+        self.startTime = startTime
+        self.playTime = playTime
+        self.duration = duration
+        self.programName = programName
+        self.cueNos = cueNos
+        self.enabled = enabled
+    }
 }
 
 // MARK: - 设置项（设置页）

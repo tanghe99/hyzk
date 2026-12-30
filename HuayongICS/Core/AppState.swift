@@ -39,6 +39,7 @@ final class AppState: ObservableObject {
     init() {
         loadDefaults()
         deviceLibrary = DeviceLibraryLoader.load()
+        startTaskScheduler()
     }
 
     // MARK: 默认数据（取自原版截图）
@@ -283,6 +284,97 @@ final class AppState: ObservableObject {
             let cmd = "play \(act.track.rawValue) \(act.targetName) \(Int(act.startTime))"
             UDPService.shared.send(cmd, to: host, port: 8889)
         }
+    }
+
+    // MARK: - 定时任务调度（到点播放灯光程序块，duration 秒后自动停止）
+
+    /// 每秒检查一次任务是否到点。任务在 `startTime`（HH:mm）到达时，
+    /// 通过 WSService 播放绑定的灯光程序块（cueNos），`duration` 秒后逐个停止。
+    private var taskSchedulerTimer: Timer?
+    private var taskLastMinute = -1
+
+    private func startTaskScheduler() {
+        taskSchedulerTimer?.invalidate()
+        taskSchedulerTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            DispatchQueue.main.async { self?.tickTaskScheduler() }
+        }
+        // 让 Timer 在 App 后台也继续跑（定时任务需在锁屏/切后台时仍触发）
+        taskSchedulerTimer?.tolerance = 0.5
+    }
+
+    /// 当前时刻是否已到某个任务开始时间（比较 HH:mm，精确到分钟）
+    private func isDue(_ task: TaskItem, now: Date) -> Bool {
+        guard task.enabled, !task.startTime.isEmpty else { return false }
+        let parts = task.startTime.split(separator: ":")
+        guard parts.count == 2,
+              let h = Int(parts[0]), let m = Int(parts[1]),
+              (0...23).contains(h), (0...59).contains(m) else { return false }
+        let cal = Calendar.current
+        let comps = cal.dateComponents([.hour, .minute], from: now)
+        guard let curH = comps.hour, let curM = comps.minute else { return false }
+        // 到点：当前分钟 == 任务分钟（每分钟最多触发一次）
+        return curH == h && curM == m
+    }
+
+    private func tickTaskScheduler() {
+        let now = Date()
+        let cal = Calendar.current
+        let comps = cal.dateComponents([.hour, .minute], from: now)
+        let minuteKey = (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
+        // 同一分钟只处理一次（避免 Timer 抖动重复触发）
+        if minuteKey == taskLastMinute { return }
+        taskLastMinute = minuteKey
+
+        for i in tasks.indices {
+            let t = tasks[i]
+            guard t.enabled else { continue }
+            if t.hasCueTargets, isDue(t, now: now) {
+                // 到点：播放绑定程序块
+                for no in t.cueNos {
+                    WSService.shared.play(no: no)
+                }
+                // 标记已触发，等待 duration 秒后停止
+                tasks[i]._triggered = true
+                tasks[i]._stopped = false
+                scheduleStop(for: t.id, task: tasks[i])
+            } else if t._triggered, !t._stopped {
+                // 已触发但还没停止：检查是否到停止时间
+                // 用开始时间 + duration 计算停止时刻
+                let startSec = secondsFromMidnight(t.startTime)
+                let nowSec = secondsFromMidnight(now)
+                let stopSec = startSec + Int(t.duration)
+                if nowSec >= stopSec || nowSec < startSec {
+                    for no in t.cueNos {
+                        WSService.shared.stop(no: no)
+                    }
+                    if let idx = tasks.firstIndex(where: { $0.id == t.id }) {
+                        tasks[idx]._stopped = true
+                    }
+                }
+            }
+        }
+    }
+
+    /// 到点后 delay 秒自动停止（用任务 id 定位，避免期间增删任务导致 index 错位）
+    private func scheduleStop(for taskId: UUID, task: TaskItem) {
+        let delay = max(0, task.duration)
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self else { return }
+            guard let idx = self.tasks.firstIndex(where: { $0.id == taskId }) else { return }
+            let cur = self.tasks[idx]
+            guard cur._triggered, !cur._stopped else { return }
+            for no in cur.cueNos {
+                WSService.shared.stop(no: no)
+            }
+            self.tasks[idx]._stopped = true
+        }
+    }
+
+    private func secondsFromMidnight(_ hhmm: String) -> Int {
+        let parts = hhmm.split(separator: ":")
+        guard parts.count == 2,
+              let h = Int(parts[0]), let m = Int(parts[1]) else { return 0 }
+        return h * 3600 + m * 60
     }
 }
 
