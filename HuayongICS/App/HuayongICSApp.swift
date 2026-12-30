@@ -5,6 +5,11 @@ struct HuayongICSApp: App {
     @StateObject private var router = AppRouter.shared
     @StateObject private var state  = AppState.shared
 
+    init() {
+        // 后台保活：按持久化设置恢复（默认开启，后台/锁屏仍运行）
+        BackgroundKeepAlive.shared.restore()
+    }
+
     var body: some SwiftUI.Scene {
         WindowGroup {
             rootView

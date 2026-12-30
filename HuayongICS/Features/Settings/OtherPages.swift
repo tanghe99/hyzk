@@ -10,6 +10,8 @@ struct SettingsView: View {
             VStack(spacing: 10) {
                 switchRow("调试模式", isOn: $state.settings.debugMode)
                 switchRow("刷新模式", isOn: $state.settings.refreshMode)
+                // v4：后台保活开关（切后台/锁屏仍持续运行定时任务）
+                switchRow("后台保活", isOn: backgroundBinding)
 
                 HStack {
                     Text("固件版本")
@@ -27,6 +29,14 @@ struct SettingsView: View {
         }
         .background(RoundedRectangle(cornerRadius: Theme.corner).fill(Theme.content))
         .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
+    }
+
+    /// 后台保活开关：直接读写 BackgroundKeepAlive 的持久化设置
+    private var backgroundBinding: Binding<Bool> {
+        Binding(
+            get: { BackgroundKeepAlive.shared.enabled },
+            set: { BackgroundKeepAlive.shared.enabled = $0 }
+        )
     }
 
     private func switchRow(_ title: String, isOn: Binding<Bool>) -> some View {
