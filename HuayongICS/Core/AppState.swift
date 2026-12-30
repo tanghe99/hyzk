@@ -103,12 +103,24 @@ final class AppState: ObservableObject {
             currentProgramName = "节目 1"
         }
 
-        tasks = [
-            TaskItem(name: "任务 1", startTime: "00:00", playTime: 0,
-                     duration: 9, programName: "节目 1", enabled: true)
-        ]
+        // 任务：优先取持久化数据（用户增删改后重启不丢），否则用默认
+        if let savedTasks = store.get("tasks", as: [TaskItem].self), !savedTasks.isEmpty {
+            tasks = savedTasks
+        } else {
+            tasks = [
+                TaskItem(name: "任务 1", startTime: "00:00", playTime: 0,
+                         duration: 9, programName: "节目 1", enabled: true)
+            ]
+        }
 
         activeVenue = venues.first { $0.inUse }
+    }
+
+    // MARK: 定时任务
+
+    /// 持久化定时任务列表（增删改后调用，重启不丢失）
+    func saveTasks() {
+        store.set(tasks, forKey: "tasks")
     }
 
     // MARK: 场地管理
@@ -346,6 +358,11 @@ final class AppState: ObservableObject {
                 }
                 tasks[i]._stopped = true
                 tasks[i]._triggered = false
+                // 单次任务（非每日）：本轮结束后自动禁用，避免次日重复触发
+                if !t.repeatDaily {
+                    tasks[i].enabled = false
+                    saveTasks()
+                }
             }
         }
     }

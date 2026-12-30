@@ -87,6 +87,8 @@ struct TaskItem: Codable, Identifiable, Equatable {
     /// 为空则回退到 programName（节目）。到点后逐个 play(no:)，到结束时间 stop(no:)。
     var cueNos: [Int] = []
     var enabled: Bool = true
+    /// 每日定时运行：true = 每天到点重复；false = 单次，播完自动禁用（enabled=false）。
+    var repeatDaily: Bool = true
 
     /// 已到点且正在播放（用于调度器去重，不持久化）
     var _triggered: Bool = false
@@ -127,10 +129,10 @@ struct TaskItem: Codable, Identifiable, Equatable {
 
     /// 排除运行时标记字段（_triggered/_stopped 不参与持久化）
     enum CodingKeys: String, CodingKey {
-        case id, name, startTime, playTime, duration, programName, cueNos, enabled
+        case id, name, startTime, playTime, duration, programName, cueNos, enabled, repeatDaily
     }
 
-    /// 兼容旧数据：缺失 cueNos 时默认空数组（而非解码失败）
+    /// 兼容旧数据：缺失 cueNos / repeatDaily 时给默认值（而非解码失败）
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id)
@@ -141,11 +143,13 @@ struct TaskItem: Codable, Identifiable, Equatable {
         programName = try c.decodeIfPresent(String.self, forKey: .programName) ?? ""
         cueNos = try c.decodeIfPresent([Int].self, forKey: .cueNos) ?? []
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        repeatDaily = try c.decodeIfPresent(Bool.self, forKey: .repeatDaily) ?? true
     }
 
     init(id: UUID = UUID(), name: String, startTime: String = "00:00",
          playTime: Double = 0, duration: Double = 10,
-         programName: String = "", cueNos: [Int] = [], enabled: Bool = true) {
+         programName: String = "", cueNos: [Int] = [], enabled: Bool = true,
+         repeatDaily: Bool = true) {
         self.id = id
         self.name = name
         self.startTime = startTime
@@ -154,6 +158,7 @@ struct TaskItem: Codable, Identifiable, Equatable {
         self.programName = programName
         self.cueNos = cueNos
         self.enabled = enabled
+        self.repeatDaily = repeatDaily
     }
 }
 

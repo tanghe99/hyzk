@@ -83,6 +83,7 @@ struct TaskListView: View {
                 actionButton("新增", filled: false) { addTask() }
                 actionButton("删除", filled: false) {
                     state.tasks.removeAll { $0.name == router.selectedItemName }
+                    state.saveTasks()
                 }
             }
             .padding(.horizontal, isPortrait ? 14 : 0)
@@ -97,69 +98,43 @@ struct TaskListView: View {
 
     private func taskRow(_ t: TaskItem) -> some View {
         let selected = router.selectedItemName == t.name
-        return Group {
-            if isPortrait {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 10) {
-                        Text(t.name)
-                            .font(.system(size: 15))
-                            .foregroundStyle(Theme.accent)
-                            .lineLimit(1)
-                        Spacer(minLength: 4)
-                        Toggle("", isOn: Binding(
-                            get: { t.enabled },
-                            set: { v in
-                                if let i = state.tasks.firstIndex(where: { $0.id == t.id }) {
-                                    state.tasks[i].enabled = v
-                                }
-                            }
-                        ))
-                        .labelsHidden()
-                        .tint(Theme.accent)
-                        Button { editing = t } label: {
-                            Image(systemName: "gearshape.fill")
-                                .font(.system(size: 16))
-                                .foregroundStyle(Theme.text.opacity(0.92))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    HStack(spacing: 10) {
-                        pair("时间", t.timeRangeText, 108)
-                        pair("时长", "\(t.durationMinutes) 分", 58)
-                        pair("程序块", cueSummary(t), 130)
-                        Spacer(minLength: 0)
-                    }
-                }
-            } else {
-                HStack(spacing: 14) {
+        return ViewThatFits(in: .horizontal) {
+            // 宽屏（iPad / 横版）：一行完整展示
+            HStack(spacing: 12) {
+                Text(t.name)
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 76, alignment: .leading)
+                    .lineLimit(1)
+                repeatTag(t)
+                pair("时间", t.timeRangeText, 104)
+                pair("时长", "\(t.durationMinutes) 分", 66)
+                pair("程序块", cueSummary(t), 120)
+                Spacer(minLength: 4)
+                rowToggle(t)
+                rowGear(t)
+            }
+            // 窄窗口（iPhone 右侧窗口）：两行紧凑排布，宽度自适应
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
                     Text(t.name)
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.accent)
-                        .frame(width: 84, alignment: .leading)
-                    pair("时间", t.timeRangeText, 116)
-                    pair("时长", "\(t.durationMinutes) 分", 72)
-                    pair("程序块", cueSummary(t), 140)
+                        .lineLimit(1)
+                    repeatTag(t)
                     Spacer(minLength: 4)
-                    Toggle("", isOn: Binding(
-                        get: { t.enabled },
-                        set: { v in
-                            if let i = state.tasks.firstIndex(where: { $0.id == t.id }) {
-                                state.tasks[i].enabled = v
-                            }
-                        }
-                    ))
-                    .labelsHidden()
-                    .tint(Theme.accent)
-                    Button { editing = t } label: {
-                        Image(systemName: "gearshape.fill")
-                            .font(.system(size: 18))
-                            .foregroundStyle(Theme.text.opacity(0.92))
-                    }
-                    .buttonStyle(.plain)
+                    rowToggle(t)
+                    rowGear(t)
                 }
+                HStack(spacing: 8) {
+                    pair("时间", t.timeRangeText, nil)
+                    pair("时长", "\(t.durationMinutes) 分", nil)
+                    Spacer(minLength: 0)
+                }
+                pair("程序块", cueSummary(t), nil)
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 12)
         .padding(.vertical, 12)
         .background(RoundedRectangle(cornerRadius: 8).fill(selected ? Theme.panelSel : Theme.panel))
         .overlay(RoundedRectangle(cornerRadius: 8)
@@ -168,7 +143,30 @@ struct TaskListView: View {
         .onTapGesture { router.selectedItemName = t.name }
     }
 
-    private func pair(_ l: String, _ v: String, _ w: CGFloat) -> some View {
+    private func rowToggle(_ t: TaskItem) -> some View {
+        Toggle("", isOn: Binding(
+            get: { t.enabled },
+            set: { v in
+                if let i = state.tasks.firstIndex(where: { $0.id == t.id }) {
+                    state.tasks[i].enabled = v
+                    state.saveTasks()
+                }
+            }
+        ))
+        .labelsHidden()
+        .tint(Theme.accent)
+    }
+
+    private func rowGear(_ t: TaskItem) -> some View {
+        Button { editing = t } label: {
+            Image(systemName: "gearshape.fill")
+                .font(.system(size: 16))
+                .foregroundStyle(Theme.text.opacity(0.92))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func pair(_ l: String, _ v: String, _ w: CGFloat?) -> some View {
         HStack(spacing: 3) {
             Text(l + ":").font(.system(size: 12)).foregroundStyle(Theme.text.opacity(0.72))
             Text(v).font(.system(size: 12)).foregroundStyle(Theme.textDim).lineLimit(1)
@@ -176,7 +174,18 @@ struct TaskListView: View {
         .frame(width: w, alignment: .leading)
     }
 
-    /// 任务绑定的灯光程序块摘要（v2：到点播放 cueNos；未选则显示绑定的节目）
+    /// 每日/单次标记（让用户一眼看出运行模式）
+    private func repeatTag(_ t: TaskItem) -> some View {
+        Text(t.repeatDaily ? "每日" : "单次")
+            .font(.system(size: 10))
+            .foregroundStyle(t.repeatDaily ? Theme.accent : Theme.textDim)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1)
+            .background(RoundedRectangle(cornerRadius: 4)
+                .fill((t.repeatDaily ? Theme.accent : Theme.textDim).opacity(0.14)))
+    }
+
+    /// 任务绑定的灯光程序块摘要（到点播放 cueNos；未选则显示绑定的节目）
     private func cueSummary(_ t: TaskItem) -> String {
         if t.hasCueTargets {
             return t.cueNos.sorted().map(String.init).joined(separator: "、")
@@ -203,6 +212,7 @@ struct TaskListView: View {
     private func addTask() {
         let idx = state.tasks.count + 1
         state.tasks.append(TaskItem(name: "任务 \(idx)", programName: state.currentProgramName))
+        state.saveTasks()
     }
 }
 
@@ -248,6 +258,10 @@ struct TaskEditSheet: View {
                         .labelsHidden()
                     }
                     Toggle("启用", isOn: $task.enabled)
+                    Toggle("每日定时运行", isOn: $task.repeatDaily)
+                    Text(task.repeatDaily ? "每天到点自动运行" : "仅运行一次，播完自动关闭")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.textDim)
                 }
                 .padding(18)
             }
@@ -260,6 +274,7 @@ struct TaskEditSheet: View {
                     Button("保存") {
                         if let i = state.tasks.firstIndex(where: { $0.id == task.id }) {
                             state.tasks[i] = task
+                            state.saveTasks()
                         }
                         dismiss()
                     }
