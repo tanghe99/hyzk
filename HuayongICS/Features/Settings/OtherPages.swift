@@ -221,20 +221,13 @@ struct TaskEditSheet: View {
                         TextField("任务名称", text: $task.name)
                             .textFieldStyle(.roundedBorder)
                     }
-                    // v3：开始 / 结束时间选择（几时到几时）
+                    // v5：开始时间选择 + 时长（分钟）。结束时间 = 开始 + 时长（自动）。
                     row("开始时间") {
                         timePicker(selection: $task.startTime)
-                    }
-                    row("结束时间") {
-                        timePicker(selection: $task.endTime, placeholder: "自动：开始+时长")
                     }
                     row("时长（分钟）") {
                         TextField("分钟", value: $task.duration, format: .number)
                             .textFieldStyle(.roundedBorder)
-                            .onChange(of: task.duration) { _ in
-                                // 改时长时清空手动结束时间，让 endTime 按 开始+时长 推算
-                                task.endTime = ""
-                            }
                     }
                     // 时间范围摘要
                     HStack(spacing: 4) {
